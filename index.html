@@ -2,7 +2,7 @@
 <html lang="th">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title>โปรแกรมคำนวณและติดตามหนี้บ้าน (ฉบับจัดการหนี้ครบวงจร)</title>
 
     <!-- iOS PWA Standalone Support -->
@@ -80,549 +80,378 @@
                 page-break-after: auto;
             }
         }
+
+        /* --- ชิ้นส่วนหน้าจอ: indigo = กดได้, เขียว = ดี, เหลือง = ควรดู, แดง = ผิดพลาดหรือลบ --- */
+        .page-title { font-size: 20px; font-weight: 800; color: #0f172a; }
+        .section-title { font-size: 13px; font-weight: 700; color: #475569; }
+        .card { background: #fff; border: 1px solid #e2e8f0; border-radius: 20px; padding: 16px; }
+        .lbl { display: block; font-size: 12px; font-weight: 600; color: #475569; margin-bottom: 4px; }
+        .field { width: 100%; min-height: 46px; background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 12px; padding: 8px 12px; font-size: 14px; font-weight: 600; color: #0f172a; }
+        .field.big { min-height: 58px; font-size: 24px !important; font-weight: 800; }
+        .field.pl-10 { padding-left: 40px; }
+        .btn-main, .btn-soft { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 46px; padding: 8px 16px; border-radius: 14px; font-size: 14px; font-weight: 700; transition: background .15s, transform .1s; }
+        .btn-main { background: #4f46e5; color: #fff; }
+        .btn-main:hover { background: #4338ca; }
+        .btn-soft { background: #eef2ff; color: #4338ca; font-size: 13px; }
+        .btn-soft:hover { background: #e0e7ff; }
+        .btn-main:active, .btn-soft:active, .chip:active, .ask:active { transform: scale(.97); }
+        .btn-main.w-full { min-height: 52px; font-size: 15px; }
+        .chip { min-height: 38px; padding: 6px 14px; border-radius: 999px; border: 1px solid #cbd5e1; background: #fff; font-size: 12px; font-weight: 700; color: #334155; white-space: nowrap; }
+        .chip:hover { background: #f1f5f9; }
+        .chip.on { background: #eef2ff; border-color: #6366f1; color: #4338ca; }
+        .ask { display: flex; align-items: center; gap: 10px; min-height: 56px; padding: 10px 12px; text-align: left; background: #fff; border: 1px solid #e2e8f0; border-radius: 16px; font-size: 13px; font-weight: 700; color: #1e293b; line-height: 1.3; }
+        .ask i { font-size: 20px; color: #4f46e5; flex-shrink: 0; }
+        .ask:hover { border-color: #a5b4fc; }
+        .seg { min-height: 40px; border-radius: 10px; font-size: 13px; font-weight: 700; color: #64748b; }
+        .seg.on { background: #fff; color: #4338ca; box-shadow: 0 1px 2px rgb(0 0 0 / .1); }
+        details.more { background: #fff; border: 1px solid #e2e8f0; border-radius: 16px; }
+        details.more > summary { display: flex; align-items: center; gap: 10px; min-height: 52px; padding: 8px 16px; font-size: 13px; font-weight: 700; color: #1e293b; cursor: pointer; list-style: none; }
+        details.more > summary::-webkit-details-marker { display: none; }
+        details.more > summary > i { color: #4f46e5; font-size: 18px; }
+        details.more > summary > em { margin-left: auto; font-style: normal; font-weight: 600; font-size: 12px; color: #64748b; }
+        details.more > summary::after { content: "+"; margin-left: auto; font-size: 20px; font-weight: 500; color: #64748b; }
+        details.more > summary > em + *, details.more > summary:has(em)::after { margin-left: 4px; }
+        details.more[open] > summary::after { content: "–"; }
+        details.more > div { padding: 4px 16px 16px; }
+        details.more.flat { border: 0; background: transparent; }
+        details.more.flat > summary { min-height: 44px; padding: 4px 0; font-size: 12px; color: #4338ca; }
+        details.more.flat > div { padding: 4px 0 8px; }
+        .sheet-head { display: flex; align-items: center; justify-content: space-between; }
+        .sheet-head h3 { font-size: 17px; font-weight: 800; color: #0f172a; }
+        .sheet-head button { width: 44px; height: 44px; margin: -8px -10px -8px 0; color: #64748b; font-size: 18px; }
+        .sheet-foot { padding-bottom: calc(16px + env(safe-area-inset-bottom)); }
+        .menu-list { border: 1px solid #e2e8f0; border-radius: 16px; overflow: hidden; }
+        .menu-list button { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 52px; padding: 8px 14px; text-align: left; font-size: 13px; font-weight: 700; color: #1e293b; }
+        .menu-list button.hidden { display: none; }
+        .menu-list button + button { border-top: 1px solid #f1f5f9; }
+        .menu-list button:hover { background: #f8fafc; }
+        .menu-list i { font-size: 20px; color: #4f46e5; }
+        .menu-list small { display: block; font-size: 11px; font-weight: 500; color: #64748b; }
+        .menu-list .danger, .menu-list .danger i { color: #be123c; }
+        .nav-top { min-height: 40px; padding: 6px 14px; border-radius: 10px; font-size: 13px; font-weight: 700; color: #475569; }
+        .nav-top:hover { background: #f1f5f9; }
+        .nav-top.on { background: #eef2ff; color: #4338ca; }
+        #bottom-nav { position: fixed; inset: auto 0 0 0; z-index: 30; background: #fff; border-top: 1px solid #e2e8f0; padding-bottom: env(safe-area-inset-bottom); }
+        #bottom-nav button { flex: 1; min-height: 60px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; font-size: 11px; font-weight: 600; color: #64748b; }
+        #bottom-nav button i { font-size: 22px; }
+        #bottom-nav button.on { color: #4338ca; }
+        #bottom-nav .pay { color: #4338ca; font-weight: 700; justify-content: flex-end; padding-bottom: 7px; }
+        #bottom-nav .pay span { width: 54px; height: 54px; margin-top: -28px; border-radius: 999px; background: #4f46e5; color: #fff; display: flex; align-items: center; justify-content: center; border: 4px solid #fff; box-shadow: 0 4px 12px rgb(79 70 229 / .35); }
+        main td button { min-height: 38px; min-width: 44px; }
+        body:has([id$="-modal"].flex) #toast-box { top: 16px; bottom: auto; } /* ไม่บังปุ่มในหน้าต่าง */
+        kbd { padding: 1px 6px; border: 1px solid #cbd5e1; border-radius: 6px; background: #f8fafc; font-size: 11px; font-weight: 700; }
+        :focus-visible { outline: 3px solid #818cf8; outline-offset: 2px; }
+        body:has([id$="-modal"].flex) { overflow: hidden; }
+        @media (max-width: 767px) {
+            #bottom-nav { display: flex; }
+            #app-main { padding-bottom: calc(100px + env(safe-area-inset-bottom)); }
+            #toast-box { left: 16px; right: 16px; bottom: calc(96px + env(safe-area-inset-bottom)); }
+            #toast-box > div { max-width: none; }
+        }
+        @media screen and (max-width: 639px) {
+            /* หน้าต่างทุกบานเลื่อนขึ้นจากด้านล่าง ปุ่มจึงอยู่ใกล้นิ้วโป้ง */
+            [id$="-modal"].flex { align-items: flex-end !important; padding: 0 !important; }
+            [id$="-modal"] > div { max-width: none !important; max-height: 92vh !important; overflow-y: auto; border-radius: 24px 24px 0 0 !important; padding-bottom: calc(20px + env(safe-area-inset-bottom)); }
+            #pay-modal > div { padding-bottom: 0; }
+            [id$="-modal"] > div::before { content: ""; display: block; width: 40px; height: 4px; margin: -8px auto 12px; border-radius: 9px; background: #cbd5e1; }
+            input:not([type="checkbox"]):not([type="range"]), select { font-size: 16px !important; } /* กัน iPhone ซูมเองตอนพิมพ์ */
+        }
+        @media (prefers-reduced-motion: no-preference) {
+            [id$="-modal"].flex > div { animation: sheet .18s ease-out; }
+            @keyframes sheet { from { transform: translateY(24px); opacity: .6; } }
+        }
+        @media print { body:has(.print-container) main { display: none !important; } }
     </style>
     <!-- สร้างจาก Tailwind: ดูวิธีอัปเดตใน README.md -->
     <link rel="stylesheet" href="app.css">
 </head>
-<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col antialiased selection:bg-indigo-500 selection:text-white">
+<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col antialiased">
 
-    <header class="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-xs no-print">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="flex flex-wrap sm:flex-nowrap items-center justify-between py-2 sm:py-0 sm:h-16 gap-2 sm:gap-3">
-                
-                <!-- Logo & Brand -->
-                <div class="flex items-center gap-3 min-w-0">
-                    <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-indigo-600 to-violet-600 flex items-center justify-center text-white text-xl shadow-md shadow-indigo-100 flex-shrink-0">
-                        <i class="ph-bold ph-house-line"></i>
-                    </div>
-                    <div class="min-w-0">
-                        <div class="flex items-center gap-2">
-                            <h1 class="text-base sm:text-lg font-bold text-slate-900 truncate">ระบบจัดการและติดตามหนี้บ้าน</h1>
-                            <span id="active-profile-badge" class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-bold bg-indigo-50 text-indigo-700 border border-indigo-200/60 truncate max-w-[140px]">
-                                โปรไฟล์ของฉัน
-                            </span>
-                        </div>
-                        <p class="text-[11px] text-slate-500 hidden sm:block">คำนวณลดต้นลดดอก • Debt Avalanche • ตารางเทียบ Statement</p>
-                    </div>
-                </div>
-
-                <!-- Action Toolbars & Profile Dropdown -->
-                <div class="flex items-center justify-between sm:justify-end gap-1 sm:gap-2 w-full sm:w-auto">
-                    
-                    <!-- Profile Switcher Dropdown -->
-                    <div class="flex items-center bg-slate-100 rounded-xl p-1 border border-slate-200">
-                        <i class="ph-bold ph-user text-slate-500 ml-1.5 mr-1 text-sm"></i>
-                        <select id="profile-select" onchange="switchProfile(this.value)" class="bg-transparent text-xs font-semibold text-slate-700 focus:outline-none pr-2 cursor-pointer max-w-[84px] sm:max-w-[150px] truncate">
-                            <option value="default">โปรไฟล์ของฉัน</option>
-                        </select>
-                        <button type="button" onclick="openRenameProfileModal()" class="p-1 hover:bg-white rounded-lg text-slate-500 hover:text-slate-800 transition" title="เปลี่ยนชื่อโปรไฟล์">
-                            <i class="ph-bold ph-pencil-simple text-xs"></i>
-                        </button>
-                    </div>
-
-                    <!-- New Profile / Plan Button -->
-                    <button type="button" onclick="openNewProfileModal(true)" class="px-2.5 sm:px-3 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-xs font-bold transition flex items-center gap-1.5 shadow-sm shadow-indigo-200 active:scale-95" title="สร้างโปรไฟล์ใหม่">
-                        <i class="ph-bold ph-plus-circle text-sm"></i>
-                        <span class="hidden sm:inline">+ สร้างโปรไฟล์ใหม่</span>
-                    </button>
-
-                    <!-- Monthly Report Button -->
-                    <button type="button" onclick="openMonthlyReportModal()" class="p-2 sm:px-3 sm:py-2 bg-emerald-50 hover:bg-emerald-100 text-emerald-700 rounded-xl text-xs font-bold transition flex items-center gap-1 border border-emerald-200 active:scale-95" title="สรุปรายเดือน">
-                        <i class="ph-bold ph-calendar-check text-sm"></i>
-                        <span class="hidden md:inline">สรุปรายเดือน</span>
-                    </button>
-
-                    <!-- Year-End Report Button -->
-                    <button type="button" onclick="openYearEndReportModal()" class="p-2 sm:px-3 sm:py-2 bg-amber-50 hover:bg-amber-100 text-amber-700 rounded-xl text-xs font-bold transition flex items-center gap-1 border border-amber-200 active:scale-95" title="พิมพ์สรุปสิ้นปี (PDF)">
-                        <i class="ph-bold ph-printer text-sm"></i>
-                        <span class="hidden md:inline">พิมพ์สรุปสิ้นปี</span>
-                    </button>
-
-                    <!-- Opportunity Cost Calculator Button -->
-                    <button type="button" onclick="openOpportunityModal()" class="p-2 sm:px-3 sm:py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-bold transition flex items-center gap-1 border border-slate-200 active:scale-95" title="โปะ vs ฝากดอกเบี้ยสูง">
-                        <i class="ph-bold ph-scales text-sm text-indigo-600"></i>
-                        <span class="hidden lg:inline">โปะ vs ฝากดอกสูง</span>
-                    </button>
-
-                    <!-- Backup / Cloud Export Button -->
-                    <button type="button" onclick="openBackupModal()" class="p-2 sm:px-3 sm:py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-bold transition flex items-center gap-1 border border-slate-200 active:scale-95" title="สำรองและกู้คืนข้อมูล">
-                        <i class="ph-bold ph-floppy-disk-back text-sm"></i>
-                        <span class="hidden lg:inline">สำรองข้อมูล</span>
-                    </button>
-
-                    <!-- Reset to Blank Template Button -->
-                    <button type="button" onclick="confirmResetToBlank()" class="p-2 text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded-xl transition" title="ล้างเป็นค่าว่างเปล่า">
-                        <i class="ph-bold ph-trash text-sm"></i>
-                    </button>
-                </div>
-            </div>
+    <header class="bg-white border-b border-slate-200 sticky top-0 z-30 no-print">
+        <div class="max-w-5xl mx-auto px-4 sm:px-6 h-14 flex items-center justify-between gap-3">
+            <button type="button" onclick="openMenu()" class="flex items-center gap-2.5 min-w-0 text-left" aria-label="เปลี่ยนโปรไฟล์และเปิดเมนู">
+                <span class="w-9 h-9 rounded-xl bg-indigo-600 flex items-center justify-center text-white text-lg flex-shrink-0"><i class="ph-bold ph-house-line"></i></span>
+                <span class="min-w-0">
+                    <span class="block text-[11px] text-slate-500 leading-tight">จัดการหนี้</span>
+                    <span class="flex items-center gap-1 text-sm font-bold text-slate-900 leading-tight"><span id="active-profile-badge" class="truncate max-w-[180px]">โปรไฟล์ของฉัน</span><i class="ph-bold ph-caret-down text-xs text-slate-400"></i></span>
+                </span>
+            </button>
+            <nav class="hidden md:flex items-center gap-1" aria-label="เมนูหลัก">
+                <button type="button" data-nav="home" onclick="showTab('home')" class="nav-top">หน้าแรก</button>
+                <button type="button" data-nav="debts" onclick="showTab('debts')" class="nav-top">หนี้</button>
+                <button type="button" data-nav="plan" onclick="showTab('plan')" class="nav-top">แผน</button>
+                <button type="button" data-nav="history" onclick="showTab('history')" class="nav-top">ประวัติ</button>
+                <button type="button" onclick="openPaySheet()" class="btn-main ml-2 !min-h-0 py-2 px-4" title="คีย์ลัด N"><i class="ph-bold ph-plus"></i>บันทึกจ่าย</button>
+            </nav>
+            <button type="button" onclick="openMenu()" class="h-11 px-3 -mr-2 rounded-xl hover:bg-slate-100 text-slate-700 text-xs font-bold flex items-center gap-1.5"><i class="ph-bold ph-list text-lg"></i>เมนู</button>
         </div>
     </header>
 
-    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+    <main id="app-main" class="flex-1 max-w-5xl w-full mx-auto px-4 sm:px-6 py-4 sm:py-6">
 
-        <!-- Top Overview Status Hero -->
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-            
-            <!-- Card 1: Total Debt Balance -->
-            <div class="bg-white rounded-2xl border border-slate-200/80 p-5 shadow-xs flex flex-col justify-between relative overflow-hidden">
-                <div class="flex items-center justify-between">
-                    <span class="text-xs font-bold text-slate-500 uppercase tracking-wider">ยอดเงินต้นคงค้างรวมทุกสัญญา</span>
-                    <span class="w-8 h-8 rounded-lg bg-indigo-50 text-indigo-600 flex items-center justify-center text-lg">
-                        <i class="ph-bold ph-coins"></i>
-                    </span>
-                </div>
-                <div class="mt-3">
-                    <div id="total-balance-display" class="text-3xl font-black text-slate-900 tracking-tight">฿0.00</div>
-                    <div class="flex items-center gap-1.5 mt-1 text-xs text-slate-500">
-                        <span id="profile-display-name" class="font-bold text-slate-700">โปรไฟล์ของฉัน</span>
-                        <span>•</span>
-                        <span id="profile-stat-count">0 สัญญา</span>
+        <!-- TAB: หน้าแรก -->
+        <section data-tab="home">
+            <div id="home-empty" class="hidden"></div>
+            <div id="home-content" class="space-y-4">
+                <div class="rounded-3xl bg-indigo-600 text-white p-5 sm:p-6">
+                    <div class="flex items-center justify-between gap-2 text-xs text-indigo-100">
+                        <span>หนี้คงเหลือ <span id="profile-stat-count">0 สัญญา</span></span>
+                        <button type="button" id="plan-pill" onclick="showTab('plan')" class="hidden px-2.5 py-1 rounded-full bg-white/15 text-white font-bold"></button>
+                    </div>
+                    <div id="total-balance-display" class="text-3xl sm:text-4xl font-black tracking-tight mt-1">฿0.00</div>
+                    <div class="mt-3 pt-3 border-t border-white/20 flex items-end justify-between gap-3 text-xs text-indigo-100">
+                        <span>หมดหนี้ประมาณ<strong id="stat-target-date" class="block text-base text-white">-</strong></span>
+                        <span id="stat-saved-box" class="hidden text-right">ประหยัดดอกเบี้ย<strong id="stat-interest-saved" class="block text-base text-white">฿0.00</strong></span>
                     </div>
                 </div>
-            </div>
 
-            <!-- Card 2: Avalanche Priority Loan Target -->
-            <div class="bg-white rounded-2xl border border-slate-200/80 p-5 shadow-xs flex flex-col justify-between relative overflow-hidden">
-                <div class="flex items-center justify-between">
-                    <span class="text-xs font-bold text-slate-500 uppercase tracking-wider">เป้าหมายโปะด่วนอันดับ 1</span>
-                    <span class="w-8 h-8 rounded-lg bg-rose-50 text-rose-600 flex items-center justify-center text-lg">
-                        <i class="ph-bold ph-fire"></i>
-                    </span>
-                </div>
-                <div class="mt-3">
-                    <div id="urgent-avalanche-display" class="text-xl font-bold text-slate-900 truncate">ยังไม่มีสัญญาหนี้</div>
-                    <div id="urgent-avalanche-desc" class="text-xs text-slate-500 mt-1 truncate">กดปุ่มด้านล่างเพื่อเริ่มกรอกข้อมูล</div>
-                </div>
-            </div>
+                <div id="next-step"></div>
 
-            <!-- Card 3: Payoff Health Status -->
-            <div class="bg-white rounded-2xl border border-slate-200/80 p-5 shadow-xs flex flex-col justify-between relative overflow-hidden">
-                <div class="flex items-center justify-between">
-                    <span class="text-xs font-bold text-slate-500 uppercase tracking-wider">เป้าหมายปลดหนี้สมบูรณ์</span>
-                    <span class="w-8 h-8 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center text-lg">
-                        <i class="ph-bold ph-trophy"></i>
-                    </span>
-                </div>
-                <div class="mt-3">
-                    <div id="stat-target-date" class="text-xl font-black text-emerald-700">-</div>
-                    <div class="text-xs text-slate-500 mt-1 flex items-center gap-1">
-                        <span>ประหยัดดอกเบี้ยได้:</span>
-                        <strong id="stat-interest-saved" class="text-emerald-700 font-bold">฿0.00</strong>
-                    </div>
-                </div>
-            </div>
-
-        </div>
-
-        <!-- Smart Assistant (Dynamically Rendered) -->
-        <div id="smart-insights" class="hidden bg-white rounded-2xl border border-indigo-200 p-4 sm:p-5 shadow-xs no-print">
-            <h3 class="text-sm font-bold text-slate-900 flex items-center gap-2">
-                <i class="ph-bold ph-sparkle text-indigo-600"></i>
-                <span>ผู้ช่วยอัจฉริยะ</span>
-            </h3>
-            <div class="mt-3 flex flex-wrap gap-2">
-                <button type="button" onclick="openPlannerModal('lump')" class="px-3 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-bold transition flex items-center gap-1.5"><i class="ph-bold ph-coins"></i>มีเงินก้อน โปะไหนดี</button>
-                <button type="button" onclick="openPlannerModal('refi')" class="px-3 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-xs font-bold transition flex items-center gap-1.5"><i class="ph-bold ph-swap"></i>รีไฟแนนซ์คุ้มไหม</button>
-                <button type="button" onclick="openReminderModal()" class="px-3 py-2 bg-slate-100 hover:bg-slate-200 text-slate-800 rounded-xl text-xs font-bold transition flex items-center gap-1.5"><i class="ph-bold ph-bell-ringing"></i>เตือนวันจ่าย</button>
-                <button type="button" id="install-btn" onclick="installApp()" class="hidden px-3 py-2 bg-slate-100 hover:bg-slate-200 text-slate-800 rounded-xl text-xs font-bold transition flex items-center gap-1.5"><i class="ph-bold ph-device-mobile"></i>ติดตั้งแอป</button>
-            </div>
-            <div id="plan-status" class="mt-3"></div>
-            <div id="smart-insights-list" class="mt-3 grid grid-cols-1 md:grid-cols-2 gap-3"></div>
-        </div>
-
-        <!-- Loans Grid Container (Dynamically Rendered) -->
-        <div id="loans-container" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-            <!-- Rendered by window.renderOverview() -->
-        </div>
-
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
-
-            <!-- Left Column: Payment & Prepayment Recording Box (7 Cols) -->
-            <div class="lg:col-span-7 bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-xs space-y-5">
-                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-100 pb-3">
+                <div id="smart-insights" class="hidden space-y-4 no-print">
                     <div>
-                        <h2 class="text-base font-bold text-slate-900 flex items-center gap-2">
-                            <i class="ph-bold ph-wallet text-indigo-600"></i>
-                            <span>บันทึกการชำระเงินจริง</span>
-                        </h2>
-                        <p class="text-xs text-slate-500 mt-0.5">บันทึกยอดเงินเพื่อตัดต้นและคำนวณประวัติทันที</p>
+                        <h2 class="section-title">อยากรู้อะไร กดเลย</h2>
+                        <div class="grid grid-cols-2 md:grid-cols-4 gap-2 mt-2">
+                            <button type="button" onclick="openPlannerModal('faster')" class="ask"><i class="ph-bold ph-rocket-launch"></i>อยากหมดหนี้เร็วขึ้น</button>
+                            <button type="button" onclick="openPlannerModal('lump')" class="ask"><i class="ph-bold ph-coins"></i>มีเงินก้อน โปะไหนดี</button>
+                            <button type="button" onclick="openPlannerModal('refi')" class="ask"><i class="ph-bold ph-swap"></i>รีไฟแนนซ์คุ้มไหม</button>
+                            <button type="button" onclick="openOpportunityModal()" class="ask"><i class="ph-bold ph-scales"></i>โปะหรือฝากเงินดี</button>
+                        </div>
                     </div>
-
-                    <!-- Payment Mode Switcher Tabs -->
-                    <div class="flex items-center bg-slate-100 p-1 rounded-xl text-xs font-bold">
-                        <button type="button" id="tab-mode-normal" onclick="setPaymentMode('normal')" class="px-3 py-1.5 rounded-lg bg-white text-indigo-700 shadow-xs transition">
-                            1. จ่ายค่างวดปกติ
-                        </button>
-                        <button type="button" id="tab-mode-prepay" onclick="setPaymentMode('prepay')" class="px-3 py-1.5 rounded-lg text-slate-600 hover:text-slate-900 transition flex items-center gap-1">
-                            <span>2. ⚡ โปะเพิ่มวันเดียวกัน</span>
-                        </button>
+                    <div id="insights-box">
+                        <h2 class="section-title">แนะนำสำหรับคุณ</h2>
+                        <div id="smart-insights-list" class="mt-2 grid grid-cols-1 md:grid-cols-2 gap-2"></div>
+                        <button type="button" id="insights-more" onclick="toggleInsights()" class="hidden w-full h-11 text-xs font-bold text-indigo-700"></button>
                     </div>
                 </div>
+            </div>
+        </section>
 
-                <!-- Payment Form -->
-                <form id="payment-form" onsubmit="handlePaymentSubmit(event)" class="space-y-4">
+        <!-- TAB: หนี้ -->
+        <section data-tab="debts" class="hidden space-y-3">
+            <h1 class="page-title">หนี้ของฉัน</h1>
+            <div id="loans-container" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+        </section>
 
-                    <!-- Slip Reader (on-device) -->
-                    <div class="p-3 rounded-xl border border-dashed border-indigo-300 bg-indigo-50/50">
-                        <input type="file" id="slip-file" accept="image/*" class="hidden" onchange="onSlipSelected(this)">
-                        <button type="button" id="slip-btn" onclick="document.getElementById('slip-file').click()" class="w-full py-2.5 bg-white border border-indigo-200 hover:bg-indigo-50 text-indigo-700 rounded-xl text-xs font-bold transition flex items-center justify-center gap-2">
-                            <i class="ph-bold ph-scan text-base"></i><span>อ่านยอดจากรูปสลิป</span>
-                        </button>
-                        <p class="text-[11px] text-slate-500 mt-2 text-center">อ่านในเครื่องนี้เท่านั้น ไม่ส่งรูปออกไปไหน ครั้งแรกโหลดตัวอ่านประมาณ 8 MB</p>
-                        <div id="slip-status" class="hidden mt-3" aria-live="polite"></div>
-                    </div>
-                    
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                        <!-- Select Loan -->
-                        <div>
-                            <label class="block text-xs font-semibold text-slate-700 mb-1">เลือกสัญญาหนี้ที่ชำระ</label>
-                            <select id="pay-loan-select" onchange="onPaymentLoanChange()" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 text-xs font-medium text-slate-800 focus:bg-white focus:border-indigo-500 focus:outline-none">
-                                <!-- Populated dynamically -->
-                            </select>
-                        </div>
+        <!-- TAB: แผน -->
+        <section data-tab="plan" class="hidden space-y-3">
+            <h1 class="page-title">แผนปลดหนี้</h1>
+            <div class="card space-y-3">
+                <label for="schedule-budget-input" class="block text-sm font-bold text-slate-900">ผ่อนรวมเดือนละเท่าไรดี</label>
+                <div class="relative">
+                    <span class="absolute left-4 top-1/2 -translate-y-1/2 text-xl font-bold text-slate-400">฿</span>
+                    <input type="number" inputmode="decimal" step="100" min="500" id="schedule-budget-input" oninput="onScheduleBudgetInput(this.value)" onblur="onScheduleBudgetBlur()" onkeydown="if(event.key==='Enter')this.blur()" class="field big pl-10">
+                </div>
+                <input type="range" min="1000" max="60000" step="100" id="schedule-budget-slider" oninput="onScheduleBudgetSlider(this.value)" aria-label="เลื่อนปรับยอดผ่อน" class="w-full h-8 accent-indigo-600 cursor-pointer">
+                <span id="schedule-budget-formatted" class="hidden"></span>
+                <div id="budget-chips" class="flex flex-wrap gap-2"></div>
+                <div id="budget-summary" class="rounded-xl bg-slate-50 p-3" aria-live="polite"></div>
+            </div>
+            <div id="plan-status"></div>
 
-                        <!-- Payment Date -->
-                        <div>
-                            <label class="block text-xs font-semibold text-slate-700 mb-1">วันที่ทำรายการ</label>
-                            <input type="date" id="pay-date" onchange="onPayDateChange()" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 text-xs font-medium text-slate-800 focus:bg-white focus:border-indigo-500 focus:outline-none">
-                        </div>
-                    </div>
-
-                    <!-- Amount Paid -->
-                    <div>
-                        <div class="flex items-center justify-between mb-1">
-                            <label class="text-xs font-semibold text-slate-700">ยอดเงินที่ชำระ (บาท)</label>
-                            <div class="flex items-center gap-1.5">
-                                <button type="button" onclick="fillMinPayment()" class="text-[11px] font-bold text-indigo-600 hover:text-indigo-800 bg-indigo-50 px-2 py-0.5 rounded-md transition">
-                                    เติมค่างวดปกติ
-                                </button>
-                                <button type="button" onclick="roundOffCurrentLoanPrincipal()" class="text-[11px] font-bold text-emerald-700 hover:text-emerald-900 bg-emerald-50 px-2 py-0.5 rounded-md transition" title="คำนวณตัดเศษสตางค์ให้ลงตัว .00">
-                                    🎯 ปัดเศษต้นให้ลงตัว (.00)
-                                </button>
-                            </div>
-                        </div>
-                        <div class="relative">
-                            <input type="number" step="0.01" min="0" id="pay-amount" oninput="onPayAmountInput(this.value)" placeholder="0.00" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 text-sm font-bold text-slate-900 focus:bg-white focus:border-indigo-500 focus:outline-none">
-                            <div id="pay-amount-preview" class="text-[11px] font-semibold text-indigo-600 mt-1 pl-1">≈ ฿0.00</div>
-                        </div>
-
-                        <!-- Quick Prepayment Buttons -->
-                        <div class="flex items-center gap-2 mt-2 flex-wrap">
-                            <span class="text-[11px] text-slate-400 font-medium">เพิ่มยอดด่วน:</span>
-                            <button type="button" onclick="addQuickAmount(500)" class="px-2 py-1 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg text-[11px] font-semibold transition active:scale-95">+500</button>
-                            <button type="button" onclick="addQuickAmount(1000)" class="px-2 py-1 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg text-[11px] font-semibold transition active:scale-95">+1,000</button>
-                            <button type="button" onclick="addQuickAmount(2000)" class="px-2 py-1 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg text-[11px] font-semibold transition active:scale-95">+2,000</button>
-                            <button type="button" onclick="addQuickAmount(5000)" class="px-2 py-1 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg text-[11px] font-semibold transition active:scale-95">+5,000</button>
-                        </div>
-                    </div>
-
-                    <!-- Interest Split Section -->
-                    <div id="interest-split-container" class="p-3.5 bg-slate-50 rounded-xl border border-slate-200 space-y-2">
-                        
-                        <!-- Normal Mode Display Block -->
-                        <div id="split-block-normal" class="space-y-2">
-                            <div class="flex items-center justify-between text-xs">
-                                <span class="font-semibold text-slate-700">หักดอกเบี้ยสะสมตามวันจริง (Actual/365)</span>
-                                <span id="calculated-interest-display" class="font-bold text-amber-700">฿0.00</span>
-                            </div>
-                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
-                                <div>
-                                    <label class="block text-[11px] font-medium text-slate-500 mb-0.5">ดอกเบี้ยที่หัก (ปรับแก้ตามสลิปได้)</label>
-                                    <input type="number" step="0.01" min="0" id="pay-interest" oninput="onPayInterestUserInput(this.value)" placeholder="0.00" class="w-full bg-white border border-slate-200 rounded-lg px-2.5 py-1.5 text-xs font-semibold text-amber-700 focus:outline-none">
-                                    <div id="pay-interest-preview" class="text-[10px] text-amber-600 mt-0.5 pl-1">≈ ฿0.00</div>
-                                </div>
-                                <div class="flex flex-col justify-center">
-                                    <div class="text-[11px] font-medium text-slate-500">เงินตัดเข้าเงินต้นสุทธิ</div>
-                                    <div id="net-principal-paid-preview" class="text-sm font-black text-emerald-700 mt-0.5">฿0.00</div>
-                                </div>
-                            </div>
-                        </div>
-
-                        <!-- Prepayment Mode Display Block -->
-                        <div id="split-block-prepay" class="hidden space-y-1.5">
-                            <div class="flex items-center justify-between text-xs font-bold text-emerald-900">
-                                <span class="flex items-center gap-1.5"><i class="ph-fill ph-lightning text-amber-500"></i> โหมดโปะเพิ่มวันเดียวกัน:</span>
-                                <span class="text-emerald-700 font-black">ดอกเบี้ย ฿0.00 บาท (ตัดต้น 100%)</span>
-                            </div>
-                            <p class="text-[11px] text-emerald-700">ค่างวดปกติได้ตัดดอกเบี้ยประจำเดือนไปหมดแล้ว ยอดโปะในวันนี้จึงวิ่งเข้าตัดเงินต้นเต็มจำนวนทันที</p>
-                            <div class="flex items-center justify-between text-xs pt-1 border-t border-emerald-200/60">
-                                <span class="font-medium text-slate-600">เงินตัดเข้าเงินต้นสุทธิ:</span>
-                                <span id="prepay-net-principal-preview" class="text-base font-black text-emerald-700">฿0.00</span>
-                            </div>
-                        </div>
-
-                    </div>
-
-                    <!-- Note -->
-                    <div>
-                        <label class="block text-xs font-semibold text-slate-700 mb-1">หมายเหตุรายการ</label>
-                        <input type="text" id="pay-note" placeholder="เช่น จ่ายค่างวดประจำเดือน หรือ ⚡ โปะเพิ่มหลังตัดรอบ" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs text-slate-800 focus:bg-white focus:border-indigo-500 focus:outline-none">
-                    </div>
-
-                    <!-- Submit Buttons -->
-                    <div class="pt-2">
-                        <button type="submit" id="submit-pay-btn" class="w-full py-3 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-xs sm:text-sm font-bold transition flex items-center justify-center gap-2 shadow-md shadow-indigo-100 active:scale-95">
-                            <i class="ph-bold ph-check-circle text-base"></i>
-                            <span>บันทึกการชำระเงิน</span>
-                        </button>
-                    </div>
-
-                </form>
+            <div class="card">
+                <h2 class="text-sm font-bold text-slate-900">หนี้จะลดลงแบบนี้</h2>
+                <p class="text-xs text-slate-500">เส้นทึบคือแผนที่เลือก เส้นประคือจ่ายแค่ขั้นต่ำ</p>
+                <div class="w-full h-56 sm:h-72 relative mt-3"><canvas id="loanChart"></canvas></div>
             </div>
 
-            <!-- Right Column: Strategy & Target Age Planner (5 Cols) -->
-            <div class="lg:col-span-5 space-y-5">
-                
-                <!-- Strategy Switcher Box -->
-                <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-xs space-y-4">
-                    <div class="flex items-center justify-between">
-                        <h3 class="text-xs font-bold text-slate-900 uppercase tracking-wider flex items-center gap-1.5">
-                            <i class="ph-bold ph-compass text-indigo-600"></i>
-                            <span>กลยุทธ์การจัดสรรเงินโปะ</span>
-                        </h3>
-                        <span id="current-strategy-badge" class="px-2 py-0.5 bg-rose-50 text-rose-700 rounded-full text-[10px] font-bold border border-rose-200">
-                            Debt Avalanche
-                        </span>
+            <h2 class="section-title pt-2">ปรับละเอียด</h2>
+            <details class="more">
+                <summary><i class="ph-bold ph-target"></i><span>อยากหมดหนี้ก่อนอายุเท่าไร</span></summary>
+                <div class="space-y-3">
+                    <div class="grid grid-cols-2 gap-3">
+                        <div><label for="current-age-input" class="lbl">ตอนนี้อายุ</label><input type="number" inputmode="decimal" step="0.5" min="18" max="85" id="current-age-input" value="30" oninput="onAgeInputsChange()" class="field"></div>
+                        <div><label for="target-age-input" class="lbl">อยากหมดหนี้ตอนอายุ</label><input type="number" inputmode="decimal" step="0.5" min="19" max="95" id="target-age-input" value="50" oninput="onAgeInputsChange()" class="field"></div>
                     </div>
-
+                    <button type="button" onclick="calculateReverseTargetPayoff()" class="btn-soft w-full">คำนวณยอดผ่อน</button>
+                    <div id="target-age-result" class="p-3 bg-slate-50 rounded-xl text-xs space-y-1.5"></div>
+                </div>
+            </details>
+            <details class="more">
+                <summary><i class="ph-bold ph-sort-ascending"></i><span>เงินที่เหลือลงก้อนไหนก่อน</span><em id="current-strategy-badge"></em></summary>
+                <div class="space-y-3">
                     <div class="grid grid-cols-2 gap-2">
-                        <button type="button" id="strat-btn-avalanche" onclick="setStrategy('avalanche')" class="p-3 rounded-xl border border-indigo-500 bg-indigo-50/60 text-left transition relative">
-                            <div class="text-xs font-bold text-indigo-900 flex items-center gap-1">
-                                <i class="ph-fill ph-fire text-rose-500"></i>
-                                <span>Debt Avalanche</span>
-                            </div>
-                            <div class="text-[11px] text-slate-500 mt-1">โปะก้อนดอกสูงสุดก่อน ประหยัดดอกเบี้ยมากที่สุด</div>
-                        </button>
-
-                        <button type="button" id="strat-btn-snowball" onclick="setStrategy('snowball')" class="p-3 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-left transition relative">
-                            <div class="text-xs font-bold text-slate-800 flex items-center gap-1">
-                                <i class="ph-fill ph-snowflake text-cyan-500"></i>
-                                <span>Debt Snowball</span>
-                            </div>
-                            <div class="text-[11px] text-slate-500 mt-1">โปะก้อนต้นน้อยสุดก่อน ปิดสัญญาไว สร้างกำลังใจ</div>
-                        </button>
+                        <button type="button" id="strat-btn-avalanche" onclick="setStrategy('avalanche')"><span class="block text-xs font-bold text-slate-900">ดอกแพงก่อน</span><span class="block text-xs text-slate-500 mt-1">ประหยัดดอกเบี้ยมากที่สุด</span></button>
+                        <button type="button" id="strat-btn-snowball" onclick="setStrategy('snowball')"><span class="block text-xs font-bold text-slate-900">ก้อนเล็กก่อน</span><span class="block text-xs text-slate-500 mt-1">ปิดได้ไว เห็นผลเร็ว</span></button>
+                    </div>
+                    <div class="text-xs text-slate-600">ก้อนที่ควรโปะตอนนี้: <strong id="urgent-avalanche-display" class="text-slate-900"></strong> <span id="urgent-avalanche-desc"></span></div>
+                </div>
+            </details>
+            <details class="more">
+                <summary><i class="ph-bold ph-percent"></i><span>ดอกเบี้ยบ้านหลังครบ 3 ปี</span></summary>
+                <div class="space-y-2">
+                    <p class="text-xs text-slate-600">แผนจะใช้ดอกเบี้ยนี้หลังครบรอบ 3 ปี ถ้ายังไม่รู้ ใช้ 3.20% ไปก่อนได้</p>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <button type="button" onclick="setQuickRetentionRate(2.99)" class="chip">2.99%</button>
+                        <button type="button" onclick="setQuickRetentionRate(3.20)" class="chip">3.20%</button>
+                        <button type="button" onclick="setQuickRetentionRate(3.50)" class="chip">3.50%</button>
+                        <span class="flex items-center gap-1 text-xs text-slate-600">หรือ <input type="number" inputmode="decimal" step="0.05" min="1.0" max="15.0" id="retention-custom-rate" value="3.20" onchange="onCustomRetentionRateChange(this.value)" aria-label="ดอกเบี้ยหลังครบ 3 ปี" class="field !w-24 text-right"> %</span>
                     </div>
                 </div>
-
-                <!-- Reverse Goal Calculator by Target Age -->
-                <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-xs space-y-3">
-                    <div class="flex items-center justify-between">
-                        <h3 class="text-xs font-bold text-slate-900 uppercase tracking-wider flex items-center gap-1.5">
-                            <i class="ph-bold ph-flag-banner text-amber-500"></i>
-                            <span>คำนวณงบผ่อนย้อนกลับ (ตามอายุเป้าหมาย)</span>
-                        </h3>
-                    </div>
-                    <p class="text-xs text-slate-500">อยากหมดหนี้ก่อนอายุเท่าไหร่? ระบุอายุปัจจุบันและอายุเป้าหมาย ระบบจะคำนวณยอดผ่อนรายเดือนให้ทันที</p>
-                    
-                    <div class="grid grid-cols-1 sm:grid-cols-12 gap-2.5 items-end">
-                        <div class="sm:col-span-4">
-                            <label class="text-[11px] text-slate-500 font-medium">อายุปัจจุบัน (ปี)</label>
-                            <input type="number" step="0.5" min="18" max="85" id="current-age-input" value="30" oninput="onAgeInputsChange()" class="w-full mt-1 bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs font-bold text-slate-900 focus:bg-white focus:border-indigo-500 focus:outline-none">
-                        </div>
-                        <div class="sm:col-span-4">
-                            <label class="text-[11px] text-slate-500 font-medium">เป้าหมายอายุหมดหนี้ (ปี)</label>
-                            <input type="number" step="0.5" min="19" max="95" id="target-age-input" value="50" oninput="onAgeInputsChange()" class="w-full mt-1 bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs font-bold text-slate-900 focus:bg-white focus:border-indigo-500 focus:outline-none">
-                        </div>
-                        <div class="sm:col-span-4">
-                            <button type="button" onclick="calculateReverseTargetPayoff()" class="w-full py-2.5 bg-amber-500 hover:bg-amber-600 text-white rounded-xl text-xs font-bold transition shadow-xs active:scale-95 flex items-center justify-center gap-1">
-                                <i class="ph-bold ph-calculator"></i>
-                                <span>คำนวณยอดผ่อน</span>
-                            </button>
-                        </div>
-                    </div>
-
-                    <div id="target-age-result" class="p-3.5 bg-slate-50 rounded-xl border border-slate-100 text-xs space-y-1.5">
-                        <!-- Populated by calculateReverseTargetPayoff() -->
-                    </div>
+            </details>
+            <details class="more">
+                <summary><i class="ph-bold ph-chart-line-up"></i><span>เทียบยอดผ่อน 5 แบบ</span></summary>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left text-xs">
+                        <thead><tr class="border-b border-slate-200 text-slate-500 font-bold">
+                            <th class="py-2.5 px-3">แบบ</th><th class="py-2.5 px-3 text-right">ผ่อนต่อเดือน</th><th class="py-2.5 px-3 text-center">หมดหนี้ใน</th><th class="py-2.5 px-3 text-right">ดอกเบี้ยรวม</th><th class="py-2.5 px-3 text-right">ประหยัดได้</th><th class="py-2.5 px-3"></th>
+                        </tr></thead>
+                        <tbody id="budget-matrix-tbody" class="divide-y divide-slate-100 font-medium"></tbody>
+                    </table>
                 </div>
-
-            </div>
-
-        </div>
-
-        <div class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-xs space-y-4">
-            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-100 pb-3">
-                <div>
-                    <h3 class="text-sm font-bold text-slate-900 flex items-center gap-2">
-                        <i class="ph-bold ph-chart-line-up text-indigo-600"></i>
-                        <span>ตารางเปรียบเทียบผลลัพธ์ตามงบประมาณผ่อน 5 ระดับ</span>
-                    </h3>
-                    <p class="text-xs text-slate-500 mt-0.5">เห็นผลต่างชัดเจนว่าการเพิ่มเงินผ่อนเพียงเล็กน้อย ช่วยประหยัดเงินแสนและย่นเวลาได้กี่ปี</p>
+            </details>
+            <details class="more">
+                <summary><i class="ph-bold ph-table"></i><span>ตารางรายเดือน</span></summary>
+                <div class="space-y-3">
+                    <p class="text-xs text-slate-600">กด "แก้" ในเดือนที่ยอดจริงไม่ตรงกับแผน</p>
+                    <div class="flex flex-wrap gap-2">
+                        <button type="button" id="btn-toggle-inline-edit" onclick="toggleInlineScheduleEdit()" class="chip"><span id="btn-toggle-inline-text">พิมพ์แก้ในตาราง</span></button>
+                        <button type="button" onclick="resetAllScheduleOverrides()" class="chip">ล้างที่แก้ไว้</button>
+                        <button type="button" onclick="exportScheduleCSV()" class="chip">โหลดเป็นไฟล์ตาราง</button>
+                    </div>
+                    <div class="overflow-x-auto border border-slate-200 rounded-xl">
+                        <table class="w-full text-left text-xs">
+                            <thead class="bg-slate-100 text-slate-700 font-bold border-b border-slate-200"><tr>
+                                <th class="py-3 px-3 text-center">งวด</th><th class="py-3 px-3">เดือน</th><th class="py-3 px-3 text-right">หนี้ต้นเดือน</th><th class="py-3 px-3 text-right">ผ่อน</th><th class="py-3 px-3 text-right">เป็นดอกเบี้ย</th><th class="py-3 px-3 text-right">ตัดหนี้</th><th class="py-3 px-3 text-right">หนี้เหลือ</th><th class="py-3 px-3"></th>
+                            </tr></thead>
+                            <tbody id="schedule-table-body" class="divide-y divide-slate-100 font-medium"></tbody>
+                        </table>
+                    </div>
+                    <button type="button" id="btn-toggle-schedule" onclick="toggleScheduleView()" class="btn-soft w-full"><i class="ph-bold ph-caret-down"></i><span>ดูทุกงวด</span></button>
                 </div>
+            </details>
+        </section>
+
+        <!-- TAB: ประวัติ -->
+        <section data-tab="history" class="hidden space-y-3">
+            <h1 class="page-title">ประวัติการจ่าย</h1>
+            <div class="grid grid-cols-2 gap-2">
+                <button type="button" onclick="openMonthlyReportModal()" class="btn-soft"><i class="ph-bold ph-calendar-check"></i>สรุปรายเดือน</button>
+                <button type="button" onclick="openYearEndReportModal()" class="btn-soft"><i class="ph-bold ph-printer"></i>สรุปทั้งปี</button>
             </div>
-
-            <div class="overflow-x-auto">
-                <table class="w-full text-left text-xs">
-                    <thead>
-                        <tr class="border-b border-slate-200 text-slate-500 font-bold uppercase text-[11px]">
-                            <th class="py-2.5 px-3">ระดับงบประมาณ</th>
-                            <th class="py-2.5 px-3 text-right">ยอดผ่อนต่อเดือน</th>
-                            <th class="py-2.5 px-3 text-center">ระยะเวลาปลดหนี้</th>
-                            <th class="py-2.5 px-3 text-right">ดอกเบี้ยรวมตลอดสัญญา</th>
-                            <th class="py-2.5 px-3 text-right">ประหยัดดอกเบี้ยได้</th>
-                            <th class="py-2.5 px-3 text-center">เลือกใช้นี้</th>
-                        </tr>
-                    </thead>
-                    <tbody id="budget-matrix-tbody" class="divide-y divide-slate-100 font-medium">
-                        <!-- Populated dynamically -->
-                    </tbody>
-                </table>
-            </div>
-        </div>
-
-        <div class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-xs space-y-4">
-            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 pb-3">
-                <div>
-                    <h3 class="text-sm font-bold text-slate-900 flex items-center gap-2">
-                        <i class="ph-bold ph-chart-bar text-indigo-600"></i>
-                        <span>กราฟจำลองการลดลงของเงินต้น (Payoff Projection)</span>
-                    </h3>
-                    <p class="text-xs text-slate-500 mt-0.5">เส้นทึบ: แผนที่คุณเลือก | เส้นประ: จ่ายเฉพาะขั้นต่ำเดิม</p>
-                </div>
-
-                <!-- Retention / Refinance Settings -->
-                <div class="flex items-center gap-2 flex-wrap">
-                    <span class="text-xs font-semibold text-slate-600">ดอกเบี้ยบ้านหลังครบรอบ 3 ปี:</span>
-                    <button type="button" onclick="setQuickRetentionRate(2.99)" class="px-2 py-1 rounded-lg text-xs font-bold border border-slate-200 hover:bg-slate-100 transition">2.99%</button>
-                    <button type="button" onclick="setQuickRetentionRate(3.20)" class="px-2 py-1 rounded-lg text-xs font-bold border border-indigo-300 bg-indigo-50 text-indigo-700 transition">3.20% (เฉลี่ย)</button>
-                    <button type="button" onclick="setQuickRetentionRate(3.50)" class="px-2 py-1 rounded-lg text-xs font-bold border border-slate-200 hover:bg-slate-100 transition">3.50%</button>
-                    <div class="flex items-center gap-1 bg-slate-100 px-2 py-1 rounded-lg border border-slate-200">
-                        <input type="number" step="0.05" min="1.0" max="15.0" id="retention-custom-rate" value="3.20" onchange="onCustomRetentionRateChange(this.value)" class="w-12 bg-transparent text-xs font-bold text-slate-800 focus:outline-none text-right">
-                        <span class="text-xs font-semibold text-slate-500">%</span>
+            <div id="history-list"></div>
+            <details class="more">
+                <summary><i class="ph-bold ph-table"></i><span>ดูแบบตารางละเอียด</span></summary>
+                <div class="space-y-3">
+                    <button type="button" onclick="exportHistoryCSV()" class="chip">โหลดเป็นไฟล์ตาราง</button>
+                    <div class="overflow-x-auto border border-slate-200 rounded-xl">
+                        <table class="w-full text-left text-xs">
+                            <thead class="bg-slate-100 text-slate-700 font-bold border-b border-slate-200"><tr>
+                                <th class="py-3 px-4">วันที่</th><th class="py-3 px-4">สัญญา</th><th class="py-3 px-4 text-right">จ่าย</th><th class="py-3 px-4 text-right">เป็นดอกเบี้ย</th><th class="py-3 px-4 text-right">ตัดหนี้</th><th class="py-3 px-4 text-right">หนี้เหลือ</th><th class="py-3 px-4 text-center">หมายเหตุ</th><th class="py-3 px-4 no-print"></th>
+                            </tr></thead>
+                            <tbody id="history-table-body" class="divide-y divide-slate-100 font-medium"></tbody>
+                        </table>
                     </div>
                 </div>
-            </div>
-
-            <!-- Canvas Container -->
-            <div class="w-full h-64 sm:h-80 relative">
-                <canvas id="loanChart"></canvas>
-            </div>
-        </div>
-
-        <!-- Amortization Schedule Table (Monthly Simulation) -->
-        <div class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-xs space-y-4">
-            <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 border-b border-slate-100 pb-3">
-                <div>
-                    <h3 class="text-sm font-bold text-slate-900 flex items-center gap-2">
-                        <i class="ph-bold ph-table text-indigo-600"></i>
-                        <span>ตารางจำลองยอดหนี้รายเดือน (เทียบ Statement: เงินต้น vs ดอกเบี้ย)</span>
-                    </h3>
-                    <p class="text-xs text-slate-500 mt-0.5">สามารถกดปุ่ม "แก้" เพื่อปรับยอดจริงตามสลิป หรือเปิดโหมดพิมพ์แก้ไขตัวเลขในตารางได้โดยตรง</p>
-                </div>
-
-                <!-- Schedule Controls -->
-                <div class="flex items-center gap-2 flex-wrap">
-                    <!-- Inline Edit Toggle -->
-                    <button type="button" id="btn-toggle-inline-edit" onclick="toggleInlineScheduleEdit()" class="px-3 py-1.5 bg-purple-50 hover:bg-purple-100 text-purple-700 border border-purple-200 rounded-xl text-xs font-bold transition flex items-center gap-1.5 active:scale-95">
-                        <i class="ph-bold ph-pencil-simple-line"></i>
-                        <span id="btn-toggle-inline-text">✏️ โหมดพิมพ์ในตาราง</span>
-                    </button>
-
-                    <!-- Reset Overrides Button -->
-                    <button type="button" onclick="resetAllScheduleOverrides()" class="px-2.5 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-600 rounded-xl text-xs font-semibold transition" title="คืนค่าคำนวณเดิมทั้งหมด">
-                        <i class="ph-bold ph-arrow-counter-clockwise"></i>
-                        <span class="hidden sm:inline">คืนค่าเดิม</span>
-                    </button>
-
-                    <!-- Export CSV Button -->
-                    <button type="button" onclick="exportScheduleCSV()" class="px-3 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-bold transition flex items-center gap-1 active:scale-95">
-                        <i class="ph-bold ph-download-simple"></i>
-                        <span>ส่งออก CSV</span>
-                    </button>
-                </div>
-            </div>
-
-            <!-- Budget Input Slider Toolbar -->
-            <div class="p-4 bg-slate-50 rounded-xl border border-slate-200 space-y-3">
-                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-                    <label class="text-xs font-bold text-slate-700">งบผ่อนรวมต่อเดือนที่จำลอง (บาท)</label>
-                    <div class="flex items-center gap-1.5 flex-wrap">
-                        <button type="button" onclick="setQuickBudget(5200)" class="px-2 py-0.5 bg-white border border-slate-200 rounded-md text-[11px] font-semibold hover:bg-slate-100 transition">ขั้นต่ำ (5,200)</button>
-                        <button type="button" onclick="setQuickBudget(8000)" class="px-2 py-0.5 bg-white border border-slate-200 rounded-md text-[11px] font-semibold hover:bg-slate-100 transition">8,000</button>
-                        <button type="button" onclick="setQuickBudget(10000)" class="px-2 py-0.5 bg-white border border-slate-200 rounded-md text-[11px] font-semibold hover:bg-slate-100 transition">10,000</button>
-                        <button type="button" onclick="setQuickBudget(15000)" class="px-2 py-0.5 bg-white border border-slate-200 rounded-md text-[11px] font-semibold hover:bg-slate-100 transition">15,000</button>
-                    </div>
-                </div>
-
-                <div class="grid grid-cols-1 sm:grid-cols-12 gap-3 items-center">
-                    <div class="sm:col-span-8">
-                        <input type="range" min="1000" max="60000" step="100" id="schedule-budget-slider" oninput="onScheduleBudgetSlider(this.value)" class="w-full h-2 bg-slate-200 rounded-lg appearance-none cursor-pointer accent-indigo-600">
-                    </div>
-                    <div class="sm:col-span-4 relative">
-                        <input type="number" step="100" min="500" id="schedule-budget-input" oninput="onScheduleBudgetInput(this.value)" onblur="onScheduleBudgetBlur()" class="w-full bg-white border border-slate-300 rounded-xl px-3 py-2 text-xs font-bold text-slate-900 focus:outline-none focus:border-indigo-500 text-right pr-3">
-                        <div id="schedule-budget-formatted" class="text-[10px] text-indigo-600 text-right mt-0.5 pr-1 font-semibold">฿0.00</div>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Schedule Table View -->
-            <div class="overflow-x-auto border border-slate-200 rounded-xl">
-                <table class="w-full text-left text-xs">
-                    <thead class="bg-slate-100 text-slate-700 font-bold uppercase text-[11px] border-b border-slate-200">
-                        <tr>
-                            <th class="py-3 px-3 text-center">งวด</th>
-                            <th class="py-3 px-3">เดือน / ปี</th>
-                            <th class="py-3 px-3 text-right">เงินต้นยกมา</th>
-                            <th class="py-3 px-3 text-right">ยอดผ่อนรวม</th>
-                            <th class="py-3 px-3 text-right text-amber-700">ตัดดอกเบี้ย</th>
-                            <th class="py-3 px-3 text-right text-emerald-700">ตัดเงินต้น</th>
-                            <th class="py-3 px-3 text-right">เงินต้นคงเหลือ</th>
-                            <th class="py-3 px-3 text-center">ปรับแต่ง</th>
-                        </tr>
-                    </thead>
-                    <tbody id="schedule-table-body" class="divide-y divide-slate-100 font-medium">
-                        <!-- Populated dynamically -->
-                    </tbody>
-                </table>
-            </div>
-
-            <!-- Toggle Expand Table Button -->
-            <div class="text-center pt-2">
-                <button type="button" id="btn-toggle-schedule" onclick="toggleScheduleView()" class="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-bold transition inline-flex items-center gap-1.5 active:scale-95">
-                    <i class="ph-bold ph-caret-down"></i>
-                    <span>แสดงตารางจำลองทุกงวด (ขยายเต็ม)</span>
-                </button>
-            </div>
-        </div>
-
-        <div class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-xs space-y-4">
-            <div class="flex items-center justify-between border-b border-slate-100 pb-3">
-                <div>
-                    <h3 class="text-sm font-bold text-slate-900 flex items-center gap-2">
-                        <i class="ph-bold ph-clock-counter-clockwise text-indigo-600"></i>
-                        <span>ประวัติการชำระเงินจริงในระบบ</span>
-                    </h3>
-                    <p class="text-xs text-slate-500 mt-0.5">รายการชำระเงินที่บันทึกไว้ในโปรไฟล์ปัจจุบัน</p>
-                </div>
-                <button type="button" onclick="exportHistoryCSV()" class="px-3 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-bold transition flex items-center gap-1 active:scale-95">
-                    <i class="ph-bold ph-download-simple"></i>
-                    <span>ส่งออก CSV</span>
-                </button>
-            </div>
-
-            <div class="overflow-x-auto border border-slate-200 rounded-xl">
-                <table class="w-full text-left text-xs">
-                    <thead class="bg-slate-100 text-slate-700 font-bold uppercase text-[11px] border-b border-slate-200">
-                        <tr>
-                            <th class="py-3 px-4">วันที่ทำรายการ</th>
-                            <th class="py-3 px-4">สัญญาหนี้</th>
-                            <th class="py-3 px-4 text-right">ยอดชำระ</th>
-                            <th class="py-3 px-4 text-right text-amber-700">หักดอกเบี้ย</th>
-                            <th class="py-3 px-4 text-right text-emerald-700">หักเงินต้น</th>
-                            <th class="py-3 px-4 text-right">เงินต้นคงเหลือ</th>
-                            <th class="py-3 px-4 text-center">ประเภท / หมายเหตุ</th>
-                            <th class="py-3 px-4 text-center no-print">จัดการ</th>
-                        </tr>
-                    </thead>
-                    <tbody id="history-table-body" class="divide-y divide-slate-100 font-medium">
-                        <!-- Populated dynamically -->
-                    </tbody>
-                </table>
-            </div>
-        </div>
-
+            </details>
+        </section>
     </main>
+
+    <!-- แถบล่าง: อยู่ในระยะนิ้วโป้ง -->
+    <nav id="bottom-nav" class="md:hidden no-print" aria-label="เมนูหลัก">
+        <button type="button" data-nav="home" onclick="showTab('home')"><i class="ph-bold ph-house"></i>หน้าแรก</button>
+        <button type="button" data-nav="debts" onclick="showTab('debts')"><i class="ph-bold ph-wallet"></i>หนี้</button>
+        <button type="button" onclick="openPaySheet()" class="pay"><span><i class="ph-bold ph-plus"></i></span>บันทึกจ่าย</button>
+        <button type="button" data-nav="plan" onclick="showTab('plan')"><i class="ph-bold ph-chart-line-down"></i>แผน</button>
+        <button type="button" data-nav="history" onclick="showTab('history')"><i class="ph-bold ph-clock-counter-clockwise"></i>ประวัติ</button>
+    </nav>
+
+    <!-- MODAL: Menu -->
+    <div id="menu-modal" class="fixed inset-0 bg-slate-900/60 z-50 hidden items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-md w-full p-5 shadow-2xl space-y-4 max-h-[90vh] overflow-y-auto" role="dialog" aria-modal="true" aria-label="เมนู">
+            <div class="sheet-head"><h3>เมนู</h3><button type="button" onclick="closeAllModals()" aria-label="ปิด"><i class="ph-bold ph-x"></i></button></div>
+            <div>
+                <label for="profile-select" class="lbl">กำลังดูข้อมูลของ</label>
+                <div class="flex gap-2">
+                    <select id="profile-select" onchange="switchProfile(this.value)" class="field flex-1 min-w-0"></select>
+                    <button type="button" onclick="fromMenu(openRenameProfileModal)" class="btn-soft !px-3" aria-label="เปลี่ยนชื่อโปรไฟล์"><i class="ph-bold ph-pencil-simple"></i></button>
+                    <button type="button" onclick="fromMenu(() => openNewProfileModal(true))" class="btn-soft !px-3" aria-label="เพิ่มโปรไฟล์"><i class="ph-bold ph-user-plus"></i></button>
+                </div>
+            </div>
+            <div class="menu-list">
+                <button type="button" onclick="fromMenu(openBackupModal)"><i class="ph-bold ph-cloud-arrow-down"></i><span>สำรองหรือนำข้อมูลกลับมา<small id="menu-backup-note"></small></span></button>
+                <button type="button" onclick="fromMenu(openReminderModal)"><i class="ph-bold ph-bell-ringing"></i><span>เตือนวันจ่ายในปฏิทิน</span></button>
+                <button type="button" onclick="fromMenu(openMonthlyReportModal)"><i class="ph-bold ph-calendar-check"></i><span>สรุปรายเดือน</span></button>
+                <button type="button" onclick="fromMenu(openYearEndReportModal)"><i class="ph-bold ph-printer"></i><span>สรุปทั้งปี<small>พิมพ์หรือบันทึกเป็น PDF</small></span></button>
+                <button type="button" id="install-btn" onclick="fromMenu(installApp)" class="hidden"><i class="ph-bold ph-device-mobile"></i><span>ติดตั้งเป็นแอป<small>เปิดจากหน้าจอโฮม ใช้ได้แม้ไม่มีเน็ต</small></span></button>
+                <button type="button" onclick="fromMenu(confirmResetToBlank)" class="danger"><i class="ph-bold ph-trash"></i><span>ล้างข้อมูลโปรไฟล์นี้</span></button>
+            </div>
+            <p class="hidden md:block text-xs text-slate-500">คีย์ลัด: <kbd>N</kbd> บันทึกจ่าย · <kbd>1</kbd>–<kbd>4</kbd> เปลี่ยนหน้า · <kbd>M</kbd> เมนู · <kbd>Esc</kbd> ปิดหน้าต่าง</p>
+            <p class="md:hidden text-xs text-slate-500">ปัดซ้ายหรือขวาเพื่อเปลี่ยนหน้า ปัดหน้าต่างลงเพื่อปิด</p>
+        </div>
+    </div>
+
+    <!-- MODAL: Record payment -->
+    <div id="pay-modal" class="fixed inset-0 bg-slate-900/60 z-50 hidden items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-md w-full p-5 pb-0 shadow-2xl max-h-[92vh] overflow-y-auto" role="dialog" aria-modal="true" aria-label="บันทึกจ่าย">
+            <div class="sheet-head"><h3>บันทึกจ่าย</h3><button type="button" onclick="closeAllModals()" aria-label="ปิด"><i class="ph-bold ph-x"></i></button></div>
+            <form id="payment-form" onsubmit="handlePaymentSubmit(event)" novalidate class="space-y-4 mt-3">
+                <div class="grid grid-cols-2 bg-slate-100 p-1 rounded-xl">
+                    <button type="button" id="tab-mode-normal" onclick="setPaymentMode('normal', true)" class="seg">ค่างวด</button>
+                    <button type="button" id="tab-mode-prepay" onclick="setPaymentMode('prepay', true)" class="seg">โปะเพิ่ม</button>
+                </div>
+                <p id="pay-hint" class="hidden text-xs text-indigo-800 bg-indigo-50 rounded-xl px-3 py-2"></p>
+
+                <div>
+                    <input type="file" id="slip-file" accept="image/*" class="hidden" onchange="onSlipSelected(this)">
+                    <button type="button" id="slip-btn" onclick="document.getElementById('slip-file').click()" class="btn-soft w-full"><i class="ph-bold ph-scan"></i>มีสลิป ให้แอปอ่านให้</button>
+                    <div id="slip-status" class="hidden mt-3 rounded-xl border border-slate-200 p-3" aria-live="polite"></div>
+                </div>
+
+                <div>
+                    <label for="pay-loan-select" class="lbl">จ่ายให้หนี้ก้อนไหน</label>
+                    <select id="pay-loan-select" onchange="onPaymentLoanChange(); setPayHint('')" class="field"></select>
+                </div>
+                <div>
+                    <label for="pay-amount" class="lbl">จ่ายเท่าไร</label>
+                    <div class="relative">
+                        <span class="absolute left-4 top-1/2 -translate-y-1/2 text-xl font-bold text-slate-400">฿</span>
+                        <input type="number" inputmode="decimal" step="0.01" min="0" id="pay-amount" oninput="onPayAmountInput(this.value)" placeholder="0" class="field big pl-10">
+                    </div>
+                    <div id="pay-chips" class="flex flex-wrap gap-2 mt-2"></div>
+                    <span id="pay-amount-preview" class="hidden"></span>
+                </div>
+                <div>
+                    <label for="pay-date" class="lbl">จ่ายวันไหน</label>
+                    <div class="flex gap-2">
+                        <button type="button" id="date-today" onclick="setPayDate(0)" class="chip">วันนี้</button>
+                        <button type="button" id="date-yesterday" onclick="setPayDate(1)" class="chip">เมื่อวาน</button>
+                        <input type="date" id="pay-date" onchange="onPayDateChange()" class="field flex-1 min-w-0">
+                    </div>
+                </div>
+
+                <div id="interest-split-container" class="rounded-xl bg-slate-50 p-3 text-xs">
+                    <div id="split-block-normal" class="flex items-center justify-between gap-3">
+                        <span class="text-slate-600">เป็นดอกเบี้ย <strong id="calculated-interest-display" class="block text-slate-900">฿0.00</strong></span>
+                        <span class="text-slate-600 text-right">หนี้ลดลง <strong id="net-principal-paid-preview" class="block text-base text-emerald-700">฿0.00</strong></span>
+                    </div>
+                    <div id="split-block-prepay" class="hidden flex items-center justify-between gap-3">
+                        <span class="text-slate-600">ยอดโปะตัดหนี้เต็มจำนวน<br>ดอกที่ค้างอยู่คิดรวมในงวดถัดไป</span>
+                        <span class="text-slate-600 text-right">หนี้ลดลง <strong id="prepay-net-principal-preview" class="block text-base text-emerald-700">฿0.00</strong></span>
+                    </div>
+                </div>
+
+                <details class="more flat" id="pay-more">
+                    <summary><span>แก้ดอกเบี้ย หรือใส่หมายเหตุ</span></summary>
+                    <div class="space-y-3">
+                        <div id="interest-edit-box">
+                            <label for="pay-interest" class="lbl">ดอกเบี้ยตามสลิป (บาท)</label>
+                            <input type="number" inputmode="decimal" step="0.01" min="0" id="pay-interest" oninput="onPayInterestUserInput(this.value)" placeholder="0.00" class="field">
+                            <span id="pay-interest-preview" class="hidden"></span>
+                        </div>
+                        <div>
+                            <label for="pay-note" class="lbl">หมายเหตุ</label>
+                            <input type="text" id="pay-note" placeholder="เช่น โอนจากบัญชีเงินเดือน" class="field">
+                        </div>
+                        <button type="button" onclick="roundOffCurrentLoanPrincipal()" class="chip">ปรับยอดให้หนี้เหลือเลขกลม ๆ</button>
+                    </div>
+                </details>
+
+                <div class="sticky bottom-0 bg-white -mx-5 px-5 pt-2 sheet-foot">
+                    <button type="submit" id="submit-pay-btn" class="btn-main w-full"></button>
+                </div>
+            </form>
+        </div>
+    </div>
 
     <!-- MODAL 1: New Profile / Setup Plan Modal -->
     <div id="new-user-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
@@ -968,7 +797,7 @@
             </div>
 
             <p class="text-xs text-slate-500">
-                ข้อมูลของคุณถูกบันทึกไว้อย่างปลอดภัยในเครื่องนี้ คุณสามารถส่งออกเป็นไฟล์เพื่อเก็บไว้ใน <strong>iCloud Drive</strong> หรือ <strong>Google Drive</strong> ได้ตลอดเวลา
+                ข้อมูลอยู่ในเบราว์เซอร์เครื่องนี้ที่เดียว ควรเก็บไฟล์สำรองไว้ที่อื่นด้วย เช่น <strong>iCloud Drive</strong> หรือ <strong>Google Drive</strong> ได้ตลอดเวลา
             </p>
 
             <div class="space-y-2.5">
@@ -1058,6 +887,7 @@
                 <h3 id="planner-title" class="text-base font-bold text-slate-900">วางแผน</h3>
                 <button type="button" onclick="closePlannerModal()" class="text-slate-400 hover:text-slate-600 p-1" aria-label="ปิด"><i class="ph-bold ph-x text-lg"></i></button>
             </div>
+            <div id="planner-faster" class="space-y-2 hidden"></div>
             <div id="planner-lump" class="space-y-3">
                 <div><label class="block text-xs font-semibold text-slate-700 mb-1" for="lump-amount">เงินก้อนที่จะโปะ (บาท)</label><input type="number" min="0" step="0.01" id="lump-amount" oninput="renderLump()" value="50000" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-sm font-semibold text-slate-900 focus:bg-white focus:border-indigo-500 focus:outline-none"></div>
                 <div id="lump-result" class="space-y-2"></div>
@@ -1085,14 +915,17 @@
                 <button type="button" onclick="closeContractModal()" class="text-slate-400 hover:text-slate-600 p-1" aria-label="ปิด"><i class="ph-bold ph-x text-lg"></i></button>
             </div>
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <div class="sm:col-span-2"><label class="block text-xs font-semibold text-slate-700 mb-1" for="contract-name">ชื่อสัญญา</label><input type="text" id="contract-name" maxlength="80" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-sm font-semibold text-slate-900 focus:bg-white focus:border-indigo-500 focus:outline-none"></div>
-                <div id="contract-principal-box"><label class="block text-xs font-semibold text-slate-700 mb-1" for="contract-principal">เงินต้นคงเหลือ (บาท)</label><input type="number" min="0" step="0.01" id="contract-principal" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-sm font-semibold text-slate-900 focus:bg-white focus:border-indigo-500 focus:outline-none"></div>
-                <div id="contract-lastpaid-box"><label class="block text-xs font-semibold text-slate-700 mb-1" for="contract-last-paid">วันที่จ่ายล่าสุด</label><input type="date" id="contract-last-paid" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-sm font-semibold text-slate-900 focus:bg-white focus:border-indigo-500 focus:outline-none"></div>
-                <div><label class="block text-xs font-semibold text-slate-700 mb-1" for="contract-rate">ดอกเบี้ยปัจจุบัน (% ต่อปี)</label><input type="number" min="0" max="100" step="0.01" id="contract-rate" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-sm font-semibold text-slate-900 focus:bg-white focus:border-indigo-500 focus:outline-none"></div>
-                <div><label class="block text-xs font-semibold text-slate-700 mb-1" for="contract-min-pay">ค่างวดขั้นต่ำ (บาท/เดือน)</label><input type="number" min="0" step="0.01" id="contract-min-pay" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-sm font-semibold text-slate-900 focus:bg-white focus:border-indigo-500 focus:outline-none"></div>
-                <div class="sm:col-span-2"><label class="block text-xs font-semibold text-slate-700 mb-1" for="contract-start">วันเริ่มสัญญา / วันรีไฟแนนซ์ล่าสุด</label><input type="date" id="contract-start" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-sm font-semibold text-slate-900 focus:bg-white focus:border-indigo-500 focus:outline-none">
-                    <p class="text-[11px] text-slate-500 mt-1">ใช้นับปีของสัญญาและรอบปรับดอกเบี้ยทุก 3 ปี</p></div>
+                <div class="sm:col-span-2"><label class="block text-xs font-semibold text-slate-700 mb-1" for="contract-name">เรียกหนี้ก้อนนี้ว่าอะไร</label><input type="text" id="contract-name" maxlength="80" placeholder="เช่น บ้าน รถ บัตรเครดิต" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-sm font-semibold text-slate-900 focus:bg-white focus:border-indigo-500 focus:outline-none"></div>
+                <div id="contract-principal-box"><label class="block text-xs font-semibold text-slate-700 mb-1" for="contract-principal">เหลือหนี้เท่าไร (บาท)</label><input inputmode="decimal" type="number" min="0" step="0.01" id="contract-principal" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-sm font-semibold text-slate-900 focus:bg-white focus:border-indigo-500 focus:outline-none"></div>
+                <div id="contract-lastpaid-box"><label class="block text-xs font-semibold text-slate-700 mb-1" for="contract-last-paid">จ่ายครั้งล่าสุดวันไหน</label><input type="date" id="contract-last-paid" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-sm font-semibold text-slate-900 focus:bg-white focus:border-indigo-500 focus:outline-none"></div>
+                <div><label class="block text-xs font-semibold text-slate-700 mb-1" for="contract-rate">ดอกเบี้ย (% ต่อปี)</label><input inputmode="decimal" type="number" min="0" max="100" step="0.01" id="contract-rate" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-sm font-semibold text-slate-900 focus:bg-white focus:border-indigo-500 focus:outline-none"></div>
+                <div><label class="block text-xs font-semibold text-slate-700 mb-1" for="contract-min-pay">ค่างวดเดือนละ (บาท)</label><input inputmode="decimal" type="number" min="0" step="0.01" id="contract-min-pay" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-sm font-semibold text-slate-900 focus:bg-white focus:border-indigo-500 focus:outline-none"></div>
             </div>
+            <details class="more" id="contract-more">
+                <summary><span>เพิ่มเติม ช่วยให้แผนแม่นขึ้น</span></summary>
+                <div class="space-y-3">
+                <div><label class="block text-xs font-semibold text-slate-700 mb-1" for="contract-start">วันเริ่มสัญญา / วันรีไฟแนนซ์ล่าสุด</label><input type="date" id="contract-start" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-sm font-semibold text-slate-900 focus:bg-white focus:border-indigo-500 focus:outline-none">
+                    <p class="text-[11px] text-slate-500 mt-1">ใช้นับปีของสัญญาและรอบปรับดอกเบี้ยทุก 3 ปี</p></div>
             <label class="flex items-center gap-2 text-xs font-semibold text-slate-700">
                 <input type="checkbox" id="contract-is-home" class="rounded text-indigo-600 focus:ring-0"><span>เป็นสินเชื่อบ้าน (ใช้คิดลดหย่อนภาษีและรอบปรับดอกเบี้ยทุก 3 ปี)</span>
             </label>
@@ -1104,12 +937,14 @@
                 <p class="text-[11px] text-slate-500">เช่น ตั้งแต่ปีที่ 1 = 2.50%, ปีที่ 2 = 3.00%, ปีที่ 4 = 5.50% ถ้ากรอก ระบบจะใช้แทนดอกเบี้ยปัจจุบันตามวันที่จริง</p>
                 <div id="contract-steps" class="space-y-2"></div>
             </div>
+                </div>
+            </details>
             <p id="contract-error" class="text-xs font-semibold text-rose-600" role="alert"></p>
             <div class="flex items-center justify-between gap-2">
-                <button type="button" id="contract-delete-btn" onclick="confirmDeleteContract()" class="px-3 py-2 text-rose-600 hover:bg-rose-50 rounded-xl text-xs font-bold transition">ลบสัญญา</button>
+                <button type="button" id="contract-delete-btn" onclick="confirmDeleteContract()" class="px-3 py-2 text-rose-600 hover:bg-rose-50 rounded-xl text-xs font-bold transition">ลบหนี้ก้อนนี้</button>
                 <div class="flex items-center gap-2 ml-auto">
                     <button type="button" onclick="closeContractModal()" class="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-semibold transition">ยกเลิก</button>
-                    <button type="button" onclick="saveContract()" class="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-xs font-bold transition">บันทึกสัญญา</button>
+                    <button type="button" onclick="saveContract()" class="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-xs font-bold transition">บันทึก</button>
                 </div>
             </div>
         </div>
@@ -1204,7 +1039,7 @@
     </div>
 
     <!-- Toast Notification Container -->
-    <div id="toast-box" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none no-print"></div>
+    <div id="toast-box" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none no-print" role="status" aria-live="polite"></div>
 
     <script>
         /* --- 0. SECURITY & SANITIZATION UTILITIES --- */
@@ -1410,13 +1245,22 @@
         }
 
         /* --- 1. TOAST NOTIFICATION ENGINE --- */
-        function showToast(message, type = 'success') {
+        function showToast(message, type = 'success', action = null) {
             const box = document.getElementById('toast-box');
             if (!box) return;
             const toast = document.createElement('div');
             const bgClass = type === 'error' ? 'bg-rose-600 text-white' : (type === 'amber' ? 'bg-amber-600 text-white' : 'bg-slate-900 text-white');
             toast.className = `${bgClass} px-4 py-3 rounded-2xl shadow-xl text-xs font-bold transition-all duration-300 pointer-events-auto transform translate-y-2 opacity-0 flex items-center gap-2 max-w-sm`;
-            toast.innerHTML = `<i class="ph-bold ${type === 'error' ? 'ph-warning-circle' : 'ph-check-circle'} text-base"></i><span>${escapeHtml(message)}</span>`;
+            toast.innerHTML = `<i class="ph-bold ${type === 'error' ? 'ph-warning-circle' : 'ph-check-circle'} text-base"></i><span class="flex-1">${escapeHtml(message)}</span>`;
+            if (action) {
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = 'min-h-[36px] px-3 rounded-lg bg-white/15 hover:bg-white/25 whitespace-nowrap';
+                btn.innerText = action.label;
+                btn.onclick = () => { toast.remove(); action.run(); };
+                toast.appendChild(btn);
+            }
+            while (box.children.length > 1) box.firstChild.remove(); // แสดงทีละ 2 ข้อความพอ
             box.appendChild(toast);
 
             setTimeout(() => {
@@ -1426,7 +1270,7 @@
             setTimeout(() => {
                 toast.classList.add('opacity-0', 'translate-y-2');
                 setTimeout(() => toast.remove(), 300);
-            }, 3200);
+            }, action ? 8000 : type === 'error' ? 6000 : 3200);
         }
 
         /* --- 2. MULTI-PROFILE STORAGE SYSTEM --- */
@@ -1763,19 +1607,24 @@
                 if (currentStrategy === 'avalanche') {
                     const highest = activeLoans.reduce((max, l) => l.rate > max.rate ? l : max, activeLoans[0]);
                     if (urgentDisplay) urgentDisplay.innerText = `${highest.name} (${highest.rate}%)`;
-                    if (urgentDesc) urgentDesc.innerText = `ดอกแพงสุด (${highest.rate}%) แนะนำทุ่มโปะจบก่อน`;
+                    if (urgentDesc) urgentDesc.innerText = 'เพราะดอกเบี้ยแพงที่สุด';
                 } else {
                     const smallest = activeLoans.reduce((min, l) => l.principal < min.principal ? l : min, activeLoans[0]);
                     if (urgentDisplay) urgentDisplay.innerText = `${smallest.name} (${formatMoney(smallest.principal)})`;
-                    if (urgentDesc) urgentDesc.innerText = `เงินต้นน้อยสุด ปิดจบสร้างกำลังใจ`;
+                    if (urgentDesc) urgentDesc.innerText = 'เพราะเหลือน้อยที่สุด';
                 }
             } else if (!window.loans || window.loans.length === 0) {
                 if (urgentDisplay) urgentDisplay.innerText = "ยังไม่มีสัญญาหนี้";
-                if (urgentDesc) urgentDesc.innerText = "กดปุ่มด้านล่างเพื่อเริ่มกรอกข้อมูล";
+                if (urgentDesc) urgentDesc.innerText = "";
             } else {
                 if (urgentDisplay) urgentDisplay.innerText = "ปลอดหนี้ทุกก้อนแล้ว 🏆";
-                if (urgentDesc) urgentDesc.innerText = "ยินดีด้วย คุณไม่มีหนี้คงค้างเหลืออยู่!";
+                if (urgentDesc) urgentDesc.innerText = "";
             }
+
+            const isEmpty = !window.loans || window.loans.length === 0;
+            document.getElementById('home-empty').classList.toggle('hidden', !isEmpty);
+            document.getElementById('home-content').classList.toggle('hidden', isEmpty);
+            document.getElementById('home-empty').innerHTML = isEmpty ? welcomeHtml() : '';
 
             const container = document.getElementById('loans-container');
             if (!container) return;
@@ -1783,162 +1632,86 @@
 
             // Clean Slate Welcome Hero Card
             if (!window.loans || window.loans.length === 0) {
-                container.innerHTML = `
-                    <div class="col-span-full bg-white rounded-3xl border-2 border-dashed border-indigo-200 p-8 sm:p-10 text-center space-y-4 shadow-xs">
-                        <div class="w-16 h-16 bg-indigo-50 text-indigo-600 rounded-2xl flex items-center justify-center mx-auto text-3xl shadow-xs">
-                            <i class="ph-bold ph-note-pencil"></i>
-                        </div>
-                        <div>
-                            <h3 class="text-lg font-bold text-slate-900">ยินดีต้อนรับสู่ระบบจัดการหนี้บ้าน (หน้าว่างพร้อมใช้งาน)</h3>
-                            <p class="text-xs text-slate-500 max-w-md mx-auto mt-1">
-                                คุณสามารถเริ่มกรอกสัญญาหนี้ของคุณเองได้ทันที หรือเลือกโหลดข้อมูลตัวอย่างเพื่อดูการจำลอง
-                            </p>
-                        </div>
-                        <div class="flex items-center justify-center gap-3 flex-wrap pt-2">
-                            <button type="button" onclick="openNewProfileModal(false)" class="px-5 py-3 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-sm font-bold transition shadow-md shadow-emerald-200 active:scale-95 inline-flex items-center gap-2">
-                                <i class="ph-bold ph-plus-circle text-lg"></i>
-                                <span>+ เริ่มกรอกสัญญาหนี้ของคุณ (เริ่มจาก 0)</span>
-                            </button>
-                            <button type="button" onclick="loadSampleDemoData()" class="px-4 py-3 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs sm:text-sm font-semibold transition active:scale-95 inline-flex items-center gap-2">
-                                <i class="ph-bold ph-lightning text-amber-500"></i>
-                                <span>ทดลองโหลดข้อมูลตัวอย่าง (Demo 3 สัญญา)</span>
-                            </button>
-                        </div>
-                    </div>
-                `;
+                container.innerHTML = welcomeHtml();
                 renderBudgetComparisonMatrix();
                 calculateReverseTargetPayoff();
                 return;
             }
 
             // Render Loan Cards
-            const maxRate = activeLoans.length > 0 ? Math.max(...activeLoans.map(l => l.rate)) : 0;
             let cardsHtml = '';
 
             window.loans.forEach(loan => {
                 const dailyInterest = (loan.principal * (loan.rate / 100)) / 365;
-                const isUrgent = loan.rate === maxRate && loan.principal > 0 && activeLoans.length > 1 && currentStrategy === 'avalanche';
+                const isUrgent = activeLoans.length > 1 && loan === priorityLoan();
                 const baseInit = loan.initialPrincipal || loan.principal || 1;
                 const paidAmount = Math.max(0, baseInit - loan.principal);
                 const progressPct = Math.min(100, Math.max(0, (paidAmount / baseInit) * 100));
 
+                const closed = loan.principal <= 0;
                 cardsHtml += `
-                    <div class="bg-white rounded-2xl border ${isUrgent ? 'border-rose-300 ring-1 ring-rose-200' : 'border-slate-200'} shadow-xs p-5 relative flex flex-col justify-between">
-                        ${isUrgent ? '<span class="absolute top-4 right-4 bg-rose-100 text-rose-700 text-[10px] font-bold px-2 py-0.5 rounded-full flex items-center gap-1"><i class="ph-fill ph-fire"></i> ดอกแพงสุด โปะก่อน</span>' : ''}
-                        
-                        <div>
-                            <div class="flex items-center gap-3">
-                                <div class="w-10 h-10 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center text-xl flex-shrink-0">
-                                    <i class="ph-bold ${escapeHtml(loan.icon) || 'ph-wallet'}"></i>
-                                </div>
-                                <div class="min-w-0 flex-1">
-                                    <h4 class="font-bold text-slate-900 text-sm truncate">${escapeHtml(loan.name)}</h4>
-                                    <div class="flex items-center gap-2 text-xs text-slate-500">
-                                        <span>ดอกเบี้ย${hasRateSteps(loan) ? 'ขั้นบันได' : ''}: <strong class="text-slate-800">${loan.rate}%</strong></span>
-                                        <span>•</span>
-                                        <span>ขั้นต่ำ: <strong>${formatNumber(loan.minPay)} บ.</strong></span>
-                                    </div>
-                                </div>
+                    <article class="card">
+                        <div class="flex items-start gap-3">
+                            <span class="w-10 h-10 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center text-xl flex-shrink-0"><i class="ph-bold ${escapeHtml(loan.icon) || 'ph-wallet'}"></i></span>
+                            <div class="min-w-0 flex-1">
+                                <h2 class="font-bold text-slate-900 text-sm">${escapeHtml(loan.name)}</h2>
+                                <p class="text-xs text-slate-500">ดอกเบี้ย ${loan.rate}% · ค่างวด ${baht(loan.minPay)}${loan.dueDay ? ` · ทุกวันที่ ${loan.dueDay}` : ''}</p>
                             </div>
-
-                            <div class="mt-4 p-3 bg-slate-50 rounded-xl border border-slate-100">
-                                <div class="flex items-center justify-between text-xs font-semibold">
-                                    <span class="text-slate-600">ชำระคืนแล้ว</span>
-                                    <span class="text-indigo-600 font-bold">${progressPct.toFixed(1)}%</span>
-                                </div>
-                                <div class="w-full bg-slate-200 rounded-full h-2 mt-1.5 overflow-hidden">
-                                    <div class="bg-indigo-600 h-2 rounded-full transition-all duration-500" style="width: ${progressPct}%"></div>
-                                </div>
-                                <div class="mt-1.5 text-[11px] text-slate-500 flex justify-between">
-                                    <span>ตัดต้นแล้ว: ${formatMoney(paidAmount)}</span>
-                                    <span>${loan.principal <= 0 ? '🏆 ปิดสัญญาแล้ว' : `เหลือ ${formatMoney(loan.principal)}`}</span>
-                                </div>
-                            </div>
-
-                            <div class="mt-4 p-4 rounded-xl bg-slate-50 border border-slate-100">
-                                <div class="text-xs text-slate-500">ยอดเงินต้นคงเหลือจริง</div>
-                                <div class="text-2xl font-black text-slate-900 mt-1 tracking-tight">
-                                    ${formatMoney(loan.principal)}
-                                </div>
-                                <div class="mt-2 flex items-center justify-between text-xs text-slate-500 pt-2 border-t border-slate-200/60">
-                                    <span>ดอกเบี้ยรายวัน (Actual/365):</span>
-                                    <span class="font-semibold text-amber-600">${formatMoney(dailyInterest)} / วัน</span>
-                                </div>
-                            </div>
+                            ${isUrgent ? '<span class="bg-amber-100 text-amber-800 text-[11px] font-bold px-2 py-1 rounded-full whitespace-nowrap">ควรโปะก่อน</span>' : ''}
                         </div>
-
-                        <div class="mt-5 pt-3 flex items-center gap-1.5 whitespace-nowrap">
-                            <button type="button" onclick="openContractModal(${loan.id})" class="py-2 px-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold rounded-xl transition" title="แก้ข้อมูลสัญญา" aria-label="แก้ข้อมูลสัญญา">
-                            <i class="ph-bold ph-gear-six"></i><span class="ml-1">สัญญา</span>
-                        </button>
-                        <button type="button" onclick="openDirectEditModal(${loan.id})" class="flex-1 py-2 px-2 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold rounded-xl transition flex items-center justify-center gap-1 active:scale-95" title="ปรับตัวเลขให้ตรงแอปธนาคาร">
-                                <i class="ph-bold ph-pencil-simple"></i>
-                                <span>ปรับยอด</span>
-                            </button>
-                            <button type="button" onclick="quickSelectPay(${loan.id}, 'normal')" class="py-2 px-2.5 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-semibold rounded-xl transition flex items-center justify-center gap-1 active:scale-95" title="จ่ายค่างวดปกติ">
-                                <i class="ph-bold ph-arrow-down"></i>
-                                <span>จ่ายปกติ</span>
-                            </button>
-                            <button type="button" onclick="quickSelectPay(${loan.id}, 'prepay')" class="py-2 px-2.5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold rounded-xl transition flex items-center justify-center gap-1 active:scale-95 shadow-xs shadow-emerald-200" title="⚡ โปะเพิ่มวันเดียวกัน ไร้ดอกเบี้ย">
-                                <i class="ph-bold ph-lightning"></i>
-                                <span>⚡ โปะ</span>
-                            </button>
+                        <div class="mt-3 flex items-baseline justify-between gap-2">
+                            <strong class="text-2xl font-black text-slate-900 tracking-tight">${closed ? 'ปิดแล้ว' : formatMoney(loan.principal)}</strong>
+                            <span class="text-xs font-semibold text-emerald-700 whitespace-nowrap">จ่ายแล้ว ${progressPct.toFixed(1)}%</span>
                         </div>
-                    </div>
+                        <div class="w-full bg-slate-100 rounded-full h-2 mt-2 overflow-hidden"><div class="bg-emerald-600 h-2 rounded-full" style="width: ${progressPct}%"></div></div>
+                        ${closed ? '' : `<div class="mt-4 grid grid-cols-2 gap-2">
+                            <button type="button" onclick="quickSelectPay(${loan.id}, 'normal')" class="btn-soft">จ่ายค่างวด</button>
+                            <button type="button" onclick="quickSelectPay(${loan.id}, 'prepay')" class="btn-soft">โปะเพิ่ม</button>
+                        </div>`}
+                        <details class="more flat mt-1">
+                            <summary><span>รายละเอียดและแก้ไข</span></summary>
+                            <div class="space-y-2">
+                                ${resultRow('ตัดหนี้ไปแล้ว', formatMoney(paidAmount))}
+                                ${resultRow('ดอกเบี้ยเดินวันละ', formatMoney(dailyInterest))}
+                                ${loan.lastPaidDate ? resultRow('คิดดอกเบี้ยถึงวันที่', thaiDate(loan.lastPaidDate)) : ''}
+                                <div class="flex flex-wrap gap-2 pt-1">
+                                    <button type="button" onclick="openContractModal(${loan.id})" class="chip">แก้ชื่อ ดอกเบี้ย ค่างวด</button>
+                                    <button type="button" onclick="openDirectEditModal(${loan.id})" class="chip">ปรับยอดให้ตรงธนาคาร</button>
+                                </div>
+                            </div>
+                        </details>
+                    </article>
                 `;
             });
 
             cardsHtml += `
                 <button type="button" onclick="openContractModal(null)" class="rounded-2xl border-2 border-dashed border-slate-300 hover:border-indigo-400 hover:bg-indigo-50/40 p-5 text-sm font-bold text-slate-600 hover:text-indigo-700 transition flex items-center justify-center gap-2">
-                    <i class="ph-bold ph-plus-circle text-lg"></i><span>เพิ่มสัญญาหนี้</span>
+                    <i class="ph-bold ph-plus-circle text-lg"></i><span>เพิ่มหนี้อีกก้อน</span>
                 </button>`;
             container.innerHTML = cardsHtml;
             renderBudgetComparisonMatrix();
             calculateReverseTargetPayoff();
         };
 
-        window.setPaymentMode = function(mode) {
+        window.setPaymentMode = function(mode, byUser = false) {
             currentPaymentMode = mode;
-            const tabNormal = document.getElementById('tab-mode-normal');
-            const tabPrepay = document.getElementById('tab-mode-prepay');
-            const blockNormal = document.getElementById('split-block-normal');
-            const blockPrepay = document.getElementById('split-block-prepay');
-            const submitBtn = document.getElementById('submit-pay-btn');
-            const interestContainer = document.getElementById('interest-split-container');
-
-            if (mode === 'prepay') {
-                if (tabNormal) tabNormal.className = "px-3 py-1.5 rounded-lg text-slate-600 hover:text-slate-900 transition";
-                if (tabPrepay) tabPrepay.className = "px-3 py-1.5 rounded-lg bg-emerald-600 text-white shadow-xs transition flex items-center gap-1 font-bold";
-                
-                if (interestContainer) interestContainer.className = "p-3.5 bg-emerald-50 rounded-xl border border-emerald-200 space-y-2";
-                if (blockNormal) blockNormal.classList.add('hidden');
-                if (blockPrepay) blockPrepay.classList.remove('hidden');
-
+            const prepay = mode === 'prepay';
+            const toggle = (id, cls, on) => document.getElementById(id)?.classList.toggle(cls, on);
+            toggle('tab-mode-normal', 'on', !prepay);
+            toggle('tab-mode-prepay', 'on', prepay);
+            toggle('split-block-normal', 'hidden', prepay);
+            toggle('split-block-prepay', 'hidden', !prepay);
+            toggle('interest-edit-box', 'hidden', prepay);
+            if (prepay) {
                 const interestInput = document.getElementById('pay-interest');
                 if (interestInput) interestInput.value = '0.00';
                 interestEditedByUser = false;
-
-                const curAmount = parseFloat(document.getElementById('pay-amount')?.value) || 0;
-                const prepayPreview = document.getElementById('prepay-net-principal-preview');
-                if (prepayPreview) prepayPreview.innerText = formatMoney(curAmount);
-
-                if (submitBtn) {
-                    submitBtn.className = "w-full py-3 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs sm:text-sm font-bold transition flex items-center justify-center gap-2 shadow-md shadow-emerald-200 active:scale-95";
-                    submitBtn.innerHTML = `<i class="ph-bold ph-lightning text-base"></i><span>⚡ บันทึกยอดโปะเพิ่ม (ตัดต้น 100% ไร้ดอกเบี้ย)</span>`;
-                }
+            }
+            if (byUser) {
+                setPayHint('');
+                fillSuggestedAmount();
             } else {
-                if (tabNormal) tabNormal.className = "px-3 py-1.5 rounded-lg bg-white text-indigo-700 shadow-xs transition font-bold";
-                if (tabPrepay) tabPrepay.className = "px-3 py-1.5 rounded-lg text-slate-600 hover:text-slate-900 transition flex items-center gap-1";
-                
-                if (interestContainer) interestContainer.className = "p-3.5 bg-slate-50 rounded-xl border border-slate-200 space-y-2";
-                if (blockNormal) blockNormal.classList.remove('hidden');
-                if (blockPrepay) blockPrepay.classList.add('hidden');
-
-                if (submitBtn) {
-                    submitBtn.className = "w-full py-3 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-xs sm:text-sm font-bold transition flex items-center justify-center gap-2 shadow-md shadow-indigo-100 active:scale-95";
-                    submitBtn.innerHTML = `<i class="ph-bold ph-check-circle text-base"></i><span>บันทึกการชำระเงิน</span>`;
-                }
-                recalculateNormalPaymentSplit();
+                onPayAmountInput(document.getElementById('pay-amount')?.value);
             }
         };
 
@@ -1981,12 +1754,7 @@
             if (interestInput) interestInput.value = '';
             interestEditedByUser = false;
 
-            if (currentPaymentMode === 'normal') {
-                fillMinPayment();
-            } else {
-                const curAmount = parseFloat(document.getElementById('pay-amount')?.value) || 0;
-                onPayAmountInput(curAmount);
-            }
+            fillSuggestedAmount();
         };
 
         window.fillMinPayment = function() {
@@ -2013,7 +1781,7 @@
             // Safe floating point decimal rounding (integer cents)
             const cents = Math.round((loan.principal - Math.floor(loan.principal)) * 100);
             if (cents <= 0) {
-                showToast("ยอดเงินต้นก้อนนี้ลงตัว .00 อยู่แล้วครับ", "amber");
+                showToast("หนี้ก้อนนี้เป็นเลขกลมอยู่แล้ว");
                 return;
             }
 
@@ -2024,7 +1792,7 @@
                 payAmountInput.value = neededToRound.toFixed(2);
                 onPayAmountInput(neededToRound.toFixed(2));
             }
-            showToast(`ระบุยอดโปะ ${neededToRound.toFixed(2)} บ. เพื่อปัดเงินต้นให้ลงตัว`);
+            setPayHint(`โปะ ${formatMoney(neededToRound)} แล้วหนี้ก้อนนี้จะเหลือเลขกลมพอดี`);
         };
 
         window.addQuickAmount = function(amt) {
@@ -2049,10 +1817,12 @@
                 const netPreview = document.getElementById('net-principal-paid-preview');
                 if (netPreview) netPreview.innerText = formatMoney(num);
             }
+            updatePayForm();
         };
 
         window.onPayDateChange = function() {
             if (currentPaymentMode === 'normal') recalculateNormalPaymentSplit();
+            updatePayForm();
         };
 
         window.onPayInterestUserInput = function(val) {
@@ -2099,7 +1869,7 @@
                 ? interestBetween(loan, loan.lastPaidDate, payDateVal)
                 : (loan.principal * (rateAt(loan, payDateVal) / 100) * days) / 365);
             const displayEl = document.getElementById('calculated-interest-display');
-            if (displayEl) displayEl.innerText = `${formatMoney(calculatedInterest)} (${days} วัน${accrued > 0 ? ` + ดอกค้างก่อนโปะ ${formatMoney(accrued)}` : ''})`;
+            if (displayEl) displayEl.innerText = `${formatMoney(calculatedInterest)} (${days} วัน${accrued > 0 ? ` รวมดอกค้าง ${formatMoney(accrued)}` : ''})`;
 
             const interestInput = document.getElementById('pay-interest');
             if (interestInput && !interestEditedByUser) {
@@ -2113,21 +1883,17 @@
             }
         }
 
-        window.quickSelectPay = function(loanId, mode) {
+        window.quickSelectPay = function(loanId, mode, hint = '') {
             const select = document.getElementById('pay-loan-select');
             if (select) select.value = loanId;
             interestEditedByUser = false;
+            document.getElementById('pay-date').value = localISO();
+            document.getElementById('slip-status').classList.add('hidden');
+            document.getElementById('pay-more').open = false;
             setPaymentMode(mode);
-            if (mode === 'normal') {
-                fillMinPayment();
-            } else {
-                const payAmountInput = document.getElementById('pay-amount');
-                if (payAmountInput) {
-                    payAmountInput.value = '1000.00';
-                    onPayAmountInput('1000.00');
-                }
-            }
-            document.getElementById('pay-loan-select')?.scrollIntoView?.({ behavior: 'smooth', block: 'center' });
+            fillSuggestedAmount();
+            setPayHint(hint);
+            openSheet('pay-modal');
         };
 
         window.handlePaymentSubmit = function(e) {
@@ -2222,8 +1988,12 @@
             renderHistoryTable();
             renderAmortizationSchedule();
 
-            if (saved) showToast(`บันทึกชำระ "${loan.name}" เรียบร้อย (ตัดต้น ${formatMoney(principalPaid)})${excess > 0 ? ` • เกินยอดหนี้ ${formatMoney(excess)} ไม่ถูกบันทึก` : ''}${unpaidInterest > 0 ? ` • ดอกค้าง ${formatMoney(unpaidInterest)}` : ''}`);
-            
+            closeAllModals();
+            if (saved) {
+                const extra = excess > 0 ? ` จ่ายเกิน ${baht(excess)} ไม่ได้บันทึกส่วนเกิน` : unpaidInterest > 0 ? ` ยังค้างดอกเบี้ย ${baht(unpaidInterest)}` : '';
+                showToast(newPrincipal <= 0 ? `ปิดหนี้ "${loan.name}" แล้ว เก่งมาก` : `บันทึกแล้ว หนี้ลดลง ${baht(principalPaid)}${extra}`, 'success', { label: 'ย้อนกลับ', run: () => undoLog(logItem) });
+            }
+
             // Reset note
             const noteInput = document.getElementById('pay-note');
             if (noteInput) noteInput.value = '';
@@ -2554,8 +2324,8 @@
             const btn = document.getElementById('btn-toggle-schedule');
             if (btn) {
                 btn.innerHTML = isScheduleExpanded
-                    ? `<i class="ph-bold ph-caret-up"></i><span>ย่อตารางจำลองเหลือ 24 งวดแรก</span>`
-                    : `<i class="ph-bold ph-caret-down"></i><span>แสดงตารางจำลองทุกงวด (ขยายเต็ม)</span>`;
+                    ? `<i class="ph-bold ph-caret-up"></i><span>ดูแค่ 24 งวดแรก</span>`
+                    : `<i class="ph-bold ph-caret-down"></i><span>ดูทุกงวด</span>`;
             }
             renderAmortizationSchedule();
         };
@@ -2564,10 +2334,9 @@
             isScheduleInlineEditActive = !isScheduleInlineEditActive;
             const textEl = document.getElementById('btn-toggle-inline-text');
             if (textEl) {
-                textEl.innerText = isScheduleInlineEditActive ? "💾 ออกจากโหมดพิมพ์" : "✏️ โหมดพิมพ์ในตาราง";
+                textEl.innerText = isScheduleInlineEditActive ? "พิมพ์เสร็จแล้ว" : "พิมพ์แก้ในตาราง";
             }
             renderAmortizationSchedule();
-            showToast(isScheduleInlineEditActive ? "เปิดโหมดพิมพ์แก้ไขในตารางแล้ว" : "ปิดโหมดพิมพ์ในตารางแล้ว");
         };
 
         window.onScheduleInlineChange = function(monthIdx, field, val) {
@@ -2606,11 +2375,11 @@
 
             const baseSim = simulatePayoffScenario(totalMin);
             const tiers = [
-                { name: "ระดับ 1: จ่ายขั้นต่ำตามสัญญา", budget: totalMin },
-                { name: "ระดับ 2: โปะเพิ่ม +1,000 บ./ด.", budget: totalMin + 1000 },
-                { name: "ระดับ 3: โปะเพิ่ม +2,000 บ./ด.", budget: totalMin + 2000 },
-                { name: "ระดับ 4: โปะเพิ่ม +3,000 บ./ด.", budget: totalMin + 3000 },
-                { name: "ระดับ 5: ผ่อนเต็มกำลัง (งบแนะนำ)", budget: Math.max(totalMin * 1.5, 10000) }
+                { name: "จ่ายแค่ขั้นต่ำ", budget: totalMin },
+                { name: "เพิ่มเดือนละ 1,000", budget: totalMin + 1000 },
+                { name: "เพิ่มเดือนละ 2,000", budget: totalMin + 2000 },
+                { name: "เพิ่มเดือนละ 3,000", budget: totalMin + 3000 },
+                { name: "ผ่อนเต็มกำลัง", budget: Math.max(totalMin * 1.5, 10000) }
             ];
 
             tiers.forEach((tier, index) => {
@@ -2705,7 +2474,7 @@
                     <span class="font-bold text-amber-600">+${formatMoney(extraFromMin)} / เดือน</span>
                 </div>
                 <button type="button" onclick="setQuickBudget(${neededBudget})" class="mt-2 w-full py-1.5 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 font-bold rounded-lg text-xs transition">
-                    นำยอด ${formatNumber(neededBudget)} บ. ไปใส่ตารางจำลอง
+                    ใช้ยอดนี้ในแผน
                 </button>
             `;
         };
@@ -2715,8 +2484,9 @@
             const slider = document.getElementById('schedule-budget-slider');
             if (input) input.value = amt;
             if (slider) slider.value = amt;
+            closeAllModals();
             renderAmortizationSchedule();
-            document.getElementById('schedule-budget-input')?.scrollIntoView?.({ behavior: 'smooth', block: 'center' });
+            showTab('plan');
         };
 
         window.onScheduleBudgetSlider = function(val) {
@@ -2816,7 +2586,7 @@
             const saved = saveProfilesManifest();
             renderOverview();
             renderAmortizationSchedule();
-            if (saved) showToast(`เปลี่ยนกลยุทธ์เป็น ${strat === 'avalanche' ? 'Debt Avalanche (ดอกแพงสุดก่อน)' : 'Debt Snowball (ต้นน้อยสุดก่อน)'}`);
+            if (saved) showToast(strat === 'avalanche' ? 'จะลงก้อนดอกแพงก่อน' : 'จะลงก้อนเล็กก่อน');
         };
 
         function updateStrategyUI() {
@@ -2825,13 +2595,13 @@
             const btnSnow = document.getElementById('strat-btn-snowball');
 
             if (currentStrategy === 'avalanche') {
-                if (badge) badge.innerText = "Debt Avalanche";
+                if (badge) badge.innerText = "ดอกแพงก่อน";
                 if (btnAva) btnAva.className = "p-3 rounded-xl border border-indigo-500 bg-indigo-50/60 text-left transition relative";
                 if (btnSnow) btnSnow.className = "p-3 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-left transition relative";
             } else {
-                if (badge) badge.innerText = "Debt Snowball";
+                if (badge) badge.innerText = "ก้อนเล็กก่อน";
                 if (btnAva) btnAva.className = "p-3 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-left transition relative";
-                if (btnSnow) btnSnow.className = "p-3 rounded-xl border border-cyan-500 bg-cyan-50/60 text-left transition relative";
+                if (btnSnow) btnSnow.className = "p-3 rounded-xl border border-indigo-500 bg-indigo-50/60 text-left transition relative";
             }
         }
 
@@ -2868,35 +2638,41 @@
             if (!loan || !undoableLogs().has(item)) return;
             const restored = item.prev ? item.prev.principal : loan.principal + item.principalPaid - logIncrease(item);
             showConfirm(
-                "ย้อนรายการนี้หรือไม่?",
-                `ลบรายการวันที่ ${item.date} ของ "${loan.name}" และคืนเงินต้นเป็น ${formatMoney(restored)}`,
-                "ย้อนรายการ",
+                "ลบรายการนี้ไหม",
+                `${loan.name} วันที่ ${/^\d{4}-\d{2}-\d{2}$/.test(item.date) ? thaiDate(item.date) : item.date} หนี้จะกลับไปเป็น ${formatMoney(restored)}`,
+                "ลบรายการ",
                 "bg-rose-600",
-                () => {
-                    window.historyLogs.splice(window.historyLogs.indexOf(item), 1);
-                    loan.principal = Math.max(0, restored);
-                    if (item.prev) {
-                        loan.lastPaidDate = item.prev.lastPaidDate;
-                        loan.accruedInterest = item.prev.accruedInterest;
-                    } else {
-                        // รายการเก่าไม่ได้เก็บวันก่อนหน้าไว้ ใช้วันของรายการก่อน หรือ 30 วันก่อนรายการนี้
-                        const before = window.historyLogs.filter(h => h.loanId === loan.id && h.payment > 0).pop();
-                        const d = new Date(item.date + 'T00:00:00Z');
-                        d.setUTCDate(d.getUTCDate() - 30);
-                        loan.lastPaidDate = before ? before.date : (isNaN(d) ? localISO(30) : d.toISOString().split('T')[0]);
-                        loan.accruedInterest = 0;
-                    }
-                    const saved = saveProfilesManifest();
-                    updateLoanDropdowns();
-                    renderOverview();
-                    renderHistoryTable();
-                    renderAmortizationSchedule();
-                    if (saved) showToast(`ย้อนรายการของ "${loan.name}" แล้ว`);
-                }
+                () => undoLog(item)
             );
         };
 
+        function undoLog(item) {
+            const loan = (window.loans || []).find(l => l.id === item.loanId);
+            if (!loan || !undoableLogs().has(item)) return showToast('ย้อนไม่ได้ เพราะมีรายการใหม่กว่านี้แล้ว', 'error');
+            const restored = item.prev ? item.prev.principal : loan.principal + item.principalPaid - logIncrease(item);
+            window.historyLogs.splice(window.historyLogs.indexOf(item), 1);
+            loan.principal = Math.max(0, restored);
+            if (item.prev) {
+                loan.lastPaidDate = item.prev.lastPaidDate;
+                loan.accruedInterest = item.prev.accruedInterest;
+            } else {
+                // รายการเก่าไม่ได้เก็บวันก่อนหน้าไว้ ใช้วันของรายการก่อน หรือ 30 วันก่อนรายการนี้
+                const before = window.historyLogs.filter(h => h.loanId === loan.id && h.payment > 0).pop();
+                const d = new Date(item.date + 'T00:00:00Z');
+                d.setUTCDate(d.getUTCDate() - 30);
+                loan.lastPaidDate = before ? before.date : (isNaN(d) ? localISO(30) : d.toISOString().split('T')[0]);
+                loan.accruedInterest = 0;
+            }
+            const saved = saveProfilesManifest();
+            updateLoanDropdowns();
+            renderOverview();
+            renderHistoryTable();
+            renderAmortizationSchedule();
+            if (saved) showToast(`ย้อนกลับแล้ว "${loan.name}" เหลือ ${formatMoney(loan.principal)}`);
+        }
+
         window.renderHistoryTable = function() {
+            renderHistoryList();
             const tbody = document.getElementById('history-table-body');
             if (!tbody) return;
             tbody.innerHTML = '';
@@ -3635,10 +3411,7 @@
                     add(0, 'ph-warning', `${l.name}: ค่างวดไม่พอดอกเบี้ย`, `ดอกเบี้ยเดือนละประมาณ ${formatMoney(monthly)} แต่ค่างวดขั้นต่ำ ${formatMoney(l.minPay)} ถ้าจ่ายเท่านี้หนี้จะไม่ลด`, 'ตรวจสัญญา', `openContractModal(${l.id})`);
                 }
                 const days = l.lastPaidDate ? daysBetween(l.lastPaidDate, now) : 0;
-                const due = dueStatus(l);
-                if (due && due.days <= 5) {
-                    add(1, 'ph-bell-ringing', `${l.name}: ${due.days > 0 ? `ครบกำหนดในอีก ${due.days} วัน` : due.days === 0 ? 'ครบกำหนดวันนี้' : 'ยังไม่มีบันทึกการจ่ายเดือนนี้'}`, `ครบกำหนดวันที่ ${thaiDate(due.date)} ค่างวดขั้นต่ำ ${formatMoney(l.minPay)} ถ้าจ่ายแล้วให้บันทึกในแอป`, 'บันทึกการจ่าย', `quickSelectPay(${l.id}, 'normal')`);
-                } else if (days > 35) {
+if (days > 35) {
                     add(1, 'ph-calendar-x', `${l.name}: ไม่มีรายการมา ${days} วัน`, `ดอกเบี้ยสะสมประมาณ ${formatMoney((l.accruedInterest || 0) + interestBetween(l, l.lastPaidDate, now))} ถ้าจ่ายแล้วอย่าลืมบันทึก`, 'บันทึกการจ่าย', `quickSelectPay(${l.id}, 'normal')`);
                 }
                 const next = rateSchedule(l).find(x => x.from > now && x.rate !== l.rate);
@@ -3664,7 +3437,7 @@
                 const months = sim.months - more.months;
                 const saved = sim.totalInterest - more.totalInterest;
                 if (months > 0 && saved > 0) {
-                    add(2, 'ph-rocket-launch', 'เพิ่มอีกเดือนละ 1,000 บาท', `ปิดหนี้เร็วขึ้น ${months} เดือน และลดดอกเบี้ยประมาณ ${formatMoney(saved)} เทียบกับแผนที่เลือกอยู่`, 'ลองแผนนี้', `setQuickBudget(${budget + 1000})`);
+                    add(2, 'ph-rocket-launch', 'เพิ่มอีกเดือนละ 1,000 บาท', `หมดหนี้เร็วขึ้น ${yearsMonths(months)} ประหยัดดอกเบี้ยประมาณ ${baht(Math.round(saved))}`, 'ดูแผนนี้', `setQuickBudget(${budget + 1000})`);
                 }
             } else if (!sim.finished) {
                 add(0, 'ph-warning', 'แผนนี้ปิดหนี้ไม่ได้ใน 40 ปี', 'ยอดผ่อนที่เลือกตัดเงินต้นช้าเกินไป ลองเพิ่มยอดผ่อนในตารางจำลอง');
@@ -3675,7 +3448,9 @@
             if (age === null || age > 30) {
                 add(2, 'ph-cloud-arrow-down', age === null ? 'ยังไม่มีบันทึกการสำรองข้อมูล' : `ไม่ได้สำรองข้อมูลมา ${age} วัน`, 'ข้อมูลอยู่ในเบราว์เซอร์เครื่องนี้เท่านั้น ถ้าล้างเบราว์เซอร์หรือเปลี่ยนเครื่องจะหาย', 'สำรองตอนนี้', 'openBackupModal()');
             }
-            return out.sort((a, b) => a.level - b.level).slice(0, 6);
+            const snoozed = snoozedInsights();
+            out.forEach(x => { x.key = `${x.icon}|${x.title.includes(':') ? x.title.split(':')[0] : ''}`; });
+            return out.filter(x => !(snoozed[x.key] > now)).sort((a, b) => a.level - b.level);
         }
 
         function renderSmartInsights(sim, budget) {
@@ -3684,17 +3459,26 @@
             if (!box || !listEl) return;
             renderPlanStatus(budget);
             const items = buildInsights(sim, budget);
+            renderHome(sim, budget);
+            document.getElementById('insights-box').classList.toggle('hidden', items.length === 0);
             box.classList.toggle('hidden', !(window.loans || []).some(l => l.principal > 0));
-            const tone = ['border-rose-200 bg-rose-50 text-rose-700', 'border-amber-200 bg-amber-50 text-amber-700', 'border-indigo-200 bg-indigo-50 text-indigo-700', 'border-slate-200 bg-slate-50 text-slate-600'];
-            listEl.innerHTML = items.map(x => `
-                <div class="rounded-xl border p-3 flex gap-3 ${tone[x.level]}">
-                    <i class="ph-bold ${x.icon} text-xl flex-shrink-0"></i>
-                    <div class="min-w-0">
-                        <div class="text-xs font-bold text-slate-900">${escapeHtml(x.title)}</div>
+            const tone = ['text-rose-600 bg-rose-50', 'text-amber-700 bg-amber-50', 'text-indigo-600 bg-indigo-50', 'text-slate-500 bg-slate-100'];
+            listEl.innerHTML = items.map((x, i) => `
+                <div class="card !p-3 flex gap-3 ${i >= 2 && !insightsOpen ? 'hidden' : ''}">
+                    <span class="w-9 h-9 rounded-xl flex items-center justify-center text-lg flex-shrink-0 ${tone[x.level]}"><i class="ph-bold ${x.icon}"></i></span>
+                    <div class="min-w-0 flex-1">
+                        <div class="text-[13px] font-bold text-slate-900">${escapeHtml(x.title)}</div>
                         <p class="text-xs text-slate-600 mt-0.5">${escapeHtml(x.text)}</p>
-                        ${x.action ? `<button type="button" onclick="${escapeHtml(x.action)}" class="mt-2 px-3 py-1.5 bg-white border border-slate-200 hover:bg-slate-50 text-slate-800 rounded-lg text-xs font-bold transition">${escapeHtml(x.label)}</button>` : ''}
+                        <div class="flex items-center gap-2 mt-2">
+                            ${x.action ? `<button type="button" onclick="${escapeHtml(x.action)}" class="chip on">${escapeHtml(x.label)}</button>` : ''}
+                            ${x.level > 0 ? `<button type="button" onclick="snoozeInsight(${i})" class="min-h-[38px] px-2 text-xs font-semibold text-slate-500 hover:text-slate-800">ไว้ก่อน</button>` : ''}
+                        </div>
                     </div>
                 </div>`).join('');
+            shownInsights = items;
+            const more = document.getElementById('insights-more');
+            more.classList.toggle('hidden', items.length <= 2);
+            more.innerText = insightsOpen ? 'ย่อ' : `ดูอีก ${items.length - 2} เรื่อง`;
         }
 
         /* --- วางแผนเงินก้อน และเทียบรีไฟแนนซ์ --- */
@@ -3706,11 +3490,14 @@
         window.openPlannerModal = function(tab, loanId = null) {
             const active = (window.loans || []).filter(l => l.principal > 0);
             if (!active.length) return showToast('ยังไม่มีสัญญาที่มียอดหนี้', 'error');
-            document.getElementById('planner-title').innerText = tab === 'lump' ? 'มีเงินก้อน โปะไหนดี' : 'รีไฟแนนซ์คุ้มไหม';
+            document.getElementById('planner-title').innerText = { lump: 'มีเงินก้อน โปะไหนดี', refi: 'รีไฟแนนซ์คุ้มไหม', faster: 'อยากหมดหนี้เร็วขึ้น' }[tab];
+            document.getElementById('planner-faster').classList.toggle('hidden', tab !== 'faster');
             document.getElementById('planner-lump').classList.toggle('hidden', tab !== 'lump');
             document.getElementById('planner-refi').classList.toggle('hidden', tab !== 'refi');
             if (tab === 'lump') {
                 renderLump();
+            } else if (tab === 'faster') {
+                renderFaster();
             } else {
                 const select = document.getElementById('refi-loan');
                 select.innerHTML = active.map(l => `<option value="${l.id}">${escapeHtml(l.name)} (${l.rate}%)</option>`).join('');
@@ -3855,6 +3642,336 @@
                 + plannerNote('เทียบโดยผ่อนเท่ากันทั้งสองทาง และจ่ายค่าใช้จ่ายด้วยเงินสด ฝั่งเดิมใช้ดอกเบี้ยตามสัญญาในแอป เป็นค่าประมาณ ตรวจใบเสนอและเงื่อนไขค่าปรับของธนาคารก่อนตัดสินใจ');
         };
 
+        /* --- หน้าจอ: แท็บ หน้าต่าง และค่าเริ่มต้นที่เดาให้ --- */
+        const TABS = ['home', 'debts', 'plan', 'history'];
+        const baht = n => Number.isInteger(Math.round(n * 100) / 100) ? `฿${Math.round(n).toLocaleString('en-US')}` : formatMoney(n);
+        const isInstallment = h => !h.isPrepay && h.payment > 0 && !String(h.note || '').startsWith('ปรับยอดให้ตรงแอปธนาคาร');
+        const anyModalOpen = () => !!document.querySelector('[id$="-modal"].flex');
+        let currentTab = 'home';
+
+        window.showTab = function(name, remember = true) {
+            if (!TABS.includes(name)) name = 'home';
+            const changed = name !== currentTab;
+            currentTab = name;
+            document.querySelectorAll('[data-tab]').forEach(el => el.classList.toggle('hidden', el.dataset.tab !== name));
+            document.querySelectorAll('[data-nav]').forEach(el => {
+                el.classList.toggle('on', el.dataset.nav === name);
+                if (el.dataset.nav === name) el.setAttribute('aria-current', 'page'); else el.removeAttribute('aria-current');
+            });
+            if (changed && remember) history.pushState(null, '', name === 'home' ? location.pathname + location.search : `#${name}`);
+            if (changed) window.scrollTo(0, 0);
+            if (name === 'plan') loanChartInstance?.resize?.();
+        };
+
+        function openSheet(id) {
+            const modal = document.getElementById(id);
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            modal.firstElementChild.scrollTop = 0;
+        }
+        window.openMenu = function() {
+            const backup = lastBackupDate();
+            document.getElementById('menu-backup-note').innerText = backup ? `สำรองล่าสุด ${thaiDate(backup)}` : 'ยังไม่เคยสำรองในเครื่องนี้';
+            openSheet('menu-modal');
+        };
+        window.fromMenu = function(open) {
+            closeAllModals();
+            open();
+        };
+
+        function startNavigation() {
+            showTab(location.hash.slice(1) || 'home', false);
+            window.addEventListener('popstate', () => {
+                // ปุ่มย้อนกลับของมือถือ: ปิดหน้าต่างก่อน ถ้าไม่มีจึงเปลี่ยนหน้า
+                if (anyModalOpen()) {
+                    closeAllModals();
+                    history.pushState(null, '', currentTab === 'home' ? location.pathname + location.search : `#${currentTab}`);
+                } else {
+                    showTab(location.hash.slice(1) || 'home', false);
+                }
+            });
+            // แตะนอกหน้าต่างเพื่อปิด ยกเว้นหน้ากรอกข้อมูลยาว
+            document.addEventListener('click', e => {
+                const id = e.target.id || '';
+                if (id.endsWith('-modal') && !['contract-modal', 'new-user-modal'].includes(id)) closeAllModals();
+            });
+            startGestures();
+        }
+
+        function startGestures() {
+            let start = null;
+            document.addEventListener('touchstart', e => {
+                start = null;
+                if (e.touches.length !== 1) return;
+                const t = e.touches[0];
+                const sheet = e.target.closest('[id$="-modal"] > div');
+                if (sheet) {
+                    // ลากลงได้เฉพาะจากหัวหน้าต่าง เพื่อไม่ชนกับการเลื่อนอ่าน
+                    if (window.innerWidth < 640 && sheet.scrollTop <= 0 && t.clientY - sheet.getBoundingClientRect().top < 64) start = { x: t.clientX, y: t.clientY, sheet };
+                } else if (e.target.closest('main') && !e.target.closest('input, select, canvas, .overflow-x-auto')) {
+                    start = { x: t.clientX, y: t.clientY };
+                }
+            }, { passive: true });
+            document.addEventListener('touchmove', e => {
+                if (start?.sheet) start.sheet.style.transform = `translateY(${Math.max(0, e.touches[0].clientY - start.y)}px)`;
+            }, { passive: true });
+            const end = e => {
+                if (!start) return;
+                const { x, y, sheet } = start;
+                start = null;
+                const t = e.changedTouches[0];
+                const dx = t.clientX - x, dy = t.clientY - y;
+                if (sheet) {
+                    sheet.style.transform = '';
+                    if (e.type === 'touchend' && dy > 90) closeAllModals();
+                } else if (e.type === 'touchend' && Math.abs(dx) > 80 && Math.abs(dy) < 40) {
+                    const next = TABS[TABS.indexOf(currentTab) + (dx < 0 ? 1 : -1)];
+                    if (next) showTab(next);
+                }
+            };
+            document.addEventListener('touchend', end, { passive: true });
+            document.addEventListener('touchcancel', end, { passive: true });
+        }
+
+        function welcomeHtml() {
+            return `<div class="col-span-full card text-center !p-6 space-y-4">
+                <span class="w-14 h-14 bg-indigo-50 text-indigo-600 rounded-2xl flex items-center justify-center mx-auto text-3xl"><i class="ph-bold ph-hand-waving"></i></span>
+                <div>
+                    <h2 class="text-lg font-bold text-slate-900">มาดูกันว่าจะหมดหนี้เมื่อไร</h2>
+                    <p class="text-sm text-slate-600 mt-1">ใส่ยอดหนี้ ดอกเบี้ย และค่างวด แค่นี้ก็รู้คำตอบ ข้อมูลอยู่ในเครื่องคุณเท่านั้น</p>
+                </div>
+                <button type="button" onclick="openContractModal(null)" class="btn-main w-full max-w-sm mx-auto">เพิ่มหนี้ก้อนแรก</button>
+                <div class="flex flex-wrap justify-center gap-2">
+                    <button type="button" onclick="loadSampleDemoData()" class="chip">ลองดูตัวอย่างก่อน</button>
+                    <button type="button" onclick="openBackupModal()" class="chip">มีไฟล์สำรองแล้ว</button>
+                </div>
+            </div>`;
+        }
+
+        // ก้อนที่ควรโปะก่อนตามวิธีที่เลือก
+        function priorityLoan() {
+            const active = (window.loans || []).filter(l => l.principal > 0);
+            if (!active.length) return null;
+            return active.reduce((best, l) => (currentStrategy === 'snowball' ? l.principal < best.principal : l.rate > best.rate) ? l : best);
+        }
+
+        // เดายอดจากครั้งล่าสุดของหนี้ก้อนนั้น ถ้าไม่เคยจ่ายใช้ค่างวด
+        function lastAmount(loan, mode) {
+            const logs = window.historyLogs.filter(h => h.loanId === loan.id && (mode === 'prepay' ? h.isPrepay && h.payment > 0 : isInstallment(h)));
+            return logs.length ? logs[logs.length - 1].payment : 0;
+        }
+        function suggestedAmount(loan, mode) {
+            const amount = lastAmount(loan, mode) || (mode === 'prepay' ? 1000 : loan.minPay || 0);
+            return mode === 'prepay' ? Math.min(amount, loan.principal) : amount;
+        }
+        const payLoan = () => window.loans.find(l => l.id === parseInt(document.getElementById('pay-loan-select')?.value));
+
+        window.setPayAmount = function(value) {
+            document.getElementById('pay-amount').value = value > 0 ? Number(value.toFixed(2)) : '';
+            onPayAmountInput(value);
+        };
+        function fillSuggestedAmount() {
+            const loan = payLoan();
+            if (loan) setPayAmount(suggestedAmount(loan, currentPaymentMode));
+        }
+        window.setPayHint = function(text) {
+            const el = document.getElementById('pay-hint');
+            el.innerText = text;
+            el.classList.toggle('hidden', !text);
+        };
+        window.setPayDate = function(daysAgo) {
+            document.getElementById('pay-date').value = localISO(daysAgo);
+            onPayDateChange();
+        };
+
+        function updatePayForm() {
+            const loan = payLoan();
+            const amount = parseFloat(document.getElementById('pay-amount').value) || 0;
+            const prepay = currentPaymentMode === 'prepay';
+            document.getElementById('submit-pay-btn').innerText = amount > 0 ? `${prepay ? 'บันทึกโปะ' : 'บันทึกจ่าย'} ${baht(amount)}` : 'ใส่ยอดเงินก่อน';
+            const date = document.getElementById('pay-date').value;
+            document.getElementById('date-today').classList.toggle('on', date === localISO());
+            document.getElementById('date-yesterday').classList.toggle('on', date === localISO(1));
+            const chips = document.getElementById('pay-chips');
+            if (!loan) { chips.innerHTML = ''; return; }
+            const last = lastAmount(loan, currentPaymentMode);
+            const options = prepay
+                ? [[1000, baht(1000)], [5000, baht(5000)], [10000, baht(10000)], [loan.principal, 'ปิดทั้งก้อน']].filter(([v]) => v <= loan.principal)
+                : [[loan.minPay, `ค่างวด ${baht(loan.minPay)}`]];
+            if (last > 0 && !options.some(([v]) => Math.abs(v - last) < 0.01)) options.unshift([last, `เท่าครั้งก่อน ${baht(last)}`]);
+            chips.innerHTML = options.filter(([v]) => v > 0).map(([v, label]) => `<button type="button" onclick="setPayAmount(${v})" class="chip ${Math.abs(v - amount) < 0.01 ? 'on' : ''}">${label}</button>`).join('')
+                + `<button type="button" onclick="addQuickAmount(500)" class="chip">+500</button>`;
+        }
+
+        // เลือกหนี้ให้เอง: ก้อนที่เดือนนี้ยังไม่จ่ายและใกล้ครบกำหนดที่สุด ถ้าจ่ายครบแล้วเสนอให้โปะ
+        window.openPaySheet = function() {
+            const active = (window.loans || []).filter(l => l.principal > 0);
+            if (!active.length) {
+                if (!window.loans.length) return openContractModal(null);
+                return showToast('ไม่มีหนี้ค้างแล้ว');
+            }
+            const waiting = unpaidThisMonth();
+            if (waiting.length) {
+                const loan = waiting[0];
+                const due = dueStatus(loan);
+                quickSelectPay(loan.id, 'normal', active.length > 1 ? `เลือก "${loan.name}" ให้ เพราะ${due ? dueText(due) : 'เดือนนี้ยังไม่ได้บันทึก'}` : '');
+            } else {
+                const loan = priorityLoan();
+                quickSelectPay(loan.id, 'prepay', `เดือนนี้จ่ายค่างวดครบแล้ว เลยตั้งเป็นโปะ "${loan.name}" ให้`);
+            }
+        };
+
+        function unpaidThisMonth() {
+            const days = l => dueStatus(l)?.days ?? 99;
+            return window.loans.filter(l => l.principal > 0 && !paidThisMonth(l)).sort((a, b) => days(a) - days(b));
+        }
+        function dueText(due) {
+            return due.days > 0 ? `ครบกำหนดในอีก ${due.days} วัน` : due.days === 0 ? 'ครบกำหนดวันนี้' : `ครบกำหนดไปเมื่อ ${thaiDate(due.date)}`;
+        }
+
+        function renderHome(sim, budget) {
+            renderBudgetPanel(sim, budget);
+            const active = window.loans.filter(l => l.principal > 0);
+            const minimum = active.reduce((sum, l) => sum + (l.minPay || 0), 0);
+            const saved = simulatePayoffScenario(minimum).totalInterest - sim.totalInterest;
+            document.getElementById('stat-saved-box').classList.toggle('hidden', !(saved >= 1));
+
+            const plan = window.profilesStore[window.activeProfileId]?.plan;
+            const pill = document.getElementById('plan-pill');
+            pill.classList.toggle('hidden', !plan || !active.length);
+            if (plan && active.length) {
+                const months = planProgress(plan).months;
+                pill.innerText = months === null ? 'แผนต้องปรับ' : months > 0 ? `เร็วกว่าแผน ${yearsMonths(months)}` : months < 0 ? `ช้ากว่าแผน ${yearsMonths(-months)}` : 'ตรงตามแผน';
+            }
+
+            const box = document.getElementById('next-step');
+            if (!active.length) {
+                box.innerHTML = window.loans.length ? '<div class="card text-center"><strong class="text-base text-emerald-700">หมดหนี้แล้ว ยินดีด้วย</strong></div>' : '';
+                return;
+            }
+            const waiting = unpaidThisMonth();
+            if (!waiting.length) {
+                const loan = priorityLoan();
+                box.innerHTML = `<div class="card flex items-center gap-3">
+                    <span class="w-10 h-10 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center text-xl flex-shrink-0"><i class="ph-bold ph-check"></i></span>
+                    <div class="flex-1 min-w-0"><div class="text-sm font-bold text-slate-900">เดือนนี้จ่ายครบแล้ว</div><p class="text-xs text-slate-600">ถ้ามีเงินเหลือ โปะ ${escapeHtml(loan.name)} ก่อน</p></div>
+                    <button type="button" onclick="quickSelectPay(${loan.id}, 'prepay')" class="btn-soft">โปะเพิ่ม</button>
+                </div>`;
+                return;
+            }
+            const total = waiting.reduce((sum, l) => sum + suggestedAmount(l, 'normal'), 0);
+            box.innerHTML = `<div class="card !p-0 overflow-hidden">
+                <div class="px-4 pt-4 pb-2 flex items-baseline justify-between gap-2"><h2 class="text-sm font-bold text-slate-900">เดือนนี้เหลือจ่าย ${waiting.length} ก้อน</h2><strong class="text-sm text-slate-900">${baht(total)}</strong></div>
+                ${waiting.slice(0, 3).map(l => {
+                    const due = dueStatus(l);
+                    const color = due && due.days < 0 ? 'text-amber-700 font-semibold' : 'text-slate-500';
+                    return `<div class="px-4 py-2.5 border-t border-slate-100 flex items-center gap-3">
+                        <div class="flex-1 min-w-0"><div class="text-[13px] font-semibold text-slate-900 truncate">${escapeHtml(l.name)}</div><div class="text-xs ${color}">${due ? dueText(due) : 'ยังไม่ได้บันทึกเดือนนี้'}</div></div>
+                        <button type="button" onclick="quickSelectPay(${l.id}, 'normal')" class="btn-soft whitespace-nowrap">จ่าย ${baht(suggestedAmount(l, 'normal'))}</button>
+                    </div>`;
+                }).join('')}
+                ${waiting.length > 3 ? `<button type="button" onclick="showTab('debts')" class="w-full h-11 border-t border-slate-100 text-xs font-bold text-indigo-700">ดูอีก ${waiting.length - 3} ก้อน</button>` : ''}
+            </div>`;
+        }
+
+        function renderBudgetPanel(sim, budget) {
+            const chips = document.getElementById('budget-chips');
+            const box = document.getElementById('budget-summary');
+            const min = window.loans.reduce((sum, l) => sum + (l.principal > 0 ? (l.minPay || 0) : 0), 0);
+            if (!sim.months) { chips.innerHTML = ''; box.innerHTML = '<p class="text-xs text-slate-600">เพิ่มหนี้ก่อน แล้วแอปจะคำนวณให้</p>'; return; }
+            chips.innerHTML = [0, 500, 1000, 2000, 5000].map(x => `<button type="button" onclick="pickBudget(${min + x})" class="chip ${Math.abs(budget - min - x) < 0.5 ? 'on' : ''}">${x ? `+${x.toLocaleString('en-US')}` : 'ขั้นต่ำ'}</button>`).join('');
+            if (!sim.finished) { box.innerHTML = '<p class="text-sm font-bold text-rose-700">ผ่อนเท่านี้หมดหนี้ไม่ได้ใน 40 ปี ลองเพิ่มยอด</p>'; return; }
+            const base = simulatePayoffScenario(min);
+            const months = base.months - sim.months;
+            const saved = base.totalInterest - sim.totalInterest;
+            box.innerHTML = `<div class="flex items-end justify-between gap-3">
+                    <div><div class="text-xs text-slate-600">หมดหนี้</div><div class="text-lg font-black text-slate-900">${escapeHtml(sim.payoffDateStr)}</div></div>
+                    <div class="text-right"><div class="text-xs text-slate-600">ดอกเบี้ยทั้งหมด</div><div class="text-sm font-bold text-slate-900">${baht(Math.round(sim.totalInterest))}</div></div>
+                </div>`
+                + (base.finished && months > 0 ? `<p class="text-xs font-semibold text-emerald-700 mt-1.5">เร็วกว่าจ่ายขั้นต่ำ ${yearsMonths(months)} ประหยัด ${baht(Math.round(saved))}</p>` : '');
+        }
+        window.pickBudget = function(amount) {
+            document.getElementById('schedule-budget-input').value = amount;
+            renderAmortizationSchedule();
+        };
+
+        function renderFaster() {
+            const now = selectedBudget();
+            const base = simulatePayoffScenario(now);
+            document.getElementById('planner-faster').innerHTML = `<p class="text-xs text-slate-600">ตอนนี้แผนผ่อนเดือนละ ${baht(now)} ${base.finished ? `หมดหนี้ ${escapeHtml(base.payoffDateStr)}` : 'ยังหมดหนี้ไม่ได้ใน 40 ปี'} ถ้าเพิ่มอีกนิด</p>`
+                + [500, 1000, 3000].map(x => {
+                    const sim = simulatePayoffScenario(now + x);
+                    const result = !sim.finished ? 'ยังหมดหนี้ไม่ได้ใน 40 ปี' : base.finished ? `เร็วขึ้น ${yearsMonths(base.months - sim.months)} ประหยัด ${baht(Math.round(base.totalInterest - sim.totalInterest))}` : `หมดหนี้ ${escapeHtml(sim.payoffDateStr)}`;
+                    return `<div class="card !p-3 flex items-center gap-3"><div class="flex-1 min-w-0"><div class="text-sm font-bold text-slate-900">เพิ่มเดือนละ ${baht(x)}</div><div class="text-xs font-semibold text-emerald-700">${result}</div></div><button type="button" onclick="setQuickBudget(${now + x})" class="btn-soft whitespace-nowrap">ดูแผนนี้</button></div>`;
+                }).join('')
+                + `<button type="button" onclick="openPlannerModal('lump')" class="chip">มีเงินก้อนอยู่แล้ว</button>`;
+        }
+
+        /* คำแนะนำ: แสดง 2 เรื่องสำคัญก่อน กด "ไว้ก่อน" แล้วเงียบไป 30 วัน */
+        const SNOOZE_KEY = 'loan_tracker_snooze';
+        let insightsOpen = false;
+        let shownInsights = [];
+        function snoozedInsights() {
+            try {
+                const v = JSON.parse(localStorage.getItem(SNOOZE_KEY));
+                return v && typeof v === 'object' ? v : {};
+            } catch (e) { return {}; }
+        }
+        window.toggleInsights = function() {
+            insightsOpen = !insightsOpen;
+            renderAmortizationSchedule();
+        };
+        window.snoozeInsight = function(index) {
+            const x = shownInsights[index];
+            if (!x) return;
+            const save = until => {
+                const all = snoozedInsights();
+                if (until) all[x.key] = until; else delete all[x.key];
+                try { localStorage.setItem(SNOOZE_KEY, JSON.stringify(all)); } catch (e) { console.warn(e); }
+                renderAmortizationSchedule();
+            };
+            save(localISO(-30));
+            showToast('ซ่อนไว้ 30 วัน', 'success', { label: 'ย้อนกลับ', run: () => save('') });
+        };
+
+        let historyLimit = 20;
+        window.showMoreHistory = function() {
+            historyLimit += 40;
+            renderHistoryList();
+        };
+        function renderHistoryList() {
+            const box = document.getElementById('history-list');
+            const logs = [...window.historyLogs].reverse().sort((a, b) => b.date.localeCompare(a.date));
+            if (!logs.length) {
+                box.innerHTML = '<div class="card text-center text-sm text-slate-600">ยังไม่มีรายการ พอบันทึกจ่ายครั้งแรกจะขึ้นที่นี่</div>';
+                return;
+            }
+            const undoable = undoableLogs();
+            let month = '';
+            box.innerHTML = logs.slice(0, historyLimit).map(h => {
+                const valid = /^\d{4}-\d{2}-\d{2}$/.test(h.date);
+                const label = valid ? new Date(h.date + 'T00:00:00').toLocaleDateString('th-TH', { month: 'long', year: 'numeric' }) : 'ไม่ระบุวันที่';
+                const head = label !== month ? `<h2 class="section-title pt-2 pb-1">${escapeHtml(label)}</h2>` : '';
+                month = label;
+                const up = logIncrease(h);
+                const adjusted = String(h.note).startsWith('ปรับยอดให้ตรงแอปธนาคาร');
+                const kind = adjusted ? 'ปรับยอด' : h.isPrepay || String(h.note).includes('⚡') ? 'โปะเพิ่ม' : h.payment > 0 ? 'ค่างวด' : 'บันทึก';
+                const custom = !adjusted && !/^(⚡ )?โปะเพิ่ม|^จ่ายค่างวด/.test(h.note) ? h.note : '';
+                return `${head}<div class="card !p-3 mb-2 flex items-center gap-3">
+                    <div class="flex-1 min-w-0">
+                        <div class="text-[13px] font-bold text-slate-900 truncate">${escapeHtml(h.loanName)}</div>
+                        <div class="text-xs text-slate-500">${valid ? thaiDate(h.date) : escapeHtml(h.date)} · ${kind}${h.interest > 0 ? ` · ดอกเบี้ย ${baht(h.interest)}` : ''}</div>
+                        ${custom ? `<div class="text-xs text-slate-600 truncate">${escapeHtml(custom)}</div>` : ''}
+                    </div>
+                    <div class="text-right whitespace-nowrap">
+                        <div class="text-sm font-black text-slate-900">${up ? `+${baht(up)}` : baht(h.payment)}</div>
+                        <div class="text-xs font-semibold ${up ? 'text-amber-700' : 'text-emerald-700'}">${up ? 'หนี้เพิ่ม' : `หนี้ลด ${baht(h.principalPaid)}`}</div>
+                    </div>
+                    ${undoable.has(h) ? `<button type="button" onclick="confirmUndoLog(${window.historyLogs.indexOf(h)})" class="w-10 h-11 -mr-1 text-slate-400 hover:text-rose-600 text-lg" aria-label="ลบรายการนี้"><i class="ph-bold ph-trash"></i></button>` : ''}
+                </div>`;
+            }).join('') + (logs.length > historyLimit ? `<button type="button" onclick="showMoreHistory()" class="btn-soft w-full">ดูรายการก่อนหน้า</button>` : '');
+        }
+
         /* --- แผนเทียบกับของจริง --- */
         const monthIndex = iso => { const [y, m] = iso.split('-').map(Number); return y * 12 + m - 1; };
         const monthName = idx => new Date(Math.floor(idx / 12), idx % 12, 1).toLocaleDateString('th-TH', { month: 'short', year: 'numeric' });
@@ -3864,7 +3981,7 @@
             const month = localISO().slice(0, 7);
             const logs = window.historyLogs.filter(h => h.loanId === loan.id);
             if (!logs.length) return (loan.lastPaidDate || '').slice(0, 7) === month;
-            return logs.some(h => h.date.slice(0, 7) === month && !h.isPrepay && h.payment > 0 && !h.note.startsWith('ปรับยอดให้ตรงแอปธนาคาร'));
+            return logs.some(h => h.date.slice(0, 7) === month && isInstallment(h));
         }
 
         // จำลองจากยอดหนี้จริงตอนนี้ firstPay = เดือนของงวดถัดไปที่ต้องจ่าย
@@ -3912,7 +4029,7 @@
         window.lockPlan = function() {
             const budget = selectedBudget();
             const x = projectPlan(budget, currentStrategy);
-            if (!x.sim.finished || !x.length) return showToast('แผนนี้ปิดหนี้ไม่ได้ใน 40 ปี เพิ่มยอดผ่อนก่อนล็อก', 'error');
+            if (!x.sim.finished || !x.length) return showToast('แผนนี้ปิดหนี้ไม่ได้ใน 40 ปี เพิ่มยอดผ่อนก่อน', 'error');
             const save = () => {
                 window.profilesStore[window.activeProfileId].plan = {
                     lockedAt: localISO(), budget, strategy: currentStrategy, firstPay: x.firstPay, length: x.length,
@@ -3921,10 +4038,10 @@
                 };
                 const saved = saveProfilesManifest();
                 renderAmortizationSchedule();
-                if (saved) showToast(`ล็อกแผนผ่อนเดือนละ ${formatMoney(budget)} แล้ว`);
+                if (saved) showToast(`ตั้งแผนผ่อนเดือนละ ${baht(budget)} แล้ว`);
             };
             if (!window.profilesStore[window.activeProfileId].plan) return save();
-            showConfirm('ล็อกแผนใหม่แทนแผนเดิมหรือไม่?', `เริ่มเทียบใหม่จากยอดหนี้วันนี้ ผ่อนเดือนละ ${formatMoney(budget)} ผลเทียบกับแผนเดิมจะหายไป`, 'ล็อกแผนใหม่', 'bg-indigo-600', save);
+            showConfirm('เปลี่ยนแผนไหม', `เริ่มเทียบใหม่จากยอดหนี้วันนี้ ผ่อนเดือนละ ${formatMoney(budget)} ผลเทียบกับแผนเดิมจะหายไป`, 'เปลี่ยนแผน', 'bg-indigo-600', save);
         };
 
         function renderPlanStatus(budget) {
@@ -3932,13 +4049,13 @@
             if (!box) return;
             const active = (window.loans || []).filter(l => l.principal > 0);
             const plan = window.profilesStore[window.activeProfileId]?.plan;
-            const button = (label, action) => `<button type="button" onclick="${action}" class="mt-2 px-3 py-1.5 bg-white border border-slate-200 hover:bg-slate-50 text-slate-800 rounded-lg text-xs font-bold transition">${label}</button>`;
+            const button = (label, action) => `<button type="button" onclick="${action}" class="mt-2 chip on">${label}</button>`;
             if (!active.length) { box.innerHTML = ''; return; }
             if (!plan) {
                 box.innerHTML = `<div class="rounded-xl border border-indigo-200 bg-indigo-50 p-3">
                     <div class="text-xs font-bold text-slate-900">ตั้งเป้าแล้วให้แอปช่วยตาม</div>
-                    <p class="text-xs text-slate-600 mt-0.5">ล็อกแผนผ่อนเดือนละ ${formatMoney(budget)} แล้วแอปจะบอกทุกเดือนว่าเร็วหรือช้ากว่าแผน ปรับยอดได้ที่ตารางจำลองก่อนล็อก</p>
-                    ${button('ล็อกแผนนี้', 'lockPlan()')}</div>`;
+                    <p class="text-xs text-slate-600 mt-0.5">ถ้าตั้งใจผ่อนเดือนละ ${baht(budget)} กดใช้แผนนี้ แอปจะคอยบอกว่าเร็วหรือช้ากว่าแผนแค่ไหน</p>
+                    ${button('ใช้แผนนี้', 'lockPlan()')}</div>`;
                 return;
             }
             const p = planProgress(plan);
@@ -3953,13 +4070,13 @@
             box.innerHTML = `<div class="rounded-xl border p-3 space-y-1.5 ${tone}">
                 <div class="text-sm font-bold text-slate-900">${title}</div>
                 <div class="w-full h-2 bg-white rounded-full overflow-hidden border border-slate-200"><div class="h-full bg-indigo-600" style="width:${percent.toFixed(1)}%"></div></div>
-                ${resultRow('เงินต้นลดจากวันล็อกแผน', `${percent.toFixed(1)}%`)}
+                ${resultRow('หนี้ลดลงตั้งแต่เริ่มแผน', `${percent.toFixed(1)}%`)}
                 ${resultRow('ยอดหนี้ตอนนี้', gap, p.gap < 0 && !near ? 'text-amber-700' : 'text-emerald-700')}
                 ${resultRow('ปิดหนี้: แผน → คาดตอนนี้', `${monthName(p.planEnd)} → ${p.newEnd === null ? 'เกิน 40 ปี' : monthName(p.newEnd)}`)}
                 ${late && p.catchUp ? `<p class="text-xs text-slate-700">ผ่อนรวมเดือนละ <strong>${formatMoney(p.catchUp)}</strong> (เพิ่ม ${formatMoney(p.catchUp - plan.budget)}) จะกลับมาทันแผน</p>` : ''}
-                ${p.changed ? '<p class="text-xs font-semibold text-amber-700">มีการเพิ่มหรือลบสัญญาหลังล็อกแผน ควรล็อกแผนใหม่</p>' : ''}
-                <p class="text-[11px] text-slate-500">ล็อกเมื่อ ${thaiDate(plan.lockedAt)} ผ่อนเดือนละ ${formatMoney(plan.budget)}</p>
-                ${button('ล็อกแผนใหม่', 'lockPlan()')}</div>`;
+                ${p.changed ? '<p class="text-xs font-semibold text-amber-700">มีการเพิ่มหรือลบหนี้หลังเริ่มแผน ควรล็อกแผนใหม่ด้วยปุ่มด้านล่าง</p>' : ''}
+                <p class="text-[11px] text-slate-500">เริ่มแผน ${thaiDate(plan.lockedAt)} ผ่อนเดือนละ ${baht(plan.budget)}</p>
+                ${button('เปลี่ยนมาใช้ยอดผ่อนด้านบน', 'lockPlan()')}</div>`;
         }
 
         /* --- เตือนวันจ่าย --- */
@@ -4275,7 +4392,7 @@
             if (loanId !== null && !loan) return;
             editingContractId = loanId;
             const set = (id, v) => { document.getElementById(id).value = v; };
-            document.getElementById('contract-modal-title').innerText = loan ? 'แก้ข้อมูลสัญญา' : 'เพิ่มสัญญาหนี้';
+            document.getElementById('contract-modal-title').innerText = loan ? 'แก้ข้อมูลหนี้' : 'เพิ่มหนี้';
             set('contract-name', loan ? loan.name : '');
             set('contract-principal', loan ? loan.principal : '');
             set('contract-last-paid', loan ? loan.lastPaidDate : localISO(30));
@@ -4289,6 +4406,7 @@
             document.getElementById('contract-error').innerText = '';
             contractStepsDraft = loan ? (loan.rateSteps || []).map(x => ({ ...x })) : [];
             renderContractSteps();
+            document.getElementById('contract-more').open = !!loan; // เพิ่มใหม่ขอแค่ข้อมูลหลัก
             const modal = document.getElementById('contract-modal');
             modal.classList.remove('hidden');
             modal.classList.add('flex');
@@ -4336,7 +4454,10 @@
 
         window.saveContract = function() {
             const val = id => document.getElementById(id).value;
-            const fail = msg => { document.getElementById('contract-error').innerText = msg; };
+            const fail = msg => {
+                if (/ขั้นบันได|วันเริ่ม/.test(msg)) document.getElementById('contract-more').open = true;
+                document.getElementById('contract-error').innerText = msg;
+            };
             const isNew = editingContractId === null;
             const name = val('contract-name').trim();
             const rate = parseFloat(val('contract-rate'));
@@ -4382,8 +4503,13 @@
             if (!loan) return;
             closeContractModal();
             showConfirm('ลบสัญญานี้หรือไม่?', `ลบ "${loan.name}" ยอดคงเหลือ ${formatMoney(loan.principal)} ออกจากแผน ประวัติการจ่ายเดิมยังอยู่`, 'ลบสัญญา', 'bg-rose-600', () => {
-                window.loans.splice(window.loans.indexOf(loan), 1);
-                if (refreshAfterContractChange()) showToast(`ลบสัญญา "${loan.name}" แล้ว`);
+                const at = window.loans.indexOf(loan);
+                window.loans.splice(at, 1);
+                if (refreshAfterContractChange()) showToast(`ลบ "${loan.name}" แล้ว`, 'success', { label: 'ย้อนกลับ', run: () => {
+                    if (window.loans.some(l => l.id === loan.id)) return;
+                    window.loans.splice(at, 0, loan);
+                    if (refreshAfterContractChange()) showToast(`เอา "${loan.name}" กลับมาแล้ว`);
+                } });
             });
         };
 
@@ -4588,7 +4714,7 @@
             const modalIds = [
                 'new-user-modal', 'monthly-report-modal', 'year-end-report-modal',
                 'opportunity-modal', 'backup-modal', 'edit-loan-modal',
-                'rename-profile-modal', 'edit-schedule-month-modal', 'contract-modal', 'planner-modal', 'reminder-modal', 'confirm-modal'
+                'rename-profile-modal', 'edit-schedule-month-modal', 'contract-modal', 'planner-modal', 'reminder-modal', 'menu-modal', 'pay-modal', 'confirm-modal'
             ];
             modalIds.forEach(id => {
                 const el = document.getElementById(id);
@@ -4600,7 +4726,13 @@
         }
 
         window.addEventListener('keydown', (e) => {
-            if (e.key === 'Escape') closeAllModals();
+            if (e.key === 'Escape') return closeAllModals();
+            // คีย์ลัด: ไม่ทำงานระหว่างพิมพ์หรือเปิดหน้าต่างอยู่
+            if (e.ctrlKey || e.metaKey || e.altKey || anyModalOpen() || e.target.closest?.('input, select, textarea, [contenteditable]')) return;
+            const tab = TABS[Number(e.key) - 1];
+            if (tab) showTab(tab);
+            else if (e.code === 'KeyN') { e.preventDefault(); openPaySheet(); }
+            else if (e.code === 'KeyM') openMenu();
         });
 
         /* --- 13. APP ENTRYPOINT --- */
@@ -4611,6 +4743,7 @@
 
             initProfileStore();
             setPaymentMode('normal');
+            startNavigation();
             startOfflineSupport();
         });
     </script>
