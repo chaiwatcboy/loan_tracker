@@ -254,7 +254,7 @@
                         <!-- Payment Date -->
                         <div>
                             <label class="block text-xs font-semibold text-slate-700 mb-1">วันที่ทำรายการ</label>
-                            <input type="date" id="pay-date" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 text-xs font-medium text-slate-800 focus:bg-white focus:border-indigo-500 focus:outline-none">
+                            <input type="date" id="pay-date" onchange="onPayDateChange()" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 text-xs font-medium text-slate-800 focus:bg-white focus:border-indigo-500 focus:outline-none">
                         </div>
                     </div>
 
@@ -298,7 +298,7 @@
                             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
                                 <div>
                                     <label class="block text-[11px] font-medium text-slate-500 mb-0.5">ดอกเบี้ยที่หัก (ปรับแก้ตามสลิปได้)</label>
-                                    <input type="number" step="0.01" min="0" id="pay-interest" oninput="onPayInterestInput(this.value)" placeholder="0.00" class="w-full bg-white border border-slate-200 rounded-lg px-2.5 py-1.5 text-xs font-semibold text-amber-700 focus:outline-none">
+                                    <input type="number" step="0.01" min="0" id="pay-interest" oninput="onPayInterestUserInput(this.value)" placeholder="0.00" class="w-full bg-white border border-slate-200 rounded-lg px-2.5 py-1.5 text-xs font-semibold text-amber-700 focus:outline-none">
                                     <div id="pay-interest-preview" class="text-[10px] text-amber-600 mt-0.5 pl-1">≈ ฿0.00</div>
                                 </div>
                                 <div class="flex flex-col justify-center">
@@ -1169,6 +1169,8 @@
         let currentEditingScheduleMonthIdx = null;
         let newUserLoansDraft = [];
         let confirmActionCallback = null;
+        let interestEditedByUser = false; // true = ผู้ใช้พิมพ์ดอกเบี้ยตามสลิปเอง ห้ามคำนวณทับ
+        let storageWriteBlocked = false;  // true = ข้อมูลเดิมอ่านไม่ได้และยังสำรองไม่สำเร็จ ห้ามเขียนทับ
 
         const SAMPLE_DEMO_LOANS = [
             {
@@ -1206,11 +1208,39 @@
             }
         ];
 
+        // เก็บข้อมูลที่อ่านไม่ได้ไว้อีก key ก่อนเริ่มพื้นที่ใหม่ เพื่อไม่ให้ถูกเขียนทับ
+        function preserveUnreadableData(raw) {
+            try {
+                localStorage.setItem(`${PROFILES_STORAGE_KEY}_unreadable_${Date.now()}`, raw);
+            } catch (e) {
+                storageWriteBlocked = true;
+                console.error("Could not preserve unreadable data:", e);
+            }
+            showConfirm(
+                "ข้อมูลเดิมอ่านไม่ได้",
+                storageWriteBlocked
+                    ? "ข้อมูลเดิมยังอยู่ในเครื่องและจะไม่ถูกเขียนทับ แต่ระบบจะยังไม่บันทึกข้อมูลใหม่ กรุณาดาวน์โหลดข้อมูลเดิมเก็บไว้"
+                    : "ระบบเก็บสำเนาข้อมูลเดิมไว้ในเครื่องแล้ว และเปิดพื้นที่ใหม่ให้ใช้งาน กรุณาดาวน์โหลดข้อมูลเดิมเก็บไว้เพื่อกู้คืน",
+                "ดาวน์โหลดข้อมูลเดิม",
+                "bg-amber-600",
+                () => downloadCSVFile(raw, `loan_tracker_unreadable_${new Date().toISOString().split('T')[0]}.json`)
+            );
+        }
+
         function initProfileStore() {
             try {
                 const storedManifest = localStorage.getItem(PROFILES_STORAGE_KEY);
                 if (storedManifest) {
-                    const parsed = JSON.parse(storedManifest);
+                    let parsed = null;
+                    try {
+                        parsed = JSON.parse(storedManifest);
+                    } catch (e) {
+                        console.error("Stored manifest unreadable:", e);
+                    }
+                    if (!parsed || !parsed.profiles || typeof parsed.profiles !== 'object') {
+                        preserveUnreadableData(storedManifest);
+                        parsed = null;
+                    }
                     if (parsed && parsed.profiles && Object.keys(parsed.profiles).length > 0) {
                         window.profilesStore = parsed.profiles;
                         window.activeProfileId = (parsed.activeProfileId && parsed.profiles[parsed.activeProfileId])
@@ -1280,6 +1310,7 @@
             }
         }
 
+        // คืนค่า true เมื่อบันทึกลงเครื่องสำเร็จเท่านั้น
         function saveProfilesManifest() {
             try {
                 if (window.profilesStore[window.activeProfileId]) {
@@ -1299,9 +1330,13 @@
                     activeProfileId: window.activeProfileId,
                     profiles: window.profilesStore
                 };
+                if (storageWriteBlocked) throw new Error("Writes blocked to protect unreadable data");
                 localStorage.setItem(PROFILES_STORAGE_KEY, JSON.stringify(manifest));
+                return true;
             } catch (e) {
                 console.error("Save profile manifest error:", e);
+                showToast("บันทึกลงเครื่องไม่สำเร็จ ข้อมูลล่าสุดอยู่แค่บนหน้าจอ อย่ากรอกซ้ำ กรุณาสำรองไฟล์ก่อนปิดหน้านี้", "error");
+                return false;
             }
         }
 
@@ -1391,10 +1426,10 @@
             if (window.profilesStore[window.activeProfileId]) {
                 window.profilesStore[window.activeProfileId].name = newName;
             }
-            saveProfilesManifest();
+            const saved = saveProfilesManifest();
             applyProfile(window.activeProfileId, false);
             closeRenameProfileModal();
-            showToast("เปลี่ยนชื่อโปรไฟล์เรียบร้อยแล้ว");
+            if (saved) showToast("เปลี่ยนชื่อโปรไฟล์เรียบร้อยแล้ว");
         };
 
         window.confirmDeleteCurrentProfile = function() {
@@ -1584,6 +1619,7 @@
 
                 const interestInput = document.getElementById('pay-interest');
                 if (interestInput) interestInput.value = '0.00';
+                interestEditedByUser = false;
 
                 const curAmount = parseFloat(document.getElementById('pay-amount')?.value) || 0;
                 const prepayPreview = document.getElementById('prepay-net-principal-preview');
@@ -1646,6 +1682,7 @@
             // Reset interest input to clear any previous loan's calculation
             const interestInput = document.getElementById('pay-interest');
             if (interestInput) interestInput.value = '';
+            interestEditedByUser = false;
 
             if (currentPaymentMode === 'normal') {
                 fillMinPayment();
@@ -1717,6 +1754,15 @@
             }
         };
 
+        window.onPayDateChange = function() {
+            if (currentPaymentMode === 'normal') recalculateNormalPaymentSplit();
+        };
+
+        window.onPayInterestUserInput = function(val) {
+            interestEditedByUser = String(val).trim() !== '';
+            onPayInterestInput(val);
+        };
+
         window.onPayInterestInput = function(val) {
             const num = parseFloat(val) || 0;
             const preview = document.getElementById('pay-interest-preview');
@@ -1728,6 +1774,11 @@
             if (netPreview) netPreview.innerText = formatMoney(netPrincipal);
         };
 
+        // จำนวนวันระหว่างวันที่ YYYY-MM-DD สองวัน (ติดลบได้)
+        function daysBetween(fromDate, toDate) {
+            return Math.round((new Date(toDate) - new Date(fromDate)) / 86400000);
+        }
+
         function recalculateNormalPaymentSplit() {
             const select = document.getElementById('pay-loan-select');
             if (!select || !select.value) return;
@@ -1738,24 +1789,21 @@
             const payTotal = parseFloat(document.getElementById('pay-amount')?.value) || 0;
             const payDateVal = document.getElementById('pay-date')?.value || new Date().toISOString().split('T')[0];
 
+            // ดอกเบี้ยค้างจากช่วงก่อนโปะกลางงวด (คิดบนเงินต้นก่อนโปะไว้แล้ว)
+            const accrued = loan.accruedInterest || 0;
             let days = 30;
             if (loan.lastPaidDate) {
-                const d1 = new Date(payDateVal);
-                const d2 = new Date(loan.lastPaidDate);
-                const diffTime = Math.round((d1 - d2) / (1000 * 60 * 60 * 24));
-                if (diffTime > 0) {
-                    days = diffTime;
-                } else {
-                    days = 30; // Default to standard monthly interest cycle if recorded on same day
-                }
+                const diffDays = daysBetween(loan.lastPaidDate, payDateVal);
+                // วันเดียวกัน: ถ้ามีดอกค้างอยู่ใช้เฉพาะดอกค้าง ไม่เช่นนั้นใช้รอบมาตรฐาน 30 วัน
+                days = diffDays > 0 ? diffDays : (accrued > 0 ? 0 : 30);
             }
 
-            const calculatedInterest = (loan.principal * (loan.rate / 100) * days) / 365;
+            const calculatedInterest = accrued + (loan.principal * (loan.rate / 100) * days) / 365;
             const displayEl = document.getElementById('calculated-interest-display');
-            if (displayEl) displayEl.innerText = `${formatMoney(calculatedInterest)} (${days} วัน)`;
+            if (displayEl) displayEl.innerText = `${formatMoney(calculatedInterest)} (${days} วัน${accrued > 0 ? ` + ดอกค้างก่อนโปะ ${formatMoney(accrued)}` : ''})`;
 
             const interestInput = document.getElementById('pay-interest');
-            if (interestInput && (!interestInput.value || parseFloat(interestInput.value) === 0)) {
+            if (interestInput && !interestEditedByUser) {
                 interestInput.value = calculatedInterest.toFixed(2);
                 onPayInterestInput(calculatedInterest.toFixed(2));
             } else {
@@ -1769,6 +1817,7 @@
         window.quickSelectPay = function(loanId, mode) {
             const select = document.getElementById('pay-loan-select');
             if (select) select.value = loanId;
+            interestEditedByUser = false;
             setPaymentMode(mode);
             if (mode === 'normal') {
                 fillMinPayment();
@@ -1819,11 +1868,21 @@
                 principalPaid = loan.principal;
             }
 
+            const payDate = document.getElementById('pay-date')?.value || new Date().toISOString().split('T')[0];
+            if (isPrepay) {
+                // โปะไม่ได้จ่ายดอกเบี้ย: เก็บดอกที่เดินมาถึงวันโปะไว้คิดในงวดถัดไป
+                const accruedDays = loan.lastPaidDate ? daysBetween(loan.lastPaidDate, payDate) : 0;
+                if (accruedDays > 0) {
+                    loan.accruedInterest = (loan.accruedInterest || 0) + (loan.principal * (loan.rate / 100) * accruedDays) / 365;
+                }
+                if (!loan.lastPaidDate || accruedDays > 0) loan.lastPaidDate = payDate;
+            } else {
+                loan.accruedInterest = 0;
+                loan.lastPaidDate = payDate;
+            }
+
             const newPrincipal = Math.max(0, loan.principal - principalPaid);
             loan.principal = newPrincipal;
-
-            const payDate = document.getElementById('pay-date')?.value || new Date().toISOString().split('T')[0];
-            loan.lastPaidDate = payDate;
 
             let noteText = document.getElementById('pay-note')?.value.trim();
             if (!noteText) {
@@ -1845,14 +1904,14 @@
             };
 
             window.historyLogs.push(logItem);
-            saveProfilesManifest();
+            const saved = saveProfilesManifest();
 
             updateLoanDropdowns();
             renderOverview();
             renderHistoryTable();
             renderAmortizationSchedule();
 
-            showToast(`บันทึกชำระ "${loan.name}" เรียบร้อย (ตัดต้น ${formatMoney(principalPaid)})`);
+            if (saved) showToast(`บันทึกชำระ "${loan.name}" เรียบร้อย (ตัดต้น ${formatMoney(principalPaid)})`);
             
             // Reset note
             const noteInput = document.getElementById('pay-note');
@@ -1909,6 +1968,7 @@
             loan.principal = newP;
             const dateVal = document.getElementById('direct-edit-date')?.value || new Date().toISOString().split('T')[0];
             loan.lastPaidDate = dateVal;
+            loan.accruedInterest = 0;
 
             if (Math.abs(diff) > 0.01) {
                 window.historyLogs.push({
@@ -1924,13 +1984,13 @@
                 });
             }
 
-            saveProfilesManifest();
+            const saved = saveProfilesManifest();
             closeDirectEditModal();
             updateLoanDropdowns();
             renderOverview();
             renderHistoryTable();
             renderAmortizationSchedule();
-            showToast(`ปรับยอด "${loan.name}" ตรงแอปธนาคารเรียบร้อย`);
+            if (saved) showToast(`ปรับยอด "${loan.name}" ตรงแอปธนาคารเรียบร้อย`);
         };
 
         function simulatePayoffScenario(monthlyBudget, strat = currentStrategy, customRate = customRetentionRate) {
@@ -2184,9 +2244,13 @@
                     note: '✎ แก้ในตาราง'
                 };
             }
-            window.scheduleOverrides[monthIdx][field] = num;
-            if (field === 'pay' && !window.scheduleOverrides[monthIdx].manualSplit) {
-                window.scheduleOverrides[monthIdx].principal = Math.max(0, num - window.scheduleOverrides[monthIdx].interest);
+            const override = window.scheduleOverrides[monthIdx];
+            override[field] = num;
+            override.manualSplit = true;
+            if (field === 'principal') {
+                override.pay = override.principal + override.interest;
+            } else {
+                override.principal = Math.max(0, override.pay - override.interest);
             }
             saveProfilesManifest();
             renderAmortizationSchedule();
@@ -2412,10 +2476,10 @@
         window.setStrategy = function(strat) {
             currentStrategy = strat;
             updateStrategyUI();
-            saveProfilesManifest();
+            const saved = saveProfilesManifest();
             renderOverview();
             renderAmortizationSchedule();
-            showToast(`เปลี่ยนกลยุทธ์เป็น ${strat === 'avalanche' ? 'Debt Avalanche (ดอกแพงสุดก่อน)' : 'Debt Snowball (ต้นน้อยสุดก่อน)'}`);
+            if (saved) showToast(`เปลี่ยนกลยุทธ์เป็น ${strat === 'avalanche' ? 'Debt Avalanche (ดอกแพงสุดก่อน)' : 'Debt Snowball (ต้นน้อยสุดก่อน)'}`);
         };
 
         function updateStrategyUI() {
@@ -2708,8 +2772,8 @@
                 };
                 closeNewUserModal();
                 applyProfile(newProfileId, false);
-                saveProfilesManifest();
-                showToast(`สร้างโปรไฟล์ "${newName}" เรียบร้อยแล้ว`);
+                const saved = saveProfilesManifest();
+                if (saved) showToast(`สร้างโปรไฟล์ "${newName}" เรียบร้อยแล้ว`);
             } else {
                 window.planOwnerName = newName;
                 window.loans = preparedLoans;
@@ -2728,9 +2792,9 @@
                 ];
                 window.scheduleOverrides = {};
                 closeNewUserModal();
-                saveProfilesManifest();
+                const saved = saveProfilesManifest();
                 applyProfile(window.activeProfileId, false);
-                showToast(`บันทึกสัญญาหนี้ "${newName}" เรียบร้อย`);
+                if (saved) showToast(`บันทึกสัญญาหนี้ "${newName}" เรียบร้อย`);
             }
         };
 
@@ -2762,9 +2826,9 @@
                     note: "⚡ โปะเพิ่มวันเดียวกัน (ตัดต้น 100%)"
                 }
             ];
-            saveProfilesManifest();
+            const saved = saveProfilesManifest();
             applyProfile(window.activeProfileId, false);
-            showToast("โหลดข้อมูลตัวอย่าง 3 สัญญาเรียบร้อยแล้ว");
+            if (saved) showToast("โหลดข้อมูลตัวอย่าง 3 สัญญาเรียบร้อยแล้ว");
         };
 
         window.confirmResetToBlank = function() {
@@ -2777,9 +2841,9 @@
                     window.loans = [];
                     window.historyLogs = [];
                     window.scheduleOverrides = {};
-                    saveProfilesManifest();
+                    const saved = saveProfilesManifest();
                     applyProfile(window.activeProfileId, false);
-                    showToast("ล้างข้อมูลเป็นหน้าว่างเรียบร้อยแล้ว");
+                    if (saved) showToast("ล้างข้อมูลเป็นหน้าว่างเรียบร้อยแล้ว");
                 }
             );
         };
@@ -3140,9 +3204,14 @@
             }
         };
 
+        // สำรองจากข้อมูลบนหน้าจอ เพื่อให้สำรองได้แม้บันทึกลงเครื่องไม่สำเร็จ
+        function currentManifestJSON() {
+            return JSON.stringify({ activeProfileId: window.activeProfileId, profiles: window.profilesStore });
+        }
+
         window.exportJSONBackup = function() {
             saveProfilesManifest();
-            const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(localStorage.getItem(PROFILES_STORAGE_KEY) || '{}');
+            const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(currentManifestJSON());
             const dl = document.createElement('a');
             dl.setAttribute("href", dataStr);
             dl.setAttribute("download", `debt_tracker_backup_${new Date().toISOString().split('T')[0]}.json`);
@@ -3152,7 +3221,7 @@
 
         window.shareBackupFile = function() {
             saveProfilesManifest();
-            const jsonText = localStorage.getItem(PROFILES_STORAGE_KEY) || '{}';
+            const jsonText = currentManifestJSON();
             try {
                 const file = new File([jsonText], `loan_tracker_backup_${new Date().toISOString().split('T')[0]}.json`, { type: 'application/json' });
 
@@ -3181,10 +3250,10 @@
                     if (parsed && parsed.profiles) {
                         window.profilesStore = parsed.profiles;
                         window.activeProfileId = parsed.activeProfileId || Object.keys(parsed.profiles)[0];
-                        saveProfilesManifest();
+                        const saved = saveProfilesManifest();
                         applyProfile(window.activeProfileId, false);
                         closeBackupModal();
-                        showToast("กู้คืนข้อมูลสำเร็จเรียบร้อย");
+                        if (saved) showToast("กู้คืนข้อมูลสำเร็จเรียบร้อย");
                     } else {
                         showToast("รูปแบบไฟล์สำรองไม่ถูกต้อง", "error");
                     }
@@ -3281,27 +3350,27 @@
                 note: note
             };
 
-            saveProfilesManifest();
+            const saved = saveProfilesManifest();
             closeEditScheduleMonthModal();
             renderAmortizationSchedule();
-            showToast(`บันทึกการปรับยอดงวดที่ ${idx} เรียบร้อยแล้ว`);
+            if (saved) showToast(`บันทึกการปรับยอดงวดที่ ${idx} เรียบร้อยแล้ว`);
         };
 
         window.resetCurrentScheduleMonthOverride = function() {
             const idx = currentEditingScheduleMonthIdx;
             if (!idx) return;
             delete window.scheduleOverrides[idx];
-            saveProfilesManifest();
+            const saved = saveProfilesManifest();
             closeEditScheduleMonthModal();
             renderAmortizationSchedule();
-            showToast(`คืนค่าคำนวณเดิมของงวดที่ ${idx} แล้ว`);
+            if (saved) showToast(`คืนค่าคำนวณเดิมของงวดที่ ${idx} แล้ว`);
         };
 
         window.resetAllScheduleOverrides = function() {
             window.scheduleOverrides = {};
-            saveProfilesManifest();
+            const saved = saveProfilesManifest();
             renderAmortizationSchedule();
-            showToast("คืนค่าคำนวณเดิมของทุกงวดเรียบร้อยแล้ว");
+            if (saved) showToast("คืนค่าคำนวณเดิมของทุกงวดเรียบร้อยแล้ว");
         };
 
         /* Custom Modal Confirmation Handler */
