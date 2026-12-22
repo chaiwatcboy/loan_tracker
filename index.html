@@ -10,16 +10,20 @@
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="apple-mobile-web-app-title" content="จัดการหนี้บ้าน">
 
-    <!-- Tailwind CSS CDN -->
-    <script src="https://cdn.tailwindcss.com"></script>
-    <!-- Phosphor Icons CDN -->
-    <script src="https://unpkg.com/@phosphor-icons/web"></script>
-    <!-- Chart.js CDN -->
-    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- ข้อมูลการเงินและรูปสลิปต้องไม่ออกนอกเครื่อง: อนุญาตให้โหลดและส่งข้อมูลได้เฉพาะเว็บนี้ -->
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' blob:; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' data: blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
+
+    <link rel="manifest" href="manifest.webmanifest">
+    <meta name="theme-color" content="#4f46e5">
+    <link rel="icon" href="icons/icon-192.png">
+    <link rel="apple-touch-icon" href="icons/icon-180.png">
+
+    <!-- ไลบรารีเก็บไว้ในโปรเจกต์ เพื่อให้ใช้ออฟไลน์ได้ -->
+    <link rel="stylesheet" href="vendor/fonts/prompt.css">
+    <link rel="stylesheet" href="vendor/icons/icons.css">
+    <script src="vendor/chart.umd.min.js"></script>
 
     <style>
-        @import url('https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700;800&display=swap');
-        
         * {
             font-family: 'Prompt', -apple-system, BlinkMacSystemFont, sans-serif;
             -webkit-tap-highlight-color: transparent;
@@ -77,6 +81,8 @@
             }
         }
     </style>
+    <!-- สร้างจาก Tailwind: ดูวิธีอัปเดตใน README.md -->
+    <link rel="stylesheet" href="app.css">
 </head>
 <body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col antialiased selection:bg-indigo-500 selection:text-white">
 
@@ -218,7 +224,10 @@
             <div class="mt-3 flex flex-wrap gap-2">
                 <button type="button" onclick="openPlannerModal('lump')" class="px-3 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-bold transition flex items-center gap-1.5"><i class="ph-bold ph-coins"></i>มีเงินก้อน โปะไหนดี</button>
                 <button type="button" onclick="openPlannerModal('refi')" class="px-3 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-xs font-bold transition flex items-center gap-1.5"><i class="ph-bold ph-swap"></i>รีไฟแนนซ์คุ้มไหม</button>
+                <button type="button" onclick="openReminderModal()" class="px-3 py-2 bg-slate-100 hover:bg-slate-200 text-slate-800 rounded-xl text-xs font-bold transition flex items-center gap-1.5"><i class="ph-bold ph-bell-ringing"></i>เตือนวันจ่าย</button>
+                <button type="button" id="install-btn" onclick="installApp()" class="hidden px-3 py-2 bg-slate-100 hover:bg-slate-200 text-slate-800 rounded-xl text-xs font-bold transition flex items-center gap-1.5"><i class="ph-bold ph-device-mobile"></i>ติดตั้งแอป</button>
             </div>
+            <div id="plan-status" class="mt-3"></div>
             <div id="smart-insights-list" class="mt-3 grid grid-cols-1 md:grid-cols-2 gap-3"></div>
         </div>
 
@@ -253,6 +262,16 @@
 
                 <!-- Payment Form -->
                 <form id="payment-form" onsubmit="handlePaymentSubmit(event)" class="space-y-4">
+
+                    <!-- Slip Reader (on-device) -->
+                    <div class="p-3 rounded-xl border border-dashed border-indigo-300 bg-indigo-50/50">
+                        <input type="file" id="slip-file" accept="image/*" class="hidden" onchange="onSlipSelected(this)">
+                        <button type="button" id="slip-btn" onclick="document.getElementById('slip-file').click()" class="w-full py-2.5 bg-white border border-indigo-200 hover:bg-indigo-50 text-indigo-700 rounded-xl text-xs font-bold transition flex items-center justify-center gap-2">
+                            <i class="ph-bold ph-scan text-base"></i><span>อ่านยอดจากรูปสลิป</span>
+                        </button>
+                        <p class="text-[11px] text-slate-500 mt-2 text-center">อ่านในเครื่องนี้เท่านั้น ไม่ส่งรูปออกไปไหน ครั้งแรกโหลดตัวอ่านประมาณ 8 MB</p>
+                        <div id="slip-status" class="hidden mt-3" aria-live="polite"></div>
+                    </div>
                     
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                         <!-- Select Loan -->
@@ -1018,6 +1037,20 @@
         </div>
     </div>
 
+    <!-- MODAL: Payment reminders -->
+    <div id="reminder-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-lg w-full p-5 sm:p-6 shadow-2xl space-y-4 max-h-[90vh] overflow-y-auto">
+            <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+                <h3 class="text-base font-bold text-slate-900">เตือนวันจ่าย</h3>
+                <button type="button" onclick="closeReminderModal()" class="text-slate-400 hover:text-slate-600 p-1" aria-label="ปิด"><i class="ph-bold ph-x text-lg"></i></button>
+            </div>
+            <p class="text-xs text-slate-600">ใส่วันครบกำหนดของแต่ละเดือน แล้วเพิ่มลงปฏิทิน ปฏิทินจะเตือนทุกเดือนแม้ไม่เปิดแอปนี้</p>
+            <div id="reminder-list" class="space-y-2"></div>
+            <button type="button" onclick="downloadReminderICS()" class="w-full py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-800 rounded-xl text-xs font-bold transition">ดาวน์โหลดไฟล์ปฏิทินทุกสัญญา (.ics สำหรับ iPhone / Outlook)</button>
+            <p class="text-[11px] text-slate-500">ปุ่ม Google ปฏิทินจะส่งชื่อสัญญากับค่างวดขั้นต่ำไปที่บัญชี Google ของคุณ ถ้าเปลี่ยนวันครบกำหนดภายหลัง ให้ลบรายการเก่าในปฏิทินแล้วเพิ่มใหม่</p>
+        </div>
+    </div>
+
     <!-- MODAL: Lump sum & Refinance Planner -->
     <div id="planner-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
         <div class="bg-white rounded-3xl max-w-lg w-full p-5 sm:p-6 shadow-2xl space-y-4 max-h-[90vh] overflow-y-auto">
@@ -1272,6 +1305,18 @@
                 h.loanId === loan.id && h.date > endDate ? sum + h.principalPaid - logIncrease(h) : sum, loan.principal);
         }
 
+        function sanitizePlan(x) {
+            if (!x || typeof x !== 'object' || !Array.isArray(x.points) || !Array.isArray(x.loanIds)) return null;
+            const points = x.points.map(Number);
+            const ok = /^\d{4}-\d{2}-\d{2}$/.test(x.lockedAt) && [x.budget, x.firstPay, x.length].every(v => Number.isFinite(v) && v > 0)
+                && points.length > 1 && points.length <= 481 && points.every(Number.isFinite);
+            if (!ok) return null;
+            return {
+                lockedAt: x.lockedAt, budget: x.budget, firstPay: x.firstPay, length: x.length, points,
+                strategy: x.strategy === 'snowball' ? 'snowball' : 'avalanche', loanIds: x.loanIds.map(Number).filter(Number.isFinite)
+            };
+        }
+
         // บังคับชนิดข้อมูลจากไฟล์/พื้นที่จัดเก็บ ป้องกันโค้ดแฝงและค่าที่คำนวณไม่ได้
         function sanitizeProfiles(raw) {
             const num = (v, d = 0) => { const n = parseFloat(v); return Number.isFinite(n) ? n : d; };
@@ -1295,6 +1340,7 @@
                         accruedInterest: pos(l.accruedInterest), lastPaidDate: date(l.lastPaidDate),
                         icon: /^[a-z0-9-]+$/.test(l.icon) ? l.icon : 'ph-wallet', color: text(l.color),
                         startDate: date(l.startDate),
+                        dueDay: Math.min(31, Math.max(0, parseInt(l.dueDay) || 0)),
                         rateSteps: list(l.rateSteps).map(x => ({ year: parseInt(x.year) || 0, rate: pos(x.rate) })).filter(x => x.year >= 1 && x.year <= 40)
                     };
                     if (typeof l.isHome !== 'boolean') delete loan.isHome;
@@ -1322,6 +1368,7 @@
                     ...p, id: key, name: text(p.name, 'โปรไฟล์ของฉัน'), loans, historyLogs, scheduleOverrides,
                     strategy: p.strategy === 'snowball' ? 'snowball' : 'avalanche',
                     retentionRate: pos(p.retentionRate, 3.20) || 3.20,
+                    plan: sanitizePlan(p.plan),
                     overridesAnchor: /^\d{4}-\d{2}$/.test(p.overridesAnchor) ? p.overridesAnchor : ''
                 };
             });
@@ -1605,6 +1652,10 @@
             if (curAgeInput) curAgeInput.value = p.currentAge !== undefined ? p.currentAge : 30;
             const tarAgeInput = document.getElementById('target-age-input');
             if (tarAgeInput) tarAgeInput.value = p.targetAge !== undefined ? p.targetAge : 50;
+
+            // เปิดมาแล้วใช้ยอดผ่อนตามแผนที่ล็อกไว้ (ไม่มีแผน = ค่างวดขั้นต่ำ)
+            const budgetInput = document.getElementById('schedule-budget-input');
+            if (budgetInput) budgetInput.value = p.plan ? p.plan.budget : '';
 
             updateStrategyUI();
             renderProfileSelector();
@@ -2882,8 +2933,8 @@
             });
         };
 
-        function downloadCSVFile(content, fileName) {
-            const blob = new Blob([content], { type: 'text/csv;charset=utf-8;' });
+        function downloadCSVFile(content, fileName, type = 'text/csv;charset=utf-8;') {
+            const blob = new Blob([content], { type });
             const url = URL.createObjectURL(blob);
             const a = document.createElement('a');
             a.href = url;
@@ -3584,7 +3635,10 @@
                     add(0, 'ph-warning', `${l.name}: ค่างวดไม่พอดอกเบี้ย`, `ดอกเบี้ยเดือนละประมาณ ${formatMoney(monthly)} แต่ค่างวดขั้นต่ำ ${formatMoney(l.minPay)} ถ้าจ่ายเท่านี้หนี้จะไม่ลด`, 'ตรวจสัญญา', `openContractModal(${l.id})`);
                 }
                 const days = l.lastPaidDate ? daysBetween(l.lastPaidDate, now) : 0;
-                if (days > 35) {
+                const due = dueStatus(l);
+                if (due && due.days <= 5) {
+                    add(1, 'ph-bell-ringing', `${l.name}: ${due.days > 0 ? `ครบกำหนดในอีก ${due.days} วัน` : due.days === 0 ? 'ครบกำหนดวันนี้' : 'ยังไม่มีบันทึกการจ่ายเดือนนี้'}`, `ครบกำหนดวันที่ ${thaiDate(due.date)} ค่างวดขั้นต่ำ ${formatMoney(l.minPay)} ถ้าจ่ายแล้วให้บันทึกในแอป`, 'บันทึกการจ่าย', `quickSelectPay(${l.id}, 'normal')`);
+                } else if (days > 35) {
                     add(1, 'ph-calendar-x', `${l.name}: ไม่มีรายการมา ${days} วัน`, `ดอกเบี้ยสะสมประมาณ ${formatMoney((l.accruedInterest || 0) + interestBetween(l, l.lastPaidDate, now))} ถ้าจ่ายแล้วอย่าลืมบันทึก`, 'บันทึกการจ่าย', `quickSelectPay(${l.id}, 'normal')`);
                 }
                 const next = rateSchedule(l).find(x => x.from > now && x.rate !== l.rate);
@@ -3600,6 +3654,10 @@
                     add(3, 'ph-target', `${l.name}: เพิ่มวันเริ่มสัญญา`, 'ตอนนี้แผนเดาว่าดอกเบี้ยเปลี่ยนใน 3 ปีนับจากวันนี้ ใส่วันเริ่มสัญญาแล้วแผนจะตรงขึ้น', 'ใส่วันเริ่มสัญญา', `openContractModal(${l.id})`);
                 }
             });
+
+            if (!active.some(l => l.dueDay)) {
+                add(3, 'ph-bell-ringing', 'ตั้งเตือนวันจ่าย', 'ใส่วันครบกำหนดแล้วเพิ่มลงปฏิทินมือถือ จะเตือนทุกเดือนแม้ไม่เปิดแอป', 'ตั้งเตือน', 'openReminderModal()');
+            }
 
             const more = simulatePayoffScenario(budget + 1000);
             if (sim.finished && more.finished) {
@@ -3624,6 +3682,7 @@
             const box = document.getElementById('smart-insights');
             const listEl = document.getElementById('smart-insights-list');
             if (!box || !listEl) return;
+            renderPlanStatus(budget);
             const items = buildInsights(sim, budget);
             box.classList.toggle('hidden', !(window.loans || []).some(l => l.principal > 0));
             const tone = ['border-rose-200 bg-rose-50 text-rose-700', 'border-amber-200 bg-amber-50 text-amber-700', 'border-indigo-200 bg-indigo-50 text-indigo-700', 'border-slate-200 bg-slate-50 text-slate-600'];
@@ -3795,6 +3854,417 @@
                 + (good ? `<div class="rounded-xl border border-indigo-200 bg-indigo-50 p-3 text-xs text-slate-700"><strong class="text-slate-900">ตัวเลขไว้ต่อรอง:</strong> ถ้าธนาคารเดิมลดดอกเบี้ยเฉลี่ย 3 ปีให้เหลือไม่เกิน <strong class="text-indigo-700">${c.matchRate.toFixed(2)}%</strong> โดยไม่มีค่าธรรมเนียม อยู่ที่เดิมก็คุ้มเท่ากันหรือดีกว่า</div>` : '')
                 + plannerNote('เทียบโดยผ่อนเท่ากันทั้งสองทาง และจ่ายค่าใช้จ่ายด้วยเงินสด ฝั่งเดิมใช้ดอกเบี้ยตามสัญญาในแอป เป็นค่าประมาณ ตรวจใบเสนอและเงื่อนไขค่าปรับของธนาคารก่อนตัดสินใจ');
         };
+
+        /* --- แผนเทียบกับของจริง --- */
+        const monthIndex = iso => { const [y, m] = iso.split('-').map(Number); return y * 12 + m - 1; };
+        const monthName = idx => new Date(Math.floor(idx / 12), idx % 12, 1).toLocaleDateString('th-TH', { month: 'short', year: 'numeric' });
+
+        // จ่ายค่างวดของเดือนนี้แล้วหรือยัง (ไม่นับการโปะและการปรับยอด)
+        function paidThisMonth(loan) {
+            const month = localISO().slice(0, 7);
+            const logs = window.historyLogs.filter(h => h.loanId === loan.id);
+            if (!logs.length) return (loan.lastPaidDate || '').slice(0, 7) === month;
+            return logs.some(h => h.date.slice(0, 7) === month && !h.isPrepay && h.payment > 0 && !h.note.startsWith('ปรับยอดให้ตรงแอปธนาคาร'));
+        }
+
+        // จำลองจากยอดหนี้จริงตอนนี้ firstPay = เดือนของงวดถัดไปที่ต้องจ่าย
+        // ถ้าเดือนนี้จ่ายไปแล้วบางสัญญา นับเป็นเศษของเดือนตามสัดส่วนค่างวด
+        function projectPlan(budget, strategy) {
+            const active = window.loans.filter(l => l.principal > 0);
+            const sim = simulatePayoffScenario(budget, strategy, customRetentionRate, { ignoreOverrides: true });
+            const rows = sim.monthlySchedule;
+            const weight = l => l.minPay || 1;
+            const total = active.reduce((sum, l) => sum + weight(l), 0);
+            const paid = active.filter(paidThisMonth).reduce((sum, l) => sum + weight(l), 0);
+            const firstPay = monthIndex(localISO()) + (total ? paid / total : 0);
+            // งวดสุดท้ายนับเป็นเศษของเดือน เพื่อไม่ให้เงินต่างกันไม่กี่บาทกลายเป็นช้าไป 1 เดือน
+            const length = rows.length ? rows.length - 1 + Math.min(1, rows[rows.length - 1].pay / budget) : 0;
+            return { sim, firstPay, length };
+        }
+
+        function planProgress(plan) {
+            const active = window.loans.filter(l => l.principal > 0);
+            const actual = active.reduce((sum, l) => sum + l.principal, 0);
+            const now = projectPlan(plan.budget, plan.strategy);
+            const done = Math.max(0, now.firstPay - plan.firstPay);
+            const point = i => i < plan.points.length ? plan.points[i] : 0;
+            const base = Math.floor(done);
+            const expected = point(base) + (point(base + 1) - point(base)) * (done - base);
+            const endMonth = end => Math.ceil(end - 1e-6) - 1;
+            const planEnd = plan.firstPay + plan.length;
+            const months = now.sim.finished ? Math.round(planEnd - now.firstPay - now.length) : null;
+            let catchUp = null;
+            const room = planEnd - now.firstPay;
+            if (actual > 0 && (months === null || months < 0) && room >= 1) {
+                let low = plan.budget, high = Math.max(plan.budget * 2, actual * 1.1);
+                for (let i = 0; i < 30; i++) {
+                    const mid = (low + high) / 2;
+                    const t = projectPlan(mid, plan.strategy);
+                    if (t.sim.finished && t.length <= room) high = mid; else low = mid;
+                }
+                catchUp = Math.ceil(high / 50) * 50;
+            }
+            const ids = window.loans.map(l => l.id);
+            const changed = ids.some(id => !plan.loanIds.includes(id)) || plan.loanIds.some(id => !ids.includes(id));
+            return { actual, expected, gap: expected - actual, months, catchUp, changed, start: plan.points[0], newEnd: now.sim.finished ? endMonth(now.firstPay + now.length) : null, planEnd: endMonth(planEnd) };
+        }
+
+        window.lockPlan = function() {
+            const budget = selectedBudget();
+            const x = projectPlan(budget, currentStrategy);
+            if (!x.sim.finished || !x.length) return showToast('แผนนี้ปิดหนี้ไม่ได้ใน 40 ปี เพิ่มยอดผ่อนก่อนล็อก', 'error');
+            const save = () => {
+                window.profilesStore[window.activeProfileId].plan = {
+                    lockedAt: localISO(), budget, strategy: currentStrategy, firstPay: x.firstPay, length: x.length,
+                    points: [x.sim.monthlySchedule[0].start, ...x.sim.monthlySchedule.map(m => m.end)].map(v => Math.round(v * 100) / 100),
+                    loanIds: window.loans.map(l => l.id)
+                };
+                const saved = saveProfilesManifest();
+                renderAmortizationSchedule();
+                if (saved) showToast(`ล็อกแผนผ่อนเดือนละ ${formatMoney(budget)} แล้ว`);
+            };
+            if (!window.profilesStore[window.activeProfileId].plan) return save();
+            showConfirm('ล็อกแผนใหม่แทนแผนเดิมหรือไม่?', `เริ่มเทียบใหม่จากยอดหนี้วันนี้ ผ่อนเดือนละ ${formatMoney(budget)} ผลเทียบกับแผนเดิมจะหายไป`, 'ล็อกแผนใหม่', 'bg-indigo-600', save);
+        };
+
+        function renderPlanStatus(budget) {
+            const box = document.getElementById('plan-status');
+            if (!box) return;
+            const active = (window.loans || []).filter(l => l.principal > 0);
+            const plan = window.profilesStore[window.activeProfileId]?.plan;
+            const button = (label, action) => `<button type="button" onclick="${action}" class="mt-2 px-3 py-1.5 bg-white border border-slate-200 hover:bg-slate-50 text-slate-800 rounded-lg text-xs font-bold transition">${label}</button>`;
+            if (!active.length) { box.innerHTML = ''; return; }
+            if (!plan) {
+                box.innerHTML = `<div class="rounded-xl border border-indigo-200 bg-indigo-50 p-3">
+                    <div class="text-xs font-bold text-slate-900">ตั้งเป้าแล้วให้แอปช่วยตาม</div>
+                    <p class="text-xs text-slate-600 mt-0.5">ล็อกแผนผ่อนเดือนละ ${formatMoney(budget)} แล้วแอปจะบอกทุกเดือนว่าเร็วหรือช้ากว่าแผน ปรับยอดได้ที่ตารางจำลองก่อนล็อก</p>
+                    ${button('ล็อกแผนนี้', 'lockPlan()')}</div>`;
+                return;
+            }
+            const p = planProgress(plan);
+            const late = p.months === null || p.months < 0;
+            const [tone, title] = p.months === null ? ['border-rose-300 bg-rose-50', 'ผ่อนตามแผนนี้จะปิดหนี้ไม่ได้ใน 40 ปี']
+                : p.months > 0 ? ['border-emerald-300 bg-emerald-50', `เร็วกว่าแผน ${yearsMonths(p.months)}`]
+                : p.months < 0 ? ['border-amber-300 bg-amber-50', `ช้ากว่าแผน ${yearsMonths(-p.months)}`]
+                : ['border-indigo-200 bg-indigo-50', 'ตรงตามแผน'];
+            const percent = p.start > 0 ? Math.min(100, Math.max(0, (p.start - p.actual) / p.start * 100)) : 0;
+            const near = Math.abs(p.gap) < Math.max(1, p.start * 0.001); // ดอกเบี้ยรายวันทำให้ต่างจากแผนได้เล็กน้อย
+            const gap = near ? 'ใกล้เคียงแผน' : `${p.gap > 0 ? 'ต่ำกว่าแผน' : 'สูงกว่าแผน'} ${formatMoney(Math.abs(p.gap))}`;
+            box.innerHTML = `<div class="rounded-xl border p-3 space-y-1.5 ${tone}">
+                <div class="text-sm font-bold text-slate-900">${title}</div>
+                <div class="w-full h-2 bg-white rounded-full overflow-hidden border border-slate-200"><div class="h-full bg-indigo-600" style="width:${percent.toFixed(1)}%"></div></div>
+                ${resultRow('เงินต้นลดจากวันล็อกแผน', `${percent.toFixed(1)}%`)}
+                ${resultRow('ยอดหนี้ตอนนี้', gap, p.gap < 0 && !near ? 'text-amber-700' : 'text-emerald-700')}
+                ${resultRow('ปิดหนี้: แผน → คาดตอนนี้', `${monthName(p.planEnd)} → ${p.newEnd === null ? 'เกิน 40 ปี' : monthName(p.newEnd)}`)}
+                ${late && p.catchUp ? `<p class="text-xs text-slate-700">ผ่อนรวมเดือนละ <strong>${formatMoney(p.catchUp)}</strong> (เพิ่ม ${formatMoney(p.catchUp - plan.budget)}) จะกลับมาทันแผน</p>` : ''}
+                ${p.changed ? '<p class="text-xs font-semibold text-amber-700">มีการเพิ่มหรือลบสัญญาหลังล็อกแผน ควรล็อกแผนใหม่</p>' : ''}
+                <p class="text-[11px] text-slate-500">ล็อกเมื่อ ${thaiDate(plan.lockedAt)} ผ่อนเดือนละ ${formatMoney(plan.budget)}</p>
+                ${button('ล็อกแผนใหม่', 'lockPlan()')}</div>`;
+        }
+
+        /* --- เตือนวันจ่าย --- */
+        // วันที่ 29-31 ในเดือนที่ไม่มี ให้ใช้วันสุดท้ายของเดือน
+        function dueDateIn(dueDay, year, month) {
+            const day = Math.min(dueDay, new Date(year, month + 1, 0).getDate());
+            const d = new Date(year, month, day);
+            return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+        }
+        function dueStatus(loan) {
+            if (!loan.dueDay || paidThisMonth(loan)) return null;
+            const [y, m] = localISO().split('-').map(Number);
+            const date = dueDateIn(loan.dueDay, y, m - 1);
+            return { date, days: daysBetween(localISO(), date) };
+        }
+        function nextDueDate(loan) {
+            const [y, m] = localISO().split('-').map(Number);
+            const date = dueDateIn(loan.dueDay, y, m - 1);
+            return date >= localISO() && !paidThisMonth(loan) ? date : dueDateIn(loan.dueDay, y, m);
+        }
+        function dueRule(day) {
+            if (day <= 28) return `FREQ=MONTHLY;BYMONTHDAY=${day}`;
+            const days = Array.from({ length: day - 27 }, (_, i) => 28 + i).join(',');
+            return `FREQ=MONTHLY;BYMONTHDAY=${days};BYSETPOS=-1`;
+        }
+        function reminderEvent(loan) {
+            const day = nextDueDate(loan).replace(/-/g, '');
+            return { title: `จ่ายหนี้: ${loan.name}`, details: `ค่างวดขั้นต่ำ ${loan.minPay.toLocaleString('en-US')} บาท`, start: `${day}T090000`, end: `${day}T091500`, rule: dueRule(loan.dueDay) };
+        }
+        function googleCalendarUrl(loan) {
+            const e = reminderEvent(loan);
+            const zone = Intl.DateTimeFormat().resolvedOptions().timeZone || 'Asia/Bangkok';
+            return 'https://calendar.google.com/calendar/render?' + new URLSearchParams({ action: 'TEMPLATE', text: e.title, details: e.details, dates: `${e.start}/${e.end}`, ctz: zone, recur: `RRULE:${e.rule}` });
+        }
+        // RFC 5545: escape อักขระพิเศษ และตัดบรรทัดไม่เกิน 75 ไบต์
+        function icsLine(name, value) {
+            const text = `${name}:${value}`;
+            const enc = new TextEncoder();
+            let out = '', size = 0;
+            for (const ch of text) {
+                const n = enc.encode(ch).length;
+                if (size + n > 74) { out += '\r\n '; size = 1; }
+                out += ch;
+                size += n;
+            }
+            return out;
+        }
+        function buildICS(loans) {
+            const esc = t => String(t).replace(/\\/g, '\\\\').replace(/;/g, '\\;').replace(/,/g, '\\,').replace(/\r?\n/g, '\\n');
+            const stamp = new Date().toISOString().replace(/[-:]/g, '').replace(/\.\d+/, '');
+            const lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//loan_tracker//TH', 'CALSCALE:GREGORIAN'];
+            loans.forEach(l => {
+                const e = reminderEvent(l);
+                const alarm = trigger => ['BEGIN:VALARM', 'ACTION:DISPLAY', icsLine('DESCRIPTION', esc(e.title)), `TRIGGER:${trigger}`, 'END:VALARM'];
+                lines.push('BEGIN:VEVENT', icsLine('UID', `loan-${l.id}-${encodeURIComponent(window.activeProfileId)}@loan-tracker`), `DTSTAMP:${stamp}`, `DTSTART:${e.start}`, `DTEND:${e.end}`,
+                    `RRULE:${e.rule}`, icsLine('SUMMARY', esc(e.title)), icsLine('DESCRIPTION', esc(e.details)), ...alarm('-P2D'), ...alarm('PT0M'), 'END:VEVENT');
+            });
+            return [...lines, 'END:VCALENDAR', ''].join('\r\n');
+        }
+
+        function renderReminderList() {
+            document.getElementById('reminder-list').innerHTML = window.loans.filter(l => l.principal > 0).map(l => `
+                <div class="rounded-xl border border-slate-200 p-3 space-y-2">
+                    <div class="text-xs font-bold text-slate-900">${escapeHtml(l.name)}</div>
+                    <div class="flex items-center gap-2 text-xs text-slate-600">
+                        <label for="due-${l.id}">ทุกวันที่</label>
+                        <input type="number" inputmode="numeric" min="1" max="31" step="1" id="due-${l.id}" value="${l.dueDay || ''}" onchange="setDueDay(${l.id}, this.value)" class="w-16 bg-slate-50 border border-slate-200 rounded-lg px-2 py-1.5 text-right font-semibold text-slate-900">
+                        ${l.dueDay ? `<a href="${escapeHtml(googleCalendarUrl(l))}" target="_blank" rel="noopener noreferrer" class="ml-auto px-3 py-1.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg font-bold transition">เพิ่มใน Google ปฏิทิน</a>` : ''}
+                    </div>
+                </div>`).join('');
+        }
+        window.openReminderModal = function() {
+            if (!(window.loans || []).some(l => l.principal > 0)) return showToast('ยังไม่มีสัญญาที่มียอดหนี้', 'error');
+            renderReminderList();
+            const modal = document.getElementById('reminder-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        };
+        window.closeReminderModal = function() {
+            const modal = document.getElementById('reminder-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        };
+        window.setDueDay = function(loanId, val) {
+            const loan = window.loans.find(l => l.id === loanId);
+            const day = Number(val);
+            if (!loan) return;
+            if (val !== '' && !(Number.isInteger(day) && day >= 1 && day <= 31)) {
+                showToast('วันครบกำหนดต้องเป็น 1–31', 'error');
+            } else {
+                loan.dueDay = val === '' ? 0 : day;
+                saveProfilesManifest();
+                renderAmortizationSchedule();
+            }
+            renderReminderList();
+        };
+        window.downloadReminderICS = function() {
+            const loans = window.loans.filter(l => l.principal > 0 && l.dueDay);
+            if (!loans.length) return showToast('ใส่วันครบกำหนดอย่างน้อย 1 สัญญาก่อน', 'error');
+            downloadCSVFile(buildICS(loans), 'loan_reminders.ics', 'text/calendar;charset=utf-8');
+        };
+
+        /* --- อ่านสลิปในเครื่อง --- */
+        const THAI_MONTHS = [['มกราคม', 'มค'], ['กุมภาพันธ์', 'กพ'], ['มีนาคม', 'มีค'], ['เมษายน', 'เมย'], ['พฤษภาคม', 'พค'], ['มิถุนายน', 'มิย'], ['กรกฎาคม', 'กค'], ['สิงหาคม', 'สค'], ['กันยายน', 'กย'], ['ตุลาคม', 'ตค'], ['พฤศจิกายน', 'พย'], ['ธันวาคม', 'ธค']];
+        const ENG_MONTHS = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'];
+
+        function parseSlipDate(text, today) {
+            const found = [];
+            const add = (d, m, yearText) => {
+                const n = Number(yearText);
+                const years = yearText.length === 4 ? [n > 2400 ? n - 543 : n] : [2000 + n, 1957 + n]; // 2 หลักเป็นได้ทั้ง ค.ศ. และ พ.ศ.
+                years.forEach(y => {
+                    const dt = new Date(Date.UTC(y, m - 1, d));
+                    if (dt.getUTCMonth() !== m - 1 || dt.getUTCDate() !== Number(d)) return;
+                    const iso = dt.toISOString().split('T')[0];
+                    const age = daysBetween(iso, today);
+                    if (age >= 0 && age <= 1100) found.push({ iso, age });
+                });
+            };
+            const compact = text.replace(/[.,]/g, '');
+            for (const m of compact.matchAll(/(?<!\d)(\d{1,2})[ \t]*([ก-๙][ก-๙ \t]{1,14}?)[ \t]*(\d{4}|\d{2})(?!\d)/g)) {
+                const i = THAI_MONTHS.findIndex(names => names.includes(m[2].replace(/\s/g, '')));
+                if (i >= 0) add(m[1], i + 1, m[3]);
+            }
+            for (const m of text.matchAll(/(\d{1,2})[ \-\/.]*([A-Za-z]{3})[A-Za-z]*[ \-\/.,']*(\d{4}|\d{2})(?!\d)/g)) {
+                const i = ENG_MONTHS.indexOf(m[2].toLowerCase());
+                if (i >= 0) add(m[1], i + 1, m[3]);
+            }
+            for (const m of text.matchAll(/(?<!\d)(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4}|\d{2})(?!\d)/g)) add(m[1], Number(m[2]), m[3]);
+            found.sort((a, b) => a.age - b.age);
+            return found.length ? found[0].iso : '';
+        }
+
+        function parseSlip(rawText, today = localISO()) {
+            // ตัวอ่านมักให้สระอำแบบแยกเป็นสองตัว ต้องรวมก่อนจึงจะตรงกับคำค้น
+            const text = rawText.replace(/[๐-๙]/g, c => String(c.charCodeAt(0) - 0x0E50)).replace(/\u0E4D\u0E32/g, '\u0E33');
+            const lines = text.split(/\n+/).map(l => l.trim()).filter(Boolean);
+            const squash = l => l.replace(/\s/g, '').toLowerCase();
+            const isAmount = l => /จำนวน|ยอดเงิน|ยอดชำระ|ยอดโอน|ชำระเงิน|amount|total/.test(squash(l));
+            const isOther = l => /ค่าธรรมเนียม|ธรรมเนียม|คงเหลือ|เหลือ|ดอกเบี้ย|เงินต้น|fee|balance|interest|principal|เลขที่|อ้างอิง|ref/.test(squash(l));
+            const numbers = l => [...l.matchAll(/(?<![\d.,:])(\d{1,3}(?:, ?\d{3})+|\d+)\.(\d{2})(?![\d.:]|\s*น(?![ก-๙]))/g)]
+                .map(m => parseFloat(m[1].replace(/[, ]/g, '') + '.' + m[2])).filter(n => n > 0 && n < 1e8);
+            // บรรทัดที่มีแต่ตัวเลขกับหน่วยเงิน ใช้ป้ายชื่อจากบรรทัดบน
+            const isBare = l => !/[ก-๙a-z]{3}/i.test(l.replace(/บาท|baht|thb/gi, ''));
+            const candidates = [];
+            let interest = null;
+            lines.forEach((l, i) => {
+                const own = numbers(l);
+                const prev = i > 0 ? lines[i - 1] : '';
+                const labelAbove = prev && !numbers(prev).length && isBare(l);
+                if (interest === null && !/อัตรา|rate|%/.test(squash(l))) {
+                    if (/ดอกเบี้ย|interest/.test(squash(l)) && own.length) interest = own[0];
+                    else if (labelAbove && /ดอกเบี้ย|interest/.test(squash(prev)) && own.length) interest = own[0];
+                }
+                if (isOther(l) || (labelAbove && isOther(prev))) return;
+                own.forEach(value => candidates.push({ value, score: (isAmount(l) ? 3 : 0) + (labelAbove && isAmount(prev) ? 3 : 0) + (/บาท|baht|thb|฿/i.test(l) ? 1 : 0) }));
+            });
+            candidates.sort((a, b) => b.score - a.score || b.value - a.value);
+            const amount = candidates.length ? candidates[0].value : 0;
+            return { amount, sure: candidates.length > 0 && candidates[0].score > 0, date: parseSlipDate(text, today), interest: interest !== null && interest < amount ? interest : null };
+        }
+
+        let slipImageUrl = '';
+        function showSlipStatus(html) {
+            const el = document.getElementById('slip-status');
+            el.classList.remove('hidden');
+            el.innerHTML = html;
+        }
+
+        function loadScriptOnce(src) {
+            return new Promise((resolve, reject) => {
+                if (window.Tesseract) return resolve();
+                const el = document.createElement('script');
+                el.src = src;
+                el.onload = resolve;
+                el.onerror = () => { el.remove(); reject(new Error('โหลดตัวอ่านไม่สำเร็จ')); };
+                document.head.appendChild(el);
+            });
+        }
+
+        // ปรับขนาดและทำเป็นขาวดำ ช่วยให้อ่านตัวเลขแม่นขึ้นและไม่กินหน่วยความจำ
+        async function prepareSlipImage(url) {
+            const img = new Image();
+            await new Promise((resolve, reject) => { img.onload = resolve; img.onerror = () => reject(new Error('เปิดรูปนี้ไม่ได้ ลองใช้ไฟล์ JPG หรือ PNG')); img.src = url; });
+            const scale = Math.min(1400 / img.naturalWidth, 3200 / img.naturalHeight, 3);
+            const canvas = document.createElement('canvas');
+            canvas.width = Math.max(1, Math.round(img.naturalWidth * scale));
+            canvas.height = Math.max(1, Math.round(img.naturalHeight * scale));
+            const ctx = canvas.getContext('2d');
+            ctx.fillStyle = '#fff';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+            const data = ctx.getImageData(0, 0, canvas.width, canvas.height);
+            const px = data.data;
+            for (let i = 0; i < px.length; i += 4) px[i] = px[i + 1] = px[i + 2] = 0.299 * px[i] + 0.587 * px[i + 1] + 0.114 * px[i + 2];
+            ctx.putImageData(data, 0, 0);
+            return canvas;
+        }
+
+        async function readSlipText(canvas, onProgress) {
+            const base = new URL('vendor/ocr/', location.href).href;
+            await loadScriptOnce(base + 'tesseract.min.js');
+            const worker = await Tesseract.createWorker(['tha', 'eng'], 1, {
+                workerPath: base + 'worker.min.js', corePath: base + 'tesseract-core-simd-lstm.wasm.js', langPath: base.replace(/\/$/, ''),
+                gzip: true, cacheMethod: 'none',
+                logger: m => { if (m.status === 'recognizing text') onProgress(m.progress); }
+            });
+            try {
+                await worker.setParameters({ tessedit_pageseg_mode: '6', preserve_interword_spaces: '1' });
+                return (await worker.recognize(canvas)).data.text;
+            } finally {
+                await worker.terminate();
+            }
+        }
+
+        window.onSlipSelected = async function(input) {
+            const file = input.files && input.files[0];
+            input.value = '';
+            if (!file) return;
+            const button = document.getElementById('slip-btn');
+            if (button.disabled) return;
+            if (slipImageUrl) URL.revokeObjectURL(slipImageUrl);
+            slipImageUrl = URL.createObjectURL(file);
+            const message = t => showSlipStatus(`<p class="text-xs font-semibold text-indigo-700 text-center">${escapeHtml(t)}</p>`);
+            button.disabled = true;
+            button.classList.add('opacity-50');
+            try {
+                message('กำลังเตรียมตัวอ่าน...');
+                const canvas = await prepareSlipImage(slipImageUrl);
+                const text = await readSlipText(canvas, p => message(`กำลังอ่านสลิป ${Math.round(p * 100)}%`));
+                applySlip(parseSlip(text));
+            } catch (e) {
+                console.error('Slip reader:', e);
+                showSlipStatus(`<p class="text-xs font-semibold text-rose-700 text-center">อ่านสลิปไม่สำเร็จ กรอกเองได้ตามปกติ ถ้าใช้ครั้งแรกให้ต่ออินเทอร์เน็ตแล้วลองใหม่</p>`);
+            } finally {
+                button.disabled = false;
+                button.classList.remove('opacity-50');
+            }
+        };
+
+        function applySlip(slip) {
+            const thumb = `<a href="${slipImageUrl}" target="_blank" rel="noopener"><img src="${slipImageUrl}" alt="รูปสลิปที่เลือก" class="w-20 rounded-lg border border-slate-200"></a>`;
+            if (!slip.amount) {
+                showSlipStatus(`<div class="flex gap-3">${thumb}<p class="text-xs text-amber-700 font-semibold">หายอดเงินในรูปไม่เจอ ลองใช้รูปที่ชัดหรือครอบเฉพาะสลิป หรือกรอกเอง</p></div>`);
+                return;
+            }
+            const byAmount = window.loans.filter(l => l.principal > 0 && Math.abs(l.minPay - slip.amount) < 0.01);
+            const select = document.getElementById('pay-loan-select');
+            const matched = byAmount.length === 1 ? byAmount[0] : null;
+            if (matched) select.value = String(matched.id);
+            onPaymentLoanChange();
+            if (slip.date) {
+                document.getElementById('pay-date').value = slip.date;
+                onPayDateChange();
+            }
+            const amountInput = document.getElementById('pay-amount');
+            amountInput.value = slip.amount.toFixed(2);
+            onPayAmountInput(amountInput.value);
+            const useInterest = slip.interest !== null && currentPaymentMode === 'normal';
+            if (useInterest) {
+                document.getElementById('pay-interest').value = slip.interest.toFixed(2);
+                onPayInterestUserInput(slip.interest.toFixed(2));
+            }
+            const duplicate = slip.date && window.historyLogs.some(h => h.date === slip.date && Math.abs(h.payment - slip.amount) < 0.01);
+            const loanName = select.options[select.selectedIndex]?.text || '-';
+            showSlipStatus(`<div class="flex gap-3">${thumb}<div class="flex-1 min-w-0 space-y-1">
+                <div class="text-xs font-bold text-slate-900">อ่านได้แล้ว เทียบกับรูปก่อนกดบันทึก</div>
+                ${resultRow('ยอดเงิน', formatMoney(slip.amount), slip.sure ? 'text-emerald-700' : 'text-amber-700')}
+                ${resultRow('วันที่', slip.date ? thaiDate(slip.date) : 'อ่านไม่ได้ ใช้วันที่ในฟอร์ม', slip.date ? 'text-emerald-700' : 'text-amber-700')}
+                ${useInterest ? resultRow('ดอกเบี้ย', formatMoney(slip.interest), 'text-emerald-700') : ''}
+                ${resultRow('สัญญา', escapeHtml(loanName), matched ? 'text-emerald-700' : 'text-amber-700')}
+                ${matched ? '' : '<p class="text-[11px] text-amber-700">เลือกสัญญาให้ถูกก่อนบันทึก</p>'}
+                ${slip.sure ? '' : '<p class="text-[11px] text-amber-700">ไม่แน่ใจเรื่องยอดเงิน โปรดตรวจให้ดี</p>'}
+                ${duplicate ? '<p class="text-xs font-bold text-rose-700">มีรายการวันและยอดเดียวกันบันทึกไว้แล้ว อาจเป็นสลิปซ้ำ</p>' : ''}
+            </div></div>`);
+        }
+
+        /* --- ติดตั้งเป็นแอป และใช้ออฟไลน์ --- */
+        let installPrompt = null;
+        const isStandalone = () => window.matchMedia?.('(display-mode: standalone)').matches || navigator.standalone === true;
+        const isIOS = () => /iPhone|iPad|iPod/.test(navigator.userAgent);
+        function updateInstallButton() {
+            document.getElementById('install-btn')?.classList.toggle('hidden', !!isStandalone() || !(installPrompt || isIOS()));
+        }
+        window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); installPrompt = e; updateInstallButton(); });
+        window.addEventListener('appinstalled', () => { installPrompt = null; updateInstallButton(); });
+        window.installApp = async function() {
+            if (installPrompt) {
+                const prompt = installPrompt;
+                installPrompt = null;
+                prompt.prompt();
+                await prompt.userChoice;
+                updateInstallButton();
+            } else {
+                showConfirm('ติดตั้งบน iPhone', 'สำรองข้อมูลก่อน เพราะแอปที่ติดตั้งเก็บข้อมูลแยกจาก Safari จากนั้นกดปุ่มแชร์ของ Safari เลือก "เพิ่มไปยังหน้าจอโฮม" แล้วนำไฟล์สำรองเข้าในแอปที่ติดตั้ง', 'เปิดหน้าสำรองข้อมูล', 'bg-indigo-600', () => openBackupModal());
+            }
+        };
+        function startOfflineSupport() {
+            updateInstallButton();
+            if ('serviceWorker' in navigator && window.isSecureContext && location.protocol.startsWith('http')) {
+                navigator.serviceWorker.register('sw.js').catch(e => console.warn('Offline support unavailable:', e));
+            }
+            // ขอให้เบราว์เซอร์ไม่ลบข้อมูลเองเมื่อพื้นที่ใกล้เต็ม
+            if (navigator.storage?.persist) navigator.storage.persist().catch(() => {});
+        }
 
         /* --- เพิ่ม / แก้ / ลบสัญญา --- */
         let editingContractId = null;
@@ -4118,7 +4588,7 @@
             const modalIds = [
                 'new-user-modal', 'monthly-report-modal', 'year-end-report-modal',
                 'opportunity-modal', 'backup-modal', 'edit-loan-modal',
-                'rename-profile-modal', 'edit-schedule-month-modal', 'contract-modal', 'planner-modal', 'confirm-modal'
+                'rename-profile-modal', 'edit-schedule-month-modal', 'contract-modal', 'planner-modal', 'reminder-modal', 'confirm-modal'
             ];
             modalIds.forEach(id => {
                 const el = document.getElementById(id);
@@ -4141,6 +4611,7 @@
 
             initProfileStore();
             setPaymentMode('normal');
+            startOfflineSupport();
         });
     </script>
 </body>
