@@ -581,6 +581,7 @@
                             <th class="py-3 px-4 text-right text-emerald-700">หักเงินต้น</th>
                             <th class="py-3 px-4 text-right">เงินต้นคงเหลือ</th>
                             <th class="py-3 px-4 text-center">ประเภท / หมายเหตุ</th>
+                            <th class="py-3 px-4 text-center no-print">จัดการ</th>
                         </tr>
                     </thead>
                     <tbody id="history-table-body" class="divide-y divide-slate-100 font-medium">
@@ -992,6 +993,10 @@
                     <label class="block text-xs font-semibold text-slate-700 mb-1">วันที่อัปเดต</label>
                     <input type="date" id="direct-edit-date" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs text-slate-800 focus:outline-none">
                 </div>
+                <label class="flex items-center gap-2 text-xs font-semibold text-slate-700">
+                    <input type="checkbox" id="direct-edit-is-home" class="rounded text-indigo-600 focus:ring-0">
+                    <span>เป็นสินเชื่อบ้าน (ใช้คิดลดหย่อนภาษีและดอกเบี้ยหลังปีที่ 3)</span>
+                </label>
             </div>
 
             <div class="flex items-center justify-end gap-2 pt-2">
@@ -1109,6 +1114,108 @@
             return '"' + String(val).replace(/"/g, '""') + '"';
         }
 
+        // วันที่ YYYY-MM-DD ตามเวลาเครื่อง (toISOString เป็น UTC ทำให้ก่อน 7 โมงเช้าไทยได้วันเมื่อวาน)
+        function localISO(daysAgo = 0) {
+            const d = new Date();
+            d.setDate(d.getDate() - daysAgo);
+            return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+        }
+
+        // หนี้บ้านหรือไม่: ใช้ค่าที่ผู้ใช้เลือก ถ้ายังไม่เคยเลือกให้เดาจากชื่อ
+        function isHomeLoan(loan) {
+            if (!loan) return false;
+            if (typeof loan.isHome === 'boolean') return loan.isHome;
+            return /บ้าน|คอนโด|ที่อยู่อาศัย|home|mortgage/i.test(loan.name || '');
+        }
+
+        // ยอดหนี้ที่เพิ่มขึ้นจากการปรับยอด (รองรับรายการเก่าที่เคยลงเป็นยอดชำระ)
+        function logIncrease(item) {
+            if (item.balanceIncrease) return item.balanceIncrease;
+            const legacy = !item.principalPaid && !item.interest && item.payment > 0
+                && String(item.note || '').startsWith('ปรับยอดให้ตรงแอปธนาคาร (+');
+            return legacy ? item.payment : 0;
+        }
+        function logPayment(item) {
+            return logIncrease(item) > 0 ? 0 : item.payment;
+        }
+
+        // เงินต้นของสัญญา ณ สิ้นวันที่กำหนด โดยย้อนจากยอดปัจจุบัน
+        function principalAt(loan, endDate) {
+            return (window.historyLogs || []).reduce((sum, h) =>
+                h.loanId === loan.id && h.date > endDate ? sum + h.principalPaid - logIncrease(h) : sum, loan.principal);
+        }
+
+        // บังคับชนิดข้อมูลจากไฟล์/พื้นที่จัดเก็บ ป้องกันโค้ดแฝงและค่าที่คำนวณไม่ได้
+        function sanitizeProfiles(raw) {
+            const num = (v, d = 0) => { const n = parseFloat(v); return Number.isFinite(n) ? n : d; };
+            const pos = (v, d = 0) => Math.max(0, num(v, d));
+            const text = (v, d = '') => (v === null || v === undefined || typeof v === 'object') ? d : String(v);
+            const date = v => /^\d{4}-\d{2}-\d{2}$/.test(v) ? v : '';
+            const list = v => Array.isArray(v) ? v.filter(x => x && typeof x === 'object') : [];
+            const out = {};
+            Object.keys(raw || {}).forEach(key => {
+                const p = raw[key];
+                if (!p || typeof p !== 'object') return;
+                const used = new Set();
+                const loans = list(p.loans).map((l, i) => {
+                    let id = parseInt(l.id);
+                    if (!Number.isFinite(id) || used.has(id)) { id = i + 1; while (used.has(id)) id++; }
+                    used.add(id);
+                    const principal = pos(l.principal);
+                    const loan = {
+                        ...l, id, name: text(l.name, `สัญญาที่ ${i + 1}`), rate: pos(l.rate), principal,
+                        initialPrincipal: pos(l.initialPrincipal, principal), minPay: pos(l.minPay),
+                        accruedInterest: pos(l.accruedInterest), lastPaidDate: date(l.lastPaidDate),
+                        icon: /^[a-z0-9-]+$/.test(l.icon) ? l.icon : 'ph-wallet', color: text(l.color)
+                    };
+                    if (typeof l.isHome !== 'boolean') delete loan.isHome;
+                    return loan;
+                });
+                const historyLogs = list(p.historyLogs).map(h => {
+                    const item = {
+                        ...h, id: num(h.id), date: text(h.date), loanId: parseInt(h.loanId) || 0, loanName: text(h.loanName),
+                        payment: num(h.payment), interest: num(h.interest), principalPaid: num(h.principalPaid),
+                        remainingPrincipal: num(h.remainingPrincipal), balanceIncrease: pos(h.balanceIncrease),
+                        isPrepay: !!h.isPrepay, note: text(h.note)
+                    };
+                    if (h.prev && typeof h.prev === 'object') {
+                        item.prev = { principal: pos(h.prev.principal), lastPaidDate: date(h.prev.lastPaidDate), accruedInterest: pos(h.prev.accruedInterest) };
+                    } else delete item.prev;
+                    return item;
+                });
+                const scheduleOverrides = {};
+                Object.keys(p.scheduleOverrides || {}).forEach(k => {
+                    const idx = parseInt(k), o = p.scheduleOverrides[k];
+                    if (!(idx > 0) || !o || typeof o !== 'object') return;
+                    scheduleOverrides[idx] = { pay: pos(o.pay), interest: pos(o.interest), principal: pos(o.principal), manualSplit: !!o.manualSplit, note: text(o.note) };
+                });
+                out[key] = {
+                    ...p, id: key, name: text(p.name, 'โปรไฟล์ของฉัน'), loans, historyLogs, scheduleOverrides,
+                    strategy: p.strategy === 'snowball' ? 'snowball' : 'avalanche',
+                    retentionRate: pos(p.retentionRate, 3.20) || 3.20,
+                    overridesAnchor: /^\d{4}-\d{2}$/.test(p.overridesAnchor) ? p.overridesAnchor : ''
+                };
+            });
+            return out;
+        }
+
+        // งวดที่ 1 คือเดือนถัดจากปัจจุบัน เมื่อขึ้นเดือนใหม่ต้องเลื่อนงวดที่แก้ไว้ให้ตรงเดือนเดิม
+        function realignOverrides(profile) {
+            const now = localISO().slice(0, 7);
+            const overrides = profile.scheduleOverrides || {};
+            if (profile.overridesAnchor && profile.overridesAnchor !== now) {
+                const [y0, m0] = profile.overridesAnchor.split('-').map(Number);
+                const [y1, m1] = now.split('-').map(Number);
+                const shift = (y1 - y0) * 12 + (m1 - m0);
+                const moved = {};
+                Object.keys(overrides).forEach(k => { if (k - shift > 0) moved[k - shift] = overrides[k]; });
+                profile.scheduleOverrides = moved;
+            } else {
+                profile.scheduleOverrides = overrides;
+            }
+            profile.overridesAnchor = now;
+        }
+
         /* Number formatting with universal comma separation */
         function formatMoney(val) {
             const num = parseFloat(val);
@@ -1180,7 +1287,7 @@
                 principal: 1048473.51,
                 initialPrincipal: 1050909.21,
                 minPay: 4300,
-                lastPaidDate: new Date(Date.now() - 30 * 86400000).toISOString().split('T')[0],
+                lastPaidDate: localISO(30),
                 color: "indigo",
                 icon: "ph-house"
             },
@@ -1191,7 +1298,7 @@
                 principal: 45240.96,
                 initialPrincipal: 46640.89,
                 minPay: 600,
-                lastPaidDate: new Date(Date.now() - 30 * 86400000).toISOString().split('T')[0],
+                lastPaidDate: localISO(30),
                 color: "rose",
                 icon: "ph-shield-warning"
             },
@@ -1202,7 +1309,7 @@
                 principal: 39781.31,
                 initialPrincipal: 39999.00,
                 minPay: 300,
-                lastPaidDate: new Date(Date.now() - 30 * 86400000).toISOString().split('T')[0],
+                lastPaidDate: localISO(30),
                 color: "emerald",
                 icon: "ph-shield-check"
             }
@@ -1223,7 +1330,7 @@
                     : "ระบบเก็บสำเนาข้อมูลเดิมไว้ในเครื่องแล้ว และเปิดพื้นที่ใหม่ให้ใช้งาน กรุณาดาวน์โหลดข้อมูลเดิมเก็บไว้เพื่อกู้คืน",
                 "ดาวน์โหลดข้อมูลเดิม",
                 "bg-amber-600",
-                () => downloadCSVFile(raw, `loan_tracker_unreadable_${new Date().toISOString().split('T')[0]}.json`)
+                () => downloadCSVFile(raw, `loan_tracker_unreadable_${localISO()}.json`)
             );
         }
 
@@ -1242,7 +1349,7 @@
                         parsed = null;
                     }
                     if (parsed && parsed.profiles && Object.keys(parsed.profiles).length > 0) {
-                        window.profilesStore = parsed.profiles;
+                        window.profilesStore = sanitizeProfiles(parsed.profiles);
                         window.activeProfileId = (parsed.activeProfileId && parsed.profiles[parsed.activeProfileId])
                             ? parsed.activeProfileId 
                             : Object.keys(parsed.profiles)[0];
@@ -1277,6 +1384,7 @@
                                         createdAt: new Date().toISOString()
                                     }
                                 };
+                                window.profilesStore = sanitizeProfiles(window.profilesStore);
                                 window.activeProfileId = "default";
                                 saveProfilesManifest();
                                 applyProfile("default", false);
@@ -1344,6 +1452,7 @@
             if (!window.profilesStore[profileId]) return;
             window.activeProfileId = profileId;
             const p = window.profilesStore[profileId];
+            realignOverrides(p);
 
             window.planOwnerName = p.name || "โปรไฟล์ของฉัน";
             window.loans = p.loans || [];
@@ -1472,11 +1581,11 @@
             if (activeLoans.length > 0) {
                 if (currentStrategy === 'avalanche') {
                     const highest = activeLoans.reduce((max, l) => l.rate > max.rate ? l : max, activeLoans[0]);
-                    if (urgentDisplay) urgentDisplay.innerText = `${escapeHtml(highest.name)} (${highest.rate}%)`;
+                    if (urgentDisplay) urgentDisplay.innerText = `${highest.name} (${highest.rate}%)`;
                     if (urgentDesc) urgentDesc.innerText = `ดอกแพงสุด (${highest.rate}%) แนะนำทุ่มโปะจบก่อน`;
                 } else {
                     const smallest = activeLoans.reduce((min, l) => l.principal < min.principal ? l : min, activeLoans[0]);
-                    if (urgentDisplay) urgentDisplay.innerText = `${escapeHtml(smallest.name)} (${formatMoney(smallest.principal)})`;
+                    if (urgentDisplay) urgentDisplay.innerText = `${smallest.name} (${formatMoney(smallest.principal)})`;
                     if (urgentDesc) urgentDesc.innerText = `เงินต้นน้อยสุด ปิดจบสร้างกำลังใจ`;
                 }
             } else if (!window.loans || window.loans.length === 0) {
@@ -1787,7 +1896,7 @@
             if (!loan) return;
 
             const payTotal = parseFloat(document.getElementById('pay-amount')?.value) || 0;
-            const payDateVal = document.getElementById('pay-date')?.value || new Date().toISOString().split('T')[0];
+            const payDateVal = document.getElementById('pay-date')?.value || localISO();
 
             // ดอกเบี้ยค้างจากช่วงก่อนโปะกลางงวด (คิดบนเงินต้นก่อนโปะไว้แล้ว)
             const accrued = loan.accruedInterest || 0;
@@ -1868,7 +1977,18 @@
                 principalPaid = loan.principal;
             }
 
-            const payDate = document.getElementById('pay-date')?.value || new Date().toISOString().split('T')[0];
+            // จ่ายไม่พอดอกเบี้ย: ส่วนที่ขาดเป็นดอกค้าง / จ่ายเกินยอดหนี้: บันทึกเฉพาะที่ใช้จริง
+            const unpaidInterest = Math.max(0, interestPaid - payTotal);
+            interestPaid -= unpaidInterest;
+            const actualPayment = Math.round((interestPaid + principalPaid) * 100) / 100;
+            const excess = Math.round((payTotal - actualPayment) * 100) / 100;
+            if (actualPayment <= 0) {
+                showToast("สัญญานี้ไม่มียอดค้างชำระแล้ว", "error");
+                return;
+            }
+            const prev = { principal: loan.principal, lastPaidDate: loan.lastPaidDate || '', accruedInterest: loan.accruedInterest || 0 };
+
+            const payDate = document.getElementById('pay-date')?.value || localISO();
             if (isPrepay) {
                 // โปะไม่ได้จ่ายดอกเบี้ย: เก็บดอกที่เดินมาถึงวันโปะไว้คิดในงวดถัดไป
                 const accruedDays = loan.lastPaidDate ? daysBetween(loan.lastPaidDate, payDate) : 0;
@@ -1877,7 +1997,7 @@
                 }
                 if (!loan.lastPaidDate || accruedDays > 0) loan.lastPaidDate = payDate;
             } else {
-                loan.accruedInterest = 0;
+                loan.accruedInterest = unpaidInterest;
                 loan.lastPaidDate = payDate;
             }
 
@@ -1895,12 +2015,13 @@
                 date: payDate,
                 loanId: loan.id,
                 loanName: loan.name,
-                payment: payTotal,
+                payment: actualPayment,
                 interest: interestPaid,
                 principalPaid: principalPaid,
                 remainingPrincipal: newPrincipal,
                 isPrepay: isPrepay,
-                note: noteText
+                note: noteText,
+                prev: prev
             };
 
             window.historyLogs.push(logItem);
@@ -1911,7 +2032,7 @@
             renderHistoryTable();
             renderAmortizationSchedule();
 
-            if (saved) showToast(`บันทึกชำระ "${loan.name}" เรียบร้อย (ตัดต้น ${formatMoney(principalPaid)})`);
+            if (saved) showToast(`บันทึกชำระ "${loan.name}" เรียบร้อย (ตัดต้น ${formatMoney(principalPaid)})${excess > 0 ? ` • เกินยอดหนี้ ${formatMoney(excess)} ไม่ถูกบันทึก` : ''}${unpaidInterest > 0 ? ` • ดอกค้าง ${formatMoney(unpaidInterest)}` : ''}`);
             
             // Reset note
             const noteInput = document.getElementById('pay-note');
@@ -1931,7 +2052,12 @@
                 onDirectEditInput(loan.principal.toFixed(2));
             }
             const dateInput = document.getElementById('direct-edit-date');
-            if (dateInput) dateInput.value = new Date().toISOString().split('T')[0];
+            if (dateInput) {
+                dateInput.value = localISO();
+                dateInput.dataset.initial = dateInput.value;
+            }
+            const homeInput = document.getElementById('direct-edit-is-home');
+            if (homeInput) homeInput.checked = isHomeLoan(loan);
 
             const modal = document.getElementById('edit-loan-modal');
             if (modal) {
@@ -1965,22 +2091,32 @@
             }
 
             const diff = loan.principal - newP;
-            loan.principal = newP;
-            const dateVal = document.getElementById('direct-edit-date')?.value || new Date().toISOString().split('T')[0];
-            loan.lastPaidDate = dateVal;
-            loan.accruedInterest = 0;
+            const prev = { principal: loan.principal, lastPaidDate: loan.lastPaidDate || '', accruedInterest: loan.accruedInterest || 0 };
+            const dateInput = document.getElementById('direct-edit-date');
+            const dateVal = dateInput?.value || localISO();
+            const homeInput = document.getElementById('direct-edit-is-home');
+            if (homeInput) loan.isHome = homeInput.checked;
 
-            if (Math.abs(diff) > 0.01) {
+            // ถ้าไม่ได้แก้ยอดหรือวันที่ (เช่น ติ๊กแค่หนี้บ้าน) ไม่แตะรอบคิดดอกเบี้ย
+            if (Math.abs(diff) > 0.001 || dateVal !== dateInput?.dataset.initial) {
+                loan.principal = newP;
+                loan.lastPaidDate = dateVal;
+                loan.accruedInterest = 0;
+            }
+
+            if (Math.abs(diff) > 0.001) {
                 window.historyLogs.push({
                     id: Date.now(),
                     date: dateVal,
                     loanId: loan.id,
                     loanName: loan.name,
-                    payment: Math.abs(diff),
+                    payment: diff > 0 ? diff : 0,
                     interest: 0,
                     principalPaid: diff > 0 ? diff : 0,
+                    balanceIncrease: diff < 0 ? -diff : 0,
                     remainingPrincipal: newP,
-                    note: `ปรับยอดให้ตรงแอปธนาคาร (${diff > 0 ? '-' : '+'}${formatMoney(Math.abs(diff))})`
+                    note: `ปรับยอดให้ตรงแอปธนาคาร (${diff > 0 ? '-' : '+'}${formatMoney(Math.abs(diff))})`,
+                    prev: prev
                 });
             }
 
@@ -1995,16 +2131,20 @@
 
         function simulatePayoffScenario(monthlyBudget, strat = currentStrategy, customRate = customRetentionRate) {
             if (!window.loans || window.loans.length === 0) {
-                return { months: 0, totalInterest: 0, payoffDateStr: '-', monthlySchedule: [] };
+                return { months: 0, finished: true, totalInterest: 0, payoffDateStr: '-', monthlySchedule: [] };
             }
 
             const simLoans = window.loans.map(l => ({
                 id: l.id,
                 name: l.name,
+                isHome: isHomeLoan(l),
                 rate: l.rate,
                 principal: l.principal,
+                arrears: 0, // ดอกเบี้ยค้างชำระ แยกจากเงินต้น ไม่คิดดอกซ้อนดอก
                 minPay: l.minPay || 0
             }));
+            const owed = l => l.principal + l.arrears;
+            const totalOwed = () => simLoans.reduce((sum, l) => sum + owed(l), 0);
 
             const schedule = [];
             let totalInterestAll = 0;
@@ -2013,7 +2153,7 @@
 
             const startDate = new Date();
 
-            while (simLoans.some(l => l.principal > 0.01) && monthCount < MAX_MONTHS) {
+            while (totalOwed() > 0.01 && monthCount < MAX_MONTHS) {
                 monthCount++;
                 const simDate = new Date(startDate.getFullYear(), startDate.getMonth() + monthCount, 1);
                 const dateStr = simDate.toLocaleDateString('th-TH', { month: 'short', year: 'numeric' });
@@ -2021,89 +2161,89 @@
                 // Check post-year 3 retention interest rate (from month 37 onwards)
                 if (monthCount > 36) {
                     simLoans.forEach(l => {
-                        if (l.id === 1 || l.name.includes('บ้าน')) {
-                            l.rate = customRate;
-                        }
+                        if (l.isHome) l.rate = customRate;
                     });
                 }
 
-                const startBalanceAll = simLoans.reduce((sum, l) => sum + l.principal, 0);
-                let monthlyInterestAll = 0;
-                let minReqAll = 0;
+                const startBalanceAll = totalOwed();
+                const manualOverride = window.scheduleOverrides ? window.scheduleOverrides[monthCount] : null;
+                const isManualSplit = !!(manualOverride && manualOverride.manualSplit);
+                let noteText = manualOverride ? (manualOverride.note || '✎ ปรับแต่งเอง') : '';
 
-                // 1. Accrue monthly interest
-                simLoans.forEach(l => {
-                    if (l.principal > 0) {
-                        const monthlyInterest = (l.principal * (l.rate / 100)) / 12;
-                        monthlyInterestAll += monthlyInterest;
-                        minReqAll += l.minPay;
-                    }
-                });
-
-                // Check for manual schedule overrides
-                let monthBudgetToUse = Math.max(minReqAll, monthlyBudget);
-                let manualOverride = window.scheduleOverrides ? window.scheduleOverrides[monthCount] : null;
-
-                let actualPaymentThisMonth = monthBudgetToUse;
-                let actualInterestThisMonth = monthlyInterestAll;
-                let actualPrincipalThisMonth = 0;
-                let noteText = '';
-
-                if (manualOverride) {
-                    actualPaymentThisMonth = manualOverride.pay;
-                    noteText = manualOverride.note || '✎ ปรับแต่งเอง';
-                    if (manualOverride.manualSplit) {
-                        actualInterestThisMonth = manualOverride.interest;
-                        actualPrincipalThisMonth = manualOverride.principal;
-                    }
+                // 1. Accrue monthly interest (ถ้าผู้ใช้กำหนดดอกเบี้ยเอง ใช้ค่านั้นแทนดอกของเดือนนี้)
+                if (!isManualSplit) {
+                    simLoans.forEach(l => { l.arrears += (l.principal * (l.rate / 100)) / 12; });
                 }
-
-                if (!manualOverride || !manualOverride.manualSplit) {
-                    // Pay interest first
-                    let leftoverBudget = actualPaymentThisMonth - monthlyInterestAll;
-                    actualPrincipalThisMonth = Math.max(0, leftoverBudget);
-                }
-
-                totalInterestAll += actualInterestThisMonth;
-
-                // 2. Allocate principal reduction to loans
-                let principalToDistribute = actualPrincipalThisMonth;
 
                 // Sort loans according to strategy
-                const activeOnes = simLoans.filter(l => l.principal > 0);
+                const activeOnes = simLoans.filter(l => owed(l) > 0);
                 if (strat === 'avalanche') {
                     activeOnes.sort((a, b) => b.rate - a.rate);
                 } else {
                     activeOnes.sort((a, b) => a.principal - b.principal);
                 }
 
-                activeOnes.forEach(l => {
-                    if (principalToDistribute > 0) {
-                        const cut = Math.min(l.principal, principalToDistribute);
-                        l.principal -= cut;
-                        principalToDistribute -= cut;
-                    }
-                });
+                let interestPaid = 0;
+                let principalPaid = 0;
+                let available = 0;
+                const payPrincipal = (l, limit) => {
+                    const cut = Math.max(0, Math.min(l.principal, limit, available));
+                    l.principal -= cut;
+                    available -= cut;
+                    principalPaid += cut;
+                    return cut;
+                };
+                const payArrears = (l, limit) => {
+                    const cut = Math.max(0, Math.min(l.arrears, limit, available));
+                    l.arrears -= cut;
+                    available -= cut;
+                    interestPaid += cut;
+                    return cut;
+                };
 
-                const endBalanceAll = simLoans.reduce((sum, l) => sum + l.principal, 0);
+                // 2. ทุกสัญญาได้ค่างวดขั้นต่ำก่อน (ตัดดอกแล้วค่อยตัดต้น) เงินที่เหลือจึงลงก้อนตามกลยุทธ์
+                if (isManualSplit) {
+                    interestPaid = manualOverride.interest;
+                    available = manualOverride.principal;
+                    activeOnes.forEach(l => payPrincipal(l, l.minPay - (l.principal * (l.rate / 100)) / 12));
+                    activeOnes.forEach(l => payPrincipal(l, Infinity));
+                } else {
+                    const minReqAll = activeOnes.reduce((sum, l) => sum + Math.min(l.minPay, owed(l)), 0);
+                    available = manualOverride ? manualOverride.pay : Math.max(minReqAll, monthlyBudget);
+                    activeOnes.forEach(l => {
+                        const usedForInterest = payArrears(l, l.minPay);
+                        payPrincipal(l, l.minPay - usedForInterest);
+                    });
+                    activeOnes.forEach(l => payArrears(l, Infinity));
+                    activeOnes.forEach(l => payPrincipal(l, Infinity));
+                }
+
+                totalInterestAll += interestPaid;
+                const arrearsAll = simLoans.reduce((sum, l) => sum + l.arrears, 0);
+                if (arrearsAll > 0.01) {
+                    noteText = `${noteText ? noteText + ' • ' : ''}ดอกค้าง ${formatMoney(arrearsAll)}`;
+                }
 
                 schedule.push({
                     idx: monthCount,
                     dateStr: dateStr,
                     start: startBalanceAll,
-                    pay: actualPaymentThisMonth,
-                    interest: actualInterestThisMonth,
-                    principal: actualPrincipalThisMonth,
-                    end: Math.max(0, endBalanceAll),
+                    pay: interestPaid + principalPaid,
+                    interest: interestPaid,
+                    principal: principalPaid,
+                    end: Math.max(0, totalOwed()),
+                    arrears: arrearsAll,
                     isOverridden: !!manualOverride,
                     note: noteText
                 });
-
-                if (endBalanceAll <= 0.01) break;
             }
 
+            const finished = totalOwed() <= 0.01;
+            // ดอกที่ยังค้างเมื่อครบเพดาน 40 ปี นับเป็นต้นทุนด้วย
+            totalInterestAll += simLoans.reduce((sum, l) => sum + l.arrears, 0);
+
             let payoffDateStr = '-';
-            if (monthCount >= MAX_MONTHS && simLoans.some(l => l.principal > 0.01)) {
+            if (!finished) {
                 payoffDateStr = "> 40 ปี (ยอดผ่อนไม่พอตัดดอกเบี้ย)";
             } else {
                 const finalDate = new Date(startDate.getFullYear(), startDate.getMonth() + monthCount, 1);
@@ -2112,6 +2252,7 @@
 
             return {
                 months: monthCount,
+                finished: finished,
                 totalInterest: totalInterestAll,
                 payoffDateStr: payoffDateStr,
                 monthlySchedule: schedule
@@ -2188,6 +2329,7 @@
                         <td class="py-3 px-3 text-center font-bold text-slate-500">${r.idx}</td>
                         <td class="py-3 px-3 whitespace-nowrap font-medium text-slate-800">
                             ${escapeHtml(r.dateStr)}
+                            ${r.arrears > 0.01 ? `<span class="ml-1 px-1.5 py-0.5 rounded text-[10px] font-bold bg-rose-100 text-rose-700">ดอกค้าง ${formatMoney(r.arrears)}</span>` : ''}
                             ${r.isOverridden ? `<span class="ml-1 px-1.5 py-0.5 rounded text-[10px] font-bold bg-amber-100 text-amber-800">✎ แก้</span>` : ''}
                         </td>
                         <td class="py-3 px-3 text-right text-slate-600">${formatMoney(r.start)}</td>
@@ -2234,22 +2376,21 @@
 
         window.onScheduleInlineChange = function(monthIdx, field, val) {
             const num = Math.max(0, parseFloat(val) || 0);
-            if (!window.scheduleOverrides[monthIdx]) {
-                const row = (window.lastComputedSchedule || []).find(r => r.idx === monthIdx);
-                window.scheduleOverrides[monthIdx] = {
-                    pay: row ? row.pay : 0,
-                    interest: row ? row.interest : 0,
-                    principal: row ? row.principal : 0,
-                    manualSplit: true,
-                    note: '✎ แก้ในตาราง'
-                };
+            const row = (window.lastComputedSchedule || []).find(r => r.idx === monthIdx);
+            const override = window.scheduleOverrides[monthIdx] || { manualSplit: false, note: '✎ แก้ในตาราง' };
+            if (!override.manualSplit) {
+                override.pay = row ? row.pay : 0;
+                override.interest = row ? row.interest : 0;
+                override.principal = row ? row.principal : 0;
             }
-            const override = window.scheduleOverrides[monthIdx];
+            window.scheduleOverrides[monthIdx] = override;
             override[field] = num;
-            override.manualSplit = true;
             if (field === 'principal') {
+                override.manualSplit = true;
                 override.pay = override.principal + override.interest;
             } else {
+                // แก้เฉพาะยอดผ่อน: ให้ระบบแบ่งดอก/ต้นเอง (รวมดอกค้างถ้าจ่ายไม่พอ)
+                if (field === 'interest') override.manualSplit = true;
                 override.principal = Math.max(0, override.pay - override.interest);
             }
             saveProfilesManifest();
@@ -2286,7 +2427,7 @@
                 tr.innerHTML = `
                     <td class="py-2.5 px-3 font-bold text-slate-800">${escapeHtml(tier.name)}</td>
                     <td class="py-2.5 px-3 text-right font-black text-slate-900">${formatMoney(tier.budget)}</td>
-                    <td class="py-2.5 px-3 text-center font-bold text-indigo-700">${sim.months} งวด (~${years} ปี)</td>
+                    <td class="py-2.5 px-3 text-center font-bold text-indigo-700">${sim.finished ? `${sim.months} งวด (~${years} ปี)` : 'เกิน 40 ปี'}</td>
                     <td class="py-2.5 px-3 text-right text-amber-700 font-semibold">${formatMoney(sim.totalInterest)}</td>
                     <td class="py-2.5 px-3 text-right font-black text-emerald-700">${index === 0 ? '-' : `+${formatMoney(saved)}`}</td>
                     <td class="py-2.5 px-3 text-center">
@@ -2343,7 +2484,7 @@
             for (let iter = 0; iter < 18; iter++) {
                 const mid = (low + high) / 2;
                 const sim = simulatePayoffScenario(mid);
-                if (sim.months <= targetMonths) {
+                if (sim.finished && sim.months <= targetMonths) {
                     bestBudget = mid;
                     high = mid;
                 } else {
@@ -2515,17 +2656,62 @@
             }
         };
 
+        // ย้อนได้เฉพาะรายการล่าสุดของแต่ละสัญญา เพราะดอกเบี้ยของรายการหลังคิดต่อจากรายการก่อน
+        function undoableLogs() {
+            const latest = new Map();
+            (window.historyLogs || []).forEach(h => {
+                const moved = h.prev || h.payment || h.principalPaid || logIncrease(h);
+                if (moved && (window.loans || []).some(l => l.id === h.loanId)) latest.set(h.loanId, h);
+            });
+            return new Set(latest.values());
+        }
+
+        window.confirmUndoLog = function(index) {
+            const item = window.historyLogs[index];
+            const loan = item && (window.loans || []).find(l => l.id === item.loanId);
+            if (!loan || !undoableLogs().has(item)) return;
+            const restored = item.prev ? item.prev.principal : loan.principal + item.principalPaid - logIncrease(item);
+            showConfirm(
+                "ย้อนรายการนี้หรือไม่?",
+                `ลบรายการวันที่ ${item.date} ของ "${loan.name}" และคืนเงินต้นเป็น ${formatMoney(restored)}`,
+                "ย้อนรายการ",
+                "bg-rose-600",
+                () => {
+                    window.historyLogs.splice(window.historyLogs.indexOf(item), 1);
+                    loan.principal = Math.max(0, restored);
+                    if (item.prev) {
+                        loan.lastPaidDate = item.prev.lastPaidDate;
+                        loan.accruedInterest = item.prev.accruedInterest;
+                    } else {
+                        // รายการเก่าไม่ได้เก็บวันก่อนหน้าไว้ ใช้วันของรายการก่อน หรือ 30 วันก่อนรายการนี้
+                        const before = window.historyLogs.filter(h => h.loanId === loan.id && h.payment > 0).pop();
+                        const d = new Date(item.date + 'T00:00:00Z');
+                        d.setUTCDate(d.getUTCDate() - 30);
+                        loan.lastPaidDate = before ? before.date : (isNaN(d) ? localISO(30) : d.toISOString().split('T')[0]);
+                        loan.accruedInterest = 0;
+                    }
+                    const saved = saveProfilesManifest();
+                    updateLoanDropdowns();
+                    renderOverview();
+                    renderHistoryTable();
+                    renderAmortizationSchedule();
+                    if (saved) showToast(`ย้อนรายการของ "${loan.name}" แล้ว`);
+                }
+            );
+        };
+
         window.renderHistoryTable = function() {
             const tbody = document.getElementById('history-table-body');
             if (!tbody) return;
             tbody.innerHTML = '';
 
             if (!window.historyLogs || window.historyLogs.length === 0) {
-                tbody.innerHTML = `<tr><td colspan="7" class="py-6 text-center text-xs text-slate-400">ยังไม่มีประวัติการชำระเงินในระบบ</td></tr>`;
+                tbody.innerHTML = `<tr><td colspan="8" class="py-6 text-center text-xs text-slate-400">ยังไม่มีประวัติการชำระเงินในระบบ</td></tr>`;
                 return;
             }
 
             const sorted = [...window.historyLogs].reverse();
+            const undoable = undoableLogs();
             sorted.forEach(item => {
                 const tr = document.createElement('tr');
                 tr.className = "hover:bg-slate-50 transition";
@@ -2534,7 +2720,7 @@
                 tr.innerHTML = `
                     <td class="py-3 px-4 whitespace-nowrap text-xs text-slate-600">${escapeHtml(item.date)}</td>
                     <td class="py-3 px-4 text-xs font-bold text-slate-800">${escapeHtml(item.loanName)}</td>
-                    <td class="py-3 px-4 text-right text-xs font-black text-slate-900">${formatMoney(item.payment)}</td>
+                    <td class="py-3 px-4 text-right text-xs font-black text-slate-900">${formatMoney(logPayment(item))}</td>
                     <td class="py-3 px-4 text-right text-xs ${isPrepay ? 'text-emerald-700 font-bold' : 'text-amber-700'}">${formatMoney(item.interest)}</td>
                     <td class="py-3 px-4 text-right text-xs font-bold text-emerald-700">${formatMoney(item.principalPaid)}</td>
                     <td class="py-3 px-4 text-right text-xs font-semibold text-slate-800">${formatMoney(item.remainingPrincipal)}</td>
@@ -2542,6 +2728,9 @@
                         <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${isPrepay ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-100 text-slate-600'}">
                             ${escapeHtml(item.note || 'จ่ายปกติ')}
                         </span>
+                    </td>
+                    <td class="py-3 px-4 text-center text-xs no-print">
+                        ${undoable.has(item) ? `<button type="button" onclick="confirmUndoLog(${window.historyLogs.indexOf(item)})" class="px-2 py-1 bg-rose-50 hover:bg-rose-100 text-rose-700 rounded-lg text-[11px] font-bold transition whitespace-nowrap">ย้อนรายการ</button>` : ''}
                     </td>
                 `;
                 tbody.appendChild(tr);
@@ -2567,9 +2756,9 @@
             }
             let csv = "\uFEFFวันที่,รายการหนี้,ยอดชำระ(บาท),หักดอกเบี้ย(บาท),หักเงินต้น(บาท),เงินต้นคงเหลือ(บาท),หมายเหตุ\n";
             window.historyLogs.forEach(i => {
-                csv += `${csvEscape(i.date)},${csvEscape(i.loanName)},${i.payment},${i.interest},${i.principalPaid},${i.remainingPrincipal},${csvEscape(i.note || '')}\n`;
+                csv += `${csvEscape(i.date)},${csvEscape(i.loanName)},${logPayment(i)},${i.interest},${i.principalPaid},${i.remainingPrincipal},${csvEscape(i.note || '')}\n`;
             });
-            downloadCSVFile(csv, `history_${window.planOwnerName}_${new Date().toISOString().split('T')[0]}.csv`);
+            downloadCSVFile(csv, `history_${window.planOwnerName}_${localISO()}.csv`);
         };
 
         window.exportScheduleCSV = function() {
@@ -2581,7 +2770,7 @@
             window.lastComputedSchedule.forEach(r => {
                 csv += `${r.idx},${csvEscape(r.dateStr)},${r.start.toFixed(2)},${r.pay.toFixed(2)},${r.interest.toFixed(2)},${r.principal.toFixed(2)},${r.end.toFixed(2)},${csvEscape(r.note || '')}\n`;
             });
-            downloadCSVFile(csv, `schedule_${window.planOwnerName}_${new Date().toISOString().split('T')[0]}.csv`);
+            downloadCSVFile(csv, `schedule_${window.planOwnerName}_${localISO()}.csv`);
         };
 
         window.openNewProfileModal = function(isNewProfile = true) {
@@ -2676,6 +2865,10 @@
                             <input type="number" step="100" value="${loan.minPay}" oninput="updateDraftLoan(${idx}, 'minPay', this.value)" class="w-full bg-white border border-slate-200 rounded-lg px-2 py-1 text-xs font-bold text-indigo-700 text-right focus:border-indigo-500 focus:outline-none">
                         </div>
                     </div>
+                    <label class="flex items-center gap-2 text-[11px] font-semibold text-slate-600">
+                        <input type="checkbox" id="draft-home-${idx}" ${isHomeLoan(loan) ? 'checked' : ''} onchange="updateDraftLoan(${idx}, 'isHome', this.checked)" class="rounded text-indigo-600 focus:ring-0">
+                        <span>เป็นสินเชื่อบ้าน (ใช้คิดลดหย่อนภาษีและดอกเบี้ยหลังปีที่ 3)</span>
+                    </label>
                 `;
                 container.appendChild(row);
             });
@@ -2702,6 +2895,10 @@
             if (!newUserLoansDraft[idx]) return;
             if (field === 'name') {
                 newUserLoansDraft[idx].name = val;
+                const homeBox = document.getElementById(`draft-home-${idx}`);
+                if (homeBox) homeBox.checked = isHomeLoan(newUserLoansDraft[idx]);
+            } else if (field === 'isHome') {
+                newUserLoansDraft[idx].isHome = val;
             } else {
                 newUserLoansDraft[idx][field] = parseFloat(val) || 0;
             }
@@ -2716,7 +2913,7 @@
 
             const nameInput = document.getElementById('owner-name-input');
             const newName = (nameInput && nameInput.value.trim()) ? nameInput.value.trim() : window.planOwnerName;
-            const today = new Date().toISOString().split('T')[0];
+            const today = localISO();
 
             let totalInitPrincipal = 0;
             let totalInitMin = 0;
@@ -2731,11 +2928,12 @@
                 return {
                     id: index + 1,
                     name: item.name || `สัญญาที่ ${index + 1}`,
+                    isHome: isHomeLoan(item),
                     rate: rate,
                     principal: principal,
                     initialPrincipal: principal,
                     minPay: minPay,
-                    lastPaidDate: new Date(Date.now() - 30 * 86400000).toISOString().split('T')[0],
+                    lastPaidDate: localISO(30),
                     color: index === 0 ? 'indigo' : (index === 1 ? 'rose' : 'emerald'),
                     icon: index === 0 ? 'ph-house' : 'ph-shield-check'
                 };
@@ -2804,7 +3002,7 @@
             window.historyLogs = [
                 {
                     id: Date.now() - 86400000,
-                    date: new Date(Date.now() - 86400000).toISOString().split('T')[0],
+                    date: localISO(1),
                     loanId: 1,
                     loanName: "สินเชื่อบ้านหลัก",
                     payment: 4300,
@@ -2815,7 +3013,7 @@
                 },
                 {
                     id: Date.now(),
-                    date: new Date().toISOString().split('T')[0],
+                    date: localISO(),
                     loanId: 2,
                     loanName: "สินเชื่อประกัน (MRTA)",
                     payment: 1000,
@@ -2931,7 +3129,7 @@
             });
 
             matchedLogs.forEach(tx => {
-                totalPaid += tx.payment;
+                totalPaid += logPayment(tx);
                 totalP += tx.principalPaid;
                 totalI += tx.interest;
                 if (tx.isPrepay || (tx.note && tx.note.includes('⚡'))) {
@@ -2944,7 +3142,7 @@
                     tr.innerHTML = `
                         <td class="p-2 whitespace-nowrap text-slate-600">${escapeHtml(tx.date)}</td>
                         <td class="p-2 font-bold text-slate-800">${escapeHtml(tx.loanName)}</td>
-                        <td class="p-2 text-right font-black text-slate-900">${formatMoney(tx.payment)}</td>
+                        <td class="p-2 text-right font-black text-slate-900">${formatMoney(logPayment(tx))}</td>
                         <td class="p-2 text-right text-amber-700">${formatMoney(tx.interest)}</td>
                         <td class="p-2 text-right font-bold text-emerald-700">${formatMoney(tx.principalPaid)}</td>
                         <td class="p-2 text-[11px] text-slate-500">${escapeHtml(tx.note || '')}</td>
@@ -2974,9 +3172,10 @@
                 (window.loans || []).forEach(l => {
                     const loanTxs = matchedLogs.filter(tx => tx.loanId === l.id);
                     const thisLoanPaid = loanTxs.reduce((sum, tx) => sum + tx.principalPaid, 0);
-                    
-                    const endP = loanTxs.length > 0 ? loanTxs[loanTxs.length - 1].remainingPrincipal : l.principal;
-                    const startP = endP + thisLoanPaid;
+                    const increased = loanTxs.reduce((sum, tx) => sum + logIncrease(tx), 0);
+
+                    const endP = principalAt(l, `${y}-${String(m).padStart(2, '0')}-31`);
+                    const startP = endP + thisLoanPaid - increased;
                     const dropPct = startP > 0 ? ((thisLoanPaid / startP) * 100).toFixed(1) : '0.0';
 
                     const tr = document.createElement('tr');
@@ -3056,25 +3255,26 @@
 
             const loanPaidMap = {};
             (window.loans || []).forEach(l => {
-                loanPaidMap[l.id] = { name: l.name, currentP: l.principal, principalPaid: 0 };
+                loanPaidMap[l.id] = { name: l.name, currentP: principalAt(l, `${selectedYear}-12-31`), principalPaid: 0, increased: 0, isHome: isHomeLoan(l) };
             });
 
             (window.historyLogs || []).forEach(item => {
                 if (!item.date || !item.date.includes('-')) return;
                 const itemYear = parseInt(item.date.split('-')[0]);
                 if (itemYear === selectedYear) {
-                    totalPaid += item.payment;
+                    totalPaid += logPayment(item);
                     totalP += item.principalPaid;
                     totalI += item.interest;
 
                     if (item.isPrepay || (item.note && item.note.includes('⚡'))) {
                         totalExtra += item.payment;
                     }
-                    if (item.loanId === 1 || (item.loanName && item.loanName.includes('บ้าน'))) {
+                    if (loanPaidMap[item.loanId] ? loanPaidMap[item.loanId].isHome : isHomeLoan({ name: item.loanName })) {
                         totalHomeInterest += item.interest;
                     }
                     if (loanPaidMap[item.loanId]) {
                         loanPaidMap[item.loanId].principalPaid += item.principalPaid;
+                        loanPaidMap[item.loanId].increased += logIncrease(item);
                     }
                 }
             });
@@ -3097,7 +3297,7 @@
                     const l = loanPaidMap[k];
                     const endP = l.currentP;
                     const paid = l.principalPaid;
-                    const startP = endP + paid;
+                    const startP = endP + paid - l.increased;
                     const dropPct = startP > 0 ? ((paid / startP) * 100).toFixed(1) : '0.0';
 
                     const tr = document.createElement('tr');
@@ -3214,7 +3414,7 @@
             const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(currentManifestJSON());
             const dl = document.createElement('a');
             dl.setAttribute("href", dataStr);
-            dl.setAttribute("download", `debt_tracker_backup_${new Date().toISOString().split('T')[0]}.json`);
+            dl.setAttribute("download", `debt_tracker_backup_${localISO()}.json`);
             dl.click();
             showToast("ดาวน์โหลดไฟล์สำรองข้อมูลเรียบร้อย");
         };
@@ -3223,7 +3423,7 @@
             saveProfilesManifest();
             const jsonText = currentManifestJSON();
             try {
-                const file = new File([jsonText], `loan_tracker_backup_${new Date().toISOString().split('T')[0]}.json`, { type: 'application/json' });
+                const file = new File([jsonText], `loan_tracker_backup_${localISO()}.json`, { type: 'application/json' });
 
                 if (navigator.canShare && navigator.canShare({ files: [file] })) {
                     navigator.share({
@@ -3247,11 +3447,11 @@
             reader.onload = function(e) {
                 try {
                     const parsed = JSON.parse(e.target.result);
-                    if (parsed && parsed.profiles) {
-                        window.profilesStore = parsed.profiles;
-                        window.activeProfileId = parsed.activeProfileId || Object.keys(parsed.profiles)[0];
+                    const imported = parsed && parsed.profiles ? sanitizeProfiles(parsed.profiles) : {};
+                    if (Object.keys(imported).length > 0) {
+                        window.profilesStore = imported;
+                        applyProfile(imported[parsed.activeProfileId] ? parsed.activeProfileId : Object.keys(imported)[0], false);
                         const saved = saveProfilesManifest();
-                        applyProfile(window.activeProfileId, false);
                         closeBackupModal();
                         if (saved) showToast("กู้คืนข้อมูลสำเร็จเรียบร้อย");
                     } else {
@@ -3274,12 +3474,13 @@
             document.getElementById('edit-sched-total-pay').value = row.pay.toFixed(2);
             document.getElementById('edit-sched-interest').value = row.interest.toFixed(2);
             document.getElementById('edit-sched-principal').value = row.principal.toFixed(2);
-            document.getElementById('edit-sched-note').value = row.note || '';
+            const existing = window.scheduleOverrides[idx];
+            document.getElementById('edit-sched-note').value = existing?.note || '';
 
             const checkbox = document.getElementById('edit-sched-use-manual-split');
             if (checkbox) {
-                checkbox.checked = row.isOverridden;
-                toggleManualSplitInputs(row.isOverridden);
+                checkbox.checked = !!existing?.manualSplit;
+                toggleManualSplitInputs(checkbox.checked);
             }
 
             const modal = document.getElementById('edit-schedule-month-modal');
@@ -3425,7 +3626,7 @@
 
         /* --- 13. APP ENTRYPOINT --- */
         window.addEventListener('DOMContentLoaded', () => {
-            const today = new Date().toISOString().split('T')[0];
+            const today = localISO();
             const payDateEl = document.getElementById('pay-date');
             if (payDateEl) payDateEl.value = today;
 
