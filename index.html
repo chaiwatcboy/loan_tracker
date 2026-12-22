@@ -82,7 +82,7 @@
 
     <header class="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-xs no-print">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="flex items-center justify-between h-16 gap-3">
+            <div class="flex flex-wrap sm:flex-nowrap items-center justify-between py-2 sm:py-0 sm:h-16 gap-2 sm:gap-3">
                 
                 <!-- Logo & Brand -->
                 <div class="flex items-center gap-3 min-w-0">
@@ -101,12 +101,12 @@
                 </div>
 
                 <!-- Action Toolbars & Profile Dropdown -->
-                <div class="flex items-center gap-1.5 sm:gap-2">
+                <div class="flex items-center justify-between sm:justify-end gap-1 sm:gap-2 w-full sm:w-auto">
                     
                     <!-- Profile Switcher Dropdown -->
                     <div class="flex items-center bg-slate-100 rounded-xl p-1 border border-slate-200">
                         <i class="ph-bold ph-user text-slate-500 ml-1.5 mr-1 text-sm"></i>
-                        <select id="profile-select" onchange="switchProfile(this.value)" class="bg-transparent text-xs font-semibold text-slate-700 focus:outline-none pr-2 cursor-pointer max-w-[110px] sm:max-w-[150px] truncate">
+                        <select id="profile-select" onchange="switchProfile(this.value)" class="bg-transparent text-xs font-semibold text-slate-700 focus:outline-none pr-2 cursor-pointer max-w-[84px] sm:max-w-[150px] truncate">
                             <option value="default">โปรไฟล์ของฉัน</option>
                         </select>
                         <button type="button" onclick="openRenameProfileModal()" class="p-1 hover:bg-white rounded-lg text-slate-500 hover:text-slate-800 transition" title="เปลี่ยนชื่อโปรไฟล์">
@@ -118,7 +118,6 @@
                     <button type="button" onclick="openNewProfileModal(true)" class="px-2.5 sm:px-3 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-xs font-bold transition flex items-center gap-1.5 shadow-sm shadow-indigo-200 active:scale-95" title="สร้างโปรไฟล์ใหม่">
                         <i class="ph-bold ph-plus-circle text-sm"></i>
                         <span class="hidden sm:inline">+ สร้างโปรไฟล์ใหม่</span>
-                        <span class="sm:hidden">+ เพิ่ม</span>
                     </button>
 
                     <!-- Monthly Report Button -->
@@ -208,6 +207,15 @@
                 </div>
             </div>
 
+        </div>
+
+        <!-- Smart Assistant (Dynamically Rendered) -->
+        <div id="smart-insights" class="hidden bg-white rounded-2xl border border-indigo-200 p-4 sm:p-5 shadow-xs no-print">
+            <h3 class="text-sm font-bold text-slate-900 flex items-center gap-2">
+                <i class="ph-bold ph-sparkle text-indigo-600"></i>
+                <span>ผู้ช่วยอัจฉริยะ</span>
+            </h3>
+            <div id="smart-insights-list" class="mt-3 grid grid-cols-1 md:grid-cols-2 gap-3"></div>
         </div>
 
         <!-- Loans Grid Container (Dynamically Rendered) -->
@@ -452,7 +460,7 @@
 
                 <!-- Retention / Refinance Settings -->
                 <div class="flex items-center gap-2 flex-wrap">
-                    <span class="text-xs font-semibold text-slate-600">ดอกเบี้ยหลังปีที่ 3:</span>
+                    <span class="text-xs font-semibold text-slate-600">ดอกเบี้ยบ้านหลังครบรอบ 3 ปี:</span>
                     <button type="button" onclick="setQuickRetentionRate(2.99)" class="px-2 py-1 rounded-lg text-xs font-bold border border-slate-200 hover:bg-slate-100 transition">2.99%</button>
                     <button type="button" onclick="setQuickRetentionRate(3.20)" class="px-2 py-1 rounded-lg text-xs font-bold border border-indigo-300 bg-indigo-50 text-indigo-700 transition">3.20% (เฉลี่ย)</button>
                     <button type="button" onclick="setQuickRetentionRate(3.50)" class="px-2 py-1 rounded-lg text-xs font-bold border border-slate-200 hover:bg-slate-100 transition">3.50%</button>
@@ -995,13 +1003,51 @@
                 </div>
                 <label class="flex items-center gap-2 text-xs font-semibold text-slate-700">
                     <input type="checkbox" id="direct-edit-is-home" class="rounded text-indigo-600 focus:ring-0">
-                    <span>เป็นสินเชื่อบ้าน (ใช้คิดลดหย่อนภาษีและดอกเบี้ยหลังปีที่ 3)</span>
+                    <span>เป็นสินเชื่อบ้าน (ใช้คิดลดหย่อนภาษีและรอบปรับดอกเบี้ยทุก 3 ปี)</span>
                 </label>
             </div>
 
             <div class="flex items-center justify-end gap-2 pt-2">
                 <button type="button" onclick="closeDirectEditModal()" class="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-semibold transition">ยกเลิก</button>
                 <button type="button" onclick="saveDirectLoanEdit()" class="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-xs font-bold transition shadow-xs active:scale-95">บันทึกยอดตรงแอป</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL: Add / Edit Contract -->
+    <div id="contract-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-lg w-full p-5 sm:p-6 shadow-2xl space-y-4 max-h-[90vh] overflow-y-auto">
+            <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+                <h3 id="contract-modal-title" class="text-base font-bold text-slate-900">แก้ข้อมูลสัญญา</h3>
+                <button type="button" onclick="closeContractModal()" class="text-slate-400 hover:text-slate-600 p-1" aria-label="ปิด"><i class="ph-bold ph-x text-lg"></i></button>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div class="sm:col-span-2"><label class="block text-xs font-semibold text-slate-700 mb-1" for="contract-name">ชื่อสัญญา</label><input type="text" id="contract-name" maxlength="80" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-sm font-semibold text-slate-900 focus:bg-white focus:border-indigo-500 focus:outline-none"></div>
+                <div id="contract-principal-box"><label class="block text-xs font-semibold text-slate-700 mb-1" for="contract-principal">เงินต้นคงเหลือ (บาท)</label><input type="number" min="0" step="0.01" id="contract-principal" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-sm font-semibold text-slate-900 focus:bg-white focus:border-indigo-500 focus:outline-none"></div>
+                <div id="contract-lastpaid-box"><label class="block text-xs font-semibold text-slate-700 mb-1" for="contract-last-paid">วันที่จ่ายล่าสุด</label><input type="date" id="contract-last-paid" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-sm font-semibold text-slate-900 focus:bg-white focus:border-indigo-500 focus:outline-none"></div>
+                <div><label class="block text-xs font-semibold text-slate-700 mb-1" for="contract-rate">ดอกเบี้ยปัจจุบัน (% ต่อปี)</label><input type="number" min="0" max="100" step="0.01" id="contract-rate" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-sm font-semibold text-slate-900 focus:bg-white focus:border-indigo-500 focus:outline-none"></div>
+                <div><label class="block text-xs font-semibold text-slate-700 mb-1" for="contract-min-pay">ค่างวดขั้นต่ำ (บาท/เดือน)</label><input type="number" min="0" step="0.01" id="contract-min-pay" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-sm font-semibold text-slate-900 focus:bg-white focus:border-indigo-500 focus:outline-none"></div>
+                <div class="sm:col-span-2"><label class="block text-xs font-semibold text-slate-700 mb-1" for="contract-start">วันเริ่มสัญญา / วันรีไฟแนนซ์ล่าสุด</label><input type="date" id="contract-start" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-sm font-semibold text-slate-900 focus:bg-white focus:border-indigo-500 focus:outline-none">
+                    <p class="text-[11px] text-slate-500 mt-1">ใช้นับปีของสัญญาและรอบปรับดอกเบี้ยทุก 3 ปี</p></div>
+            </div>
+            <label class="flex items-center gap-2 text-xs font-semibold text-slate-700">
+                <input type="checkbox" id="contract-is-home" class="rounded text-indigo-600 focus:ring-0"><span>เป็นสินเชื่อบ้าน (ใช้คิดลดหย่อนภาษีและรอบปรับดอกเบี้ยทุก 3 ปี)</span>
+            </label>
+            <div class="p-3 bg-slate-50 rounded-xl border border-slate-200 space-y-2">
+                <div class="flex items-center justify-between gap-2">
+                    <span class="text-xs font-bold text-slate-800">ดอกเบี้ยขั้นบันได (ถ้ามี)</span>
+                    <button type="button" onclick="addContractStep()" class="px-2.5 py-1.5 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 rounded-lg text-xs font-bold transition">+ เพิ่มช่วง</button>
+                </div>
+                <p class="text-[11px] text-slate-500">เช่น ตั้งแต่ปีที่ 1 = 2.50%, ปีที่ 2 = 3.00%, ปีที่ 4 = 5.50% ถ้ากรอก ระบบจะใช้แทนดอกเบี้ยปัจจุบันตามวันที่จริง</p>
+                <div id="contract-steps" class="space-y-2"></div>
+            </div>
+            <p id="contract-error" class="text-xs font-semibold text-rose-600" role="alert"></p>
+            <div class="flex items-center justify-between gap-2">
+                <button type="button" id="contract-delete-btn" onclick="confirmDeleteContract()" class="px-3 py-2 text-rose-600 hover:bg-rose-50 rounded-xl text-xs font-bold transition">ลบสัญญา</button>
+                <div class="flex items-center gap-2 ml-auto">
+                    <button type="button" onclick="closeContractModal()" class="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-semibold transition">ยกเลิก</button>
+                    <button type="button" onclick="saveContract()" class="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-xs font-bold transition">บันทึกสัญญา</button>
+                </div>
             </div>
         </div>
     </div>
@@ -1128,6 +1174,57 @@
             return /บ้าน|คอนโด|ที่อยู่อาศัย|home|mortgage/i.test(loan.name || '');
         }
 
+        /* --- อัตราดอกเบี้ยตามเวลา ---
+           rateSteps: [{ year: 1, rate: 2.5 }, ...] = อัตราตั้งแต่ปีที่ N ของสัญญา นับจาก startDate */
+        function addMonthsISO(iso, months) {
+            const [y, m, d] = iso.split('-').map(Number);
+            const last = new Date(Date.UTC(y, m - 1 + months + 1, 0)).getUTCDate();
+            return new Date(Date.UTC(y, m - 1 + months, Math.min(d, last))).toISOString().split('T')[0];
+        }
+        function hasRateSteps(loan) {
+            return !!(loan.startDate && loan.rateSteps && loan.rateSteps.length);
+        }
+        function rateSchedule(loan) {
+            if (!hasRateSteps(loan)) return [];
+            return loan.rateSteps.map(x => ({ from: addMonthsISO(loan.startDate, (x.year - 1) * 12), rate: x.rate }))
+                .sort((a, b) => a.from.localeCompare(b.from));
+        }
+        function rateAt(loan, iso) {
+            const steps = rateSchedule(loan);
+            if (!steps.length) return loan.rate;
+            return steps.reduce((rate, x) => x.from <= iso ? x.rate : rate, steps[0].rate);
+        }
+        // ดอกเบี้ยรายวันระหว่างสองวัน แยกช่วงให้เมื่ออัตราเปลี่ยนกลางงวด
+        function interestBetween(loan, fromISO, toISO) {
+            const cuts = rateSchedule(loan).map(x => x.from).filter(d => d > fromISO && d < toISO);
+            const points = [fromISO, ...cuts, toISO];
+            let total = 0;
+            for (let i = 0; i < points.length - 1; i++) {
+                total += loan.principal * (rateAt(loan, points[i]) / 100) * Math.max(0, daysBetween(points[i], points[i + 1])) / 365;
+            }
+            return total;
+        }
+        // วันครบรอบ 3 ปีถัดไปหลังวันนี้ (รอบขอลดดอก / รีไฟแนนซ์)
+        function nextRefixDate(loan) {
+            if (!isHomeLoan(loan) || !loan.startDate) return '';
+            const now = localISO();
+            for (let m = 36; m <= 1200; m += 36) {
+                const d = addMonthsISO(loan.startDate, m);
+                if (d > now) return d;
+            }
+            return '';
+        }
+        // เดือนที่เริ่มใช้อัตราหลังครบรอบ 3 ปี ('' = ไม่ใช้ เพราะผู้ใช้กำหนดอัตราช่วงนั้นไว้แล้ว)
+        function customRateMonth(loan) {
+            if (!isHomeLoan(loan)) return '';
+            if (!loan.startDate) return addMonthsISO(localISO().slice(0, 7) + '-01', 36).slice(0, 7);
+            const refix = nextRefixDate(loan);
+            return !refix || rateSchedule(loan).some(x => x.from >= refix) ? '' : refix.slice(0, 7);
+        }
+        function syncCurrentRates(loans) {
+            loans.forEach(l => { if (hasRateSteps(l)) l.rate = rateAt(l, localISO()); });
+        }
+
         // ยอดหนี้ที่เพิ่มขึ้นจากการปรับยอด (รองรับรายการเก่าที่เคยลงเป็นยอดชำระ)
         function logIncrease(item) {
             if (item.balanceIncrease) return item.balanceIncrease;
@@ -1166,7 +1263,9 @@
                         ...l, id, name: text(l.name, `สัญญาที่ ${i + 1}`), rate: pos(l.rate), principal,
                         initialPrincipal: pos(l.initialPrincipal, principal), minPay: pos(l.minPay),
                         accruedInterest: pos(l.accruedInterest), lastPaidDate: date(l.lastPaidDate),
-                        icon: /^[a-z0-9-]+$/.test(l.icon) ? l.icon : 'ph-wallet', color: text(l.color)
+                        icon: /^[a-z0-9-]+$/.test(l.icon) ? l.icon : 'ph-wallet', color: text(l.color),
+                        startDate: date(l.startDate),
+                        rateSteps: list(l.rateSteps).map(x => ({ year: parseInt(x.year) || 0, rate: pos(x.rate) })).filter(x => x.year >= 1 && x.year <= 40)
                     };
                     if (typeof l.isHome !== 'boolean') delete loan.isHome;
                     return loan;
@@ -1456,6 +1555,7 @@
 
             window.planOwnerName = p.name || "โปรไฟล์ของฉัน";
             window.loans = p.loans || [];
+            syncCurrentRates(window.loans);
             window.historyLogs = p.historyLogs || [];
             currentStrategy = p.strategy || 'avalanche';
             customRetentionRate = p.retentionRate || 3.20;
@@ -1653,7 +1753,7 @@
                                 <div class="min-w-0 flex-1">
                                     <h4 class="font-bold text-slate-900 text-sm truncate">${escapeHtml(loan.name)}</h4>
                                     <div class="flex items-center gap-2 text-xs text-slate-500">
-                                        <span>ดอกเบี้ย: <strong class="text-slate-800">${loan.rate}%</strong></span>
+                                        <span>ดอกเบี้ย${hasRateSteps(loan) ? 'ขั้นบันได' : ''}: <strong class="text-slate-800">${loan.rate}%</strong></span>
                                         <span>•</span>
                                         <span>ขั้นต่ำ: <strong>${formatNumber(loan.minPay)} บ.</strong></span>
                                     </div>
@@ -1686,10 +1786,13 @@
                             </div>
                         </div>
 
-                        <div class="mt-5 pt-3 flex items-center gap-2">
-                            <button type="button" onclick="openDirectEditModal(${loan.id})" class="flex-1 py-2 px-2 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold rounded-xl transition flex items-center justify-center gap-1 active:scale-95" title="ปรับตัวเลขให้ตรงแอปธนาคาร">
+                        <div class="mt-5 pt-3 flex items-center gap-1.5 whitespace-nowrap">
+                            <button type="button" onclick="openContractModal(${loan.id})" class="py-2 px-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold rounded-xl transition" title="แก้ข้อมูลสัญญา" aria-label="แก้ข้อมูลสัญญา">
+                            <i class="ph-bold ph-gear-six"></i><span class="ml-1">สัญญา</span>
+                        </button>
+                        <button type="button" onclick="openDirectEditModal(${loan.id})" class="flex-1 py-2 px-2 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold rounded-xl transition flex items-center justify-center gap-1 active:scale-95" title="ปรับตัวเลขให้ตรงแอปธนาคาร">
                                 <i class="ph-bold ph-pencil-simple"></i>
-                                <span>แก้ตรงแอป</span>
+                                <span>ปรับยอด</span>
                             </button>
                             <button type="button" onclick="quickSelectPay(${loan.id}, 'normal')" class="py-2 px-2.5 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-semibold rounded-xl transition flex items-center justify-center gap-1 active:scale-95" title="จ่ายค่างวดปกติ">
                                 <i class="ph-bold ph-arrow-down"></i>
@@ -1704,6 +1807,10 @@
                 `;
             });
 
+            cardsHtml += `
+                <button type="button" onclick="openContractModal(null)" class="rounded-2xl border-2 border-dashed border-slate-300 hover:border-indigo-400 hover:bg-indigo-50/40 p-5 text-sm font-bold text-slate-600 hover:text-indigo-700 transition flex items-center justify-center gap-2">
+                    <i class="ph-bold ph-plus-circle text-lg"></i><span>เพิ่มสัญญาหนี้</span>
+                </button>`;
             container.innerHTML = cardsHtml;
             renderBudgetComparisonMatrix();
             calculateReverseTargetPayoff();
@@ -1907,7 +2014,9 @@
                 days = diffDays > 0 ? diffDays : (accrued > 0 ? 0 : 30);
             }
 
-            const calculatedInterest = accrued + (loan.principal * (loan.rate / 100) * days) / 365;
+            const calculatedInterest = accrued + (loan.lastPaidDate && daysBetween(loan.lastPaidDate, payDateVal) > 0
+                ? interestBetween(loan, loan.lastPaidDate, payDateVal)
+                : (loan.principal * (rateAt(loan, payDateVal) / 100) * days) / 365);
             const displayEl = document.getElementById('calculated-interest-display');
             if (displayEl) displayEl.innerText = `${formatMoney(calculatedInterest)} (${days} วัน${accrued > 0 ? ` + ดอกค้างก่อนโปะ ${formatMoney(accrued)}` : ''})`;
 
@@ -1937,7 +2046,7 @@
                     onPayAmountInput('1000.00');
                 }
             }
-            window.scrollTo({ top: 380, behavior: 'smooth' });
+            document.getElementById('pay-loan-select')?.scrollIntoView?.({ behavior: 'smooth', block: 'center' });
         };
 
         window.handlePaymentSubmit = function(e) {
@@ -1993,7 +2102,7 @@
                 // โปะไม่ได้จ่ายดอกเบี้ย: เก็บดอกที่เดินมาถึงวันโปะไว้คิดในงวดถัดไป
                 const accruedDays = loan.lastPaidDate ? daysBetween(loan.lastPaidDate, payDate) : 0;
                 if (accruedDays > 0) {
-                    loan.accruedInterest = (loan.accruedInterest || 0) + (loan.principal * (loan.rate / 100) * accruedDays) / 365;
+                    loan.accruedInterest = (loan.accruedInterest || 0) + interestBetween(loan, loan.lastPaidDate, payDate);
                 }
                 if (!loan.lastPaidDate || accruedDays > 0) loan.lastPaidDate = payDate;
             } else {
@@ -2137,7 +2246,8 @@
             const simLoans = window.loans.map(l => ({
                 id: l.id,
                 name: l.name,
-                isHome: isHomeLoan(l),
+                source: l,
+                customFrom: customRateMonth(l),
                 rate: l.rate,
                 principal: l.principal,
                 arrears: 0, // ดอกเบี้ยค้างชำระ แยกจากเงินต้น ไม่คิดดอกซ้อนดอก
@@ -2158,12 +2268,12 @@
                 const simDate = new Date(startDate.getFullYear(), startDate.getMonth() + monthCount, 1);
                 const dateStr = simDate.toLocaleDateString('th-TH', { month: 'short', year: 'numeric' });
 
-                // Check post-year 3 retention interest rate (from month 37 onwards)
-                if (monthCount > 36) {
-                    simLoans.forEach(l => {
-                        if (l.isHome) l.rate = customRate;
-                    });
-                }
+                // อัตราของงวดนี้: ขั้นบันไดตามสัญญา หรืออัตราหลังครบรอบ 3 ปีของหนี้บ้าน (ดอกเดินในเดือนก่อนวันจ่าย)
+                const accrualDate = new Date(startDate.getFullYear(), startDate.getMonth() + monthCount - 1, 1);
+                const accrualMonth = `${accrualDate.getFullYear()}-${String(accrualDate.getMonth() + 1).padStart(2, '0')}`;
+                simLoans.forEach(l => {
+                    l.rate = l.customFrom && accrualMonth >= l.customFrom ? customRate : rateAt(l.source, accrualMonth + '-28');
+                });
 
                 const startBalanceAll = totalOwed();
                 const manualOverride = window.scheduleOverrides ? window.scheduleOverrides[monthCount] : null;
@@ -2294,6 +2404,7 @@
             if (sim.monthlySchedule.length === 0) {
                 tbody.innerHTML = `<tr><td colspan="8" class="py-8 text-center text-xs text-slate-400">ยังไม่มีข้อมูลสัญญาหนี้สำหรับจำลอง</td></tr>`;
                 renderPayoffChart(sim.monthlySchedule, baseSim.monthlySchedule);
+                renderSmartInsights(sim, currentBudgetVal);
                 return;
             }
 
@@ -2351,6 +2462,7 @@
             });
 
             renderPayoffChart(sim.monthlySchedule, baseSim.monthlySchedule);
+            renderSmartInsights(sim, currentBudgetVal);
         };
 
         window.toggleScheduleView = function() {
@@ -2520,7 +2632,7 @@
             if (input) input.value = amt;
             if (slider) slider.value = amt;
             renderAmortizationSchedule();
-            window.scrollTo({ top: 900, behavior: 'smooth' });
+            document.getElementById('schedule-budget-input')?.scrollIntoView?.({ behavior: 'smooth', block: 'center' });
         };
 
         window.onScheduleBudgetSlider = function(val) {
@@ -2867,7 +2979,7 @@
                     </div>
                     <label class="flex items-center gap-2 text-[11px] font-semibold text-slate-600">
                         <input type="checkbox" id="draft-home-${idx}" ${isHomeLoan(loan) ? 'checked' : ''} onchange="updateDraftLoan(${idx}, 'isHome', this.checked)" class="rounded text-indigo-600 focus:ring-0">
-                        <span>เป็นสินเชื่อบ้าน (ใช้คิดลดหย่อนภาษีและดอกเบี้ยหลังปีที่ 3)</span>
+                        <span>เป็นสินเชื่อบ้าน (ใช้คิดลดหย่อนภาษีและรอบปรับดอกเบี้ยทุก 3 ปี)</span>
                     </label>
                 `;
                 container.appendChild(row);
@@ -3409,6 +3521,211 @@
             return JSON.stringify({ activeProfileId: window.activeProfileId, profiles: window.profilesStore });
         }
 
+        const LAST_BACKUP_KEY = 'loan_tracker_last_backup';
+        function markBackupDone() {
+            try { localStorage.setItem(LAST_BACKUP_KEY, localISO()); } catch (e) { console.warn(e); }
+            renderAmortizationSchedule();
+        }
+        function lastBackupDate() {
+            try {
+                const v = localStorage.getItem(LAST_BACKUP_KEY);
+                return /^\d{4}-\d{2}-\d{2}$/.test(v) ? v : '';
+            } catch (e) { return ''; }
+        }
+
+        /* --- ผู้ช่วยอัจฉริยะ: คำนวณจากข้อมูลในเครื่องล้วน ๆ ไม่ส่งออกไปไหน --- */
+        function thaiDate(iso) {
+            return new Date(iso + 'T00:00:00').toLocaleDateString('th-TH', { day: 'numeric', month: 'short', year: 'numeric' });
+        }
+
+        function buildInsights(sim, budget) {
+            const out = [];
+            const now = localISO();
+            const active = (window.loans || []).filter(l => l.principal > 0);
+            if (!active.length) return out;
+            const add = (level, icon, title, text, label = '', action = '') => out.push({ level, icon, title, text, label, action });
+
+            active.forEach(l => {
+                const monthly = l.principal * (l.rate / 100) / 12;
+                if (l.minPay > 0 && l.minPay < monthly) {
+                    add(0, 'ph-warning', `${l.name}: ค่างวดไม่พอดอกเบี้ย`, `ดอกเบี้ยเดือนละประมาณ ${formatMoney(monthly)} แต่ค่างวดขั้นต่ำ ${formatMoney(l.minPay)} ถ้าจ่ายเท่านี้หนี้จะไม่ลด`, 'ตรวจสัญญา', `openContractModal(${l.id})`);
+                }
+                const days = l.lastPaidDate ? daysBetween(l.lastPaidDate, now) : 0;
+                if (days > 35) {
+                    add(1, 'ph-calendar-x', `${l.name}: ไม่มีรายการมา ${days} วัน`, `ดอกเบี้ยสะสมประมาณ ${formatMoney((l.accruedInterest || 0) + interestBetween(l, l.lastPaidDate, now))} ถ้าจ่ายแล้วอย่าลืมบันทึก`, 'บันทึกการจ่าย', `quickSelectPay(${l.id}, 'normal')`);
+                }
+                const next = rateSchedule(l).find(x => x.from > now && x.rate !== l.rate);
+                if (next && daysBetween(now, next.from) <= 120) {
+                    const change = l.principal * ((next.rate - l.rate) / 100) / 12;
+                    add(1, 'ph-trend-up', `${l.name}: ดอกเบี้ยจะเปลี่ยนเป็น ${next.rate}%`, `เริ่ม ${thaiDate(next.from)} จาก ${l.rate}% ดอกเบี้ย${change >= 0 ? 'เพิ่ม' : 'ลด'}ประมาณ ${formatMoney(Math.abs(change))} ต่อเดือน`);
+                }
+                const refix = nextRefixDate(l);
+                if (refix && daysBetween(now, refix) <= 120) {
+                    add(1, 'ph-handshake', `${l.name}: ใกล้ครบรอบ 3 ปี`, `ครบวันที่ ${thaiDate(refix)} เป็นช่วงที่ควรเทียบการขอลดดอกเบี้ยกับธนาคารเดิมและการรีไฟแนนซ์ ตรวจเงื่อนไขในสัญญาก่อน`);
+                }
+                if (isHomeLoan(l) && !l.startDate) {
+                    add(3, 'ph-target', `${l.name}: เพิ่มวันเริ่มสัญญา`, 'ตอนนี้แผนเดาว่าดอกเบี้ยเปลี่ยนใน 3 ปีนับจากวันนี้ ใส่วันเริ่มสัญญาแล้วแผนจะตรงขึ้น', 'ใส่วันเริ่มสัญญา', `openContractModal(${l.id})`);
+                }
+            });
+
+            const more = simulatePayoffScenario(budget + 1000);
+            if (sim.finished && more.finished) {
+                const months = sim.months - more.months;
+                const saved = sim.totalInterest - more.totalInterest;
+                if (months > 0 && saved > 0) {
+                    add(2, 'ph-rocket-launch', 'เพิ่มอีกเดือนละ 1,000 บาท', `ปิดหนี้เร็วขึ้น ${months} เดือน และลดดอกเบี้ยประมาณ ${formatMoney(saved)} เทียบกับแผนที่เลือกอยู่`, 'ลองแผนนี้', `setQuickBudget(${budget + 1000})`);
+                }
+            } else if (!sim.finished) {
+                add(0, 'ph-warning', 'แผนนี้ปิดหนี้ไม่ได้ใน 40 ปี', 'ยอดผ่อนที่เลือกตัดเงินต้นช้าเกินไป ลองเพิ่มยอดผ่อนในตารางจำลอง');
+            }
+
+            const backup = lastBackupDate();
+            const age = backup ? daysBetween(backup, now) : null;
+            if (age === null || age > 30) {
+                add(2, 'ph-cloud-arrow-down', age === null ? 'ยังไม่มีบันทึกการสำรองข้อมูล' : `ไม่ได้สำรองข้อมูลมา ${age} วัน`, 'ข้อมูลอยู่ในเบราว์เซอร์เครื่องนี้เท่านั้น ถ้าล้างเบราว์เซอร์หรือเปลี่ยนเครื่องจะหาย', 'สำรองตอนนี้', 'openBackupModal()');
+            }
+            return out.sort((a, b) => a.level - b.level).slice(0, 6);
+        }
+
+        function renderSmartInsights(sim, budget) {
+            const box = document.getElementById('smart-insights');
+            const listEl = document.getElementById('smart-insights-list');
+            if (!box || !listEl) return;
+            const items = buildInsights(sim, budget);
+            box.classList.toggle('hidden', items.length === 0);
+            const tone = ['border-rose-200 bg-rose-50 text-rose-700', 'border-amber-200 bg-amber-50 text-amber-700', 'border-indigo-200 bg-indigo-50 text-indigo-700', 'border-slate-200 bg-slate-50 text-slate-600'];
+            listEl.innerHTML = items.map(x => `
+                <div class="rounded-xl border p-3 flex gap-3 ${tone[x.level]}">
+                    <i class="ph-bold ${x.icon} text-xl flex-shrink-0"></i>
+                    <div class="min-w-0">
+                        <div class="text-xs font-bold text-slate-900">${escapeHtml(x.title)}</div>
+                        <p class="text-xs text-slate-600 mt-0.5">${escapeHtml(x.text)}</p>
+                        ${x.action ? `<button type="button" onclick="${escapeHtml(x.action)}" class="mt-2 px-3 py-1.5 bg-white border border-slate-200 hover:bg-slate-50 text-slate-800 rounded-lg text-xs font-bold transition">${escapeHtml(x.label)}</button>` : ''}
+                    </div>
+                </div>`).join('');
+        }
+
+        /* --- เพิ่ม / แก้ / ลบสัญญา --- */
+        let editingContractId = null;
+        let contractStepsDraft = [];
+
+        window.openContractModal = function(loanId) {
+            const loan = loanId === null ? null : (window.loans || []).find(l => l.id === loanId);
+            if (loanId !== null && !loan) return;
+            editingContractId = loanId;
+            const set = (id, v) => { document.getElementById(id).value = v; };
+            document.getElementById('contract-modal-title').innerText = loan ? 'แก้ข้อมูลสัญญา' : 'เพิ่มสัญญาหนี้';
+            set('contract-name', loan ? loan.name : '');
+            set('contract-principal', loan ? loan.principal : '');
+            set('contract-last-paid', loan ? loan.lastPaidDate : localISO(30));
+            set('contract-rate', loan ? loan.rate : '');
+            set('contract-min-pay', loan ? loan.minPay : '');
+            set('contract-start', loan ? (loan.startDate || '') : '');
+            document.getElementById('contract-is-home').checked = isHomeLoan(loan);
+            // ยอดและวันจ่ายของสัญญาเดิมแก้ผ่าน "ปรับยอด" เพื่อให้มีประวัติ
+            ['contract-principal-box', 'contract-lastpaid-box'].forEach(id => document.getElementById(id).classList.toggle('hidden', !!loan));
+            document.getElementById('contract-delete-btn').classList.toggle('hidden', !loan);
+            document.getElementById('contract-error').innerText = '';
+            contractStepsDraft = loan ? (loan.rateSteps || []).map(x => ({ ...x })) : [];
+            renderContractSteps();
+            const modal = document.getElementById('contract-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        };
+
+        window.closeContractModal = function() {
+            const modal = document.getElementById('contract-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        };
+
+        function renderContractSteps() {
+            document.getElementById('contract-steps').innerHTML = contractStepsDraft.map((x, i) => `
+                <div class="flex items-center gap-2 text-xs font-semibold text-slate-700">
+                    <span class="whitespace-nowrap">ตั้งแต่ปีที่</span>
+                    <input type="number" min="1" max="40" step="1" value="${x.year}" aria-label="ปีที่เริ่ม" oninput="updateContractStep(${i}, 'year', this.value)" class="w-14 bg-white border border-slate-200 rounded-lg px-2 py-1.5 text-right">
+                    <input type="number" min="0" max="100" step="0.01" value="${x.rate}" aria-label="ดอกเบี้ย" oninput="updateContractStep(${i}, 'rate', this.value)" class="w-20 bg-white border border-slate-200 rounded-lg px-2 py-1.5 text-right">
+                    <span>%</span>
+                    <button type="button" onclick="removeContractStep(${i})" class="ml-auto px-2 py-1.5 text-rose-600 hover:bg-rose-50 rounded-lg font-bold">ลบ</button>
+                </div>`).join('');
+        }
+
+        window.addContractStep = function() {
+            const last = contractStepsDraft[contractStepsDraft.length - 1];
+            contractStepsDraft.push({ year: last ? (parseInt(last.year) || 0) + 1 : 1, rate: last ? last.rate : (document.getElementById('contract-rate').value || '') });
+            renderContractSteps();
+        };
+        window.updateContractStep = function(i, field, val) {
+            if (contractStepsDraft[i]) contractStepsDraft[i][field] = val;
+        };
+        window.removeContractStep = function(i) {
+            contractStepsDraft.splice(i, 1);
+            renderContractSteps();
+        };
+
+        function refreshAfterContractChange() {
+            syncCurrentRates(window.loans);
+            const saved = saveProfilesManifest();
+            updateLoanDropdowns();
+            renderOverview();
+            renderHistoryTable();
+            renderAmortizationSchedule();
+            return saved;
+        }
+
+        window.saveContract = function() {
+            const val = id => document.getElementById(id).value;
+            const fail = msg => { document.getElementById('contract-error').innerText = msg; };
+            const isNew = editingContractId === null;
+            const name = val('contract-name').trim();
+            const rate = parseFloat(val('contract-rate'));
+            const minPay = parseFloat(val('contract-min-pay'));
+            const startDate = val('contract-start');
+            const isHome = document.getElementById('contract-is-home').checked;
+            const steps = contractStepsDraft.map(x => ({ year: Number(x.year), rate: parseFloat(x.rate) }));
+
+            if (!name) return fail('กรุณากรอกชื่อสัญญา');
+            if (steps.some(x => !Number.isInteger(x.year) || x.year < 1 || x.year > 40 || !(x.rate >= 0 && x.rate <= 100))) return fail('ดอกเบี้ยขั้นบันได: ปีต้องเป็นจำนวนเต็ม 1–40 และดอกเบี้ย 0–100%');
+            if (new Set(steps.map(x => x.year)).size !== steps.length) return fail('ดอกเบี้ยขั้นบันไดมีปีซ้ำกัน');
+            if (steps.length && !startDate) return fail('ดอกเบี้ยขั้นบันไดต้องมีวันเริ่มสัญญา');
+            if (startDate && startDate > localISO()) return fail('วันเริ่มสัญญาต้องไม่เกินวันนี้');
+            if (!steps.length && !(rate >= 0 && rate <= 100)) return fail('กรุณากรอกดอกเบี้ย 0–100%');
+            if (!(minPay >= 0)) return fail('กรุณากรอกค่างวดขั้นต่ำ');
+            steps.sort((a, b) => a.year - b.year);
+            const fields = { name, minPay, startDate, isHome, rateSteps: steps };
+            if (rate >= 0 && rate <= 100) fields.rate = rate;
+
+            if (isNew) {
+                const principal = parseFloat(val('contract-principal'));
+                if (!(principal > 0)) return fail('กรุณากรอกเงินต้นมากกว่า 0 บาท');
+                const lastPaidDate = val('contract-last-paid') || localISO(30);
+                if (lastPaidDate > localISO()) return fail('วันที่จ่ายล่าสุดต้องไม่เกินวันนี้');
+                // ไม่ใช้รหัสซ้ำกับสัญญาที่เคยลบ เพื่อไม่ให้ประวัติปนกัน
+                const id = Math.max(0, ...window.loans.map(l => l.id), ...window.historyLogs.map(h => h.loanId || 0)) + 1;
+                window.loans.push({
+                    rate: 0, ...fields, id, principal, initialPrincipal: principal, lastPaidDate, accruedInterest: 0,
+                    color: 'indigo', icon: isHome ? 'ph-house' : 'ph-wallet'
+                });
+            } else {
+                const loan = window.loans.find(l => l.id === editingContractId);
+                if (!loan) return;
+                Object.assign(loan, fields);
+            }
+            const saved = refreshAfterContractChange();
+            closeContractModal();
+            if (saved) showToast(isNew ? `เพิ่มสัญญา "${name}" แล้ว` : `แก้สัญญา "${name}" แล้ว`);
+        };
+
+        window.confirmDeleteContract = function() {
+            const loan = window.loans.find(l => l.id === editingContractId);
+            if (!loan) return;
+            closeContractModal();
+            showConfirm('ลบสัญญานี้หรือไม่?', `ลบ "${loan.name}" ยอดคงเหลือ ${formatMoney(loan.principal)} ออกจากแผน ประวัติการจ่ายเดิมยังอยู่`, 'ลบสัญญา', 'bg-rose-600', () => {
+                window.loans.splice(window.loans.indexOf(loan), 1);
+                if (refreshAfterContractChange()) showToast(`ลบสัญญา "${loan.name}" แล้ว`);
+            });
+        };
+
         window.exportJSONBackup = function() {
             saveProfilesManifest();
             const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(currentManifestJSON());
@@ -3416,6 +3733,7 @@
             dl.setAttribute("href", dataStr);
             dl.setAttribute("download", `debt_tracker_backup_${localISO()}.json`);
             dl.click();
+            markBackupDone();
             showToast("ดาวน์โหลดไฟล์สำรองข้อมูลเรียบร้อย");
         };
 
@@ -3430,7 +3748,7 @@
                         files: [file],
                         title: 'สำรองข้อมูลหนี้บ้าน',
                         text: 'ไฟล์สำรองข้อมูลแผนการจัดการหนี้บ้าน'
-                    }).catch(e => console.warn("Share sheet dismissed:", e));
+                    }).then(markBackupDone).catch(e => console.warn("Share sheet dismissed:", e));
                 } else {
                     exportJSONBackup();
                 }
@@ -3609,7 +3927,7 @@
             const modalIds = [
                 'new-user-modal', 'monthly-report-modal', 'year-end-report-modal',
                 'opportunity-modal', 'backup-modal', 'edit-loan-modal',
-                'rename-profile-modal', 'edit-schedule-month-modal', 'confirm-modal'
+                'rename-profile-modal', 'edit-schedule-month-modal', 'contract-modal', 'confirm-modal'
             ];
             modalIds.forEach(id => {
                 const el = document.getElementById(id);
