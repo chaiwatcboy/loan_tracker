@@ -152,7 +152,7 @@
             /* หน้าต่างทุกบานเลื่อนขึ้นจากด้านล่าง ปุ่มจึงอยู่ใกล้นิ้วโป้ง */
             [id$="-modal"].flex { align-items: flex-end !important; padding: 0 !important; }
             [id$="-modal"] > div { max-width: none !important; max-height: 92vh !important; overflow-y: auto; border-radius: 24px 24px 0 0 !important; padding-bottom: calc(20px + env(safe-area-inset-bottom)); }
-            #pay-modal > div { padding-bottom: 0; }
+            #pay-modal > div, #import-modal > div { padding-bottom: 0; }
             [id$="-modal"] > div::before { content: ""; display: block; width: 40px; height: 4px; margin: -8px auto 12px; border-radius: 9px; background: #cbd5e1; }
             input:not([type="checkbox"]):not([type="range"]), select { font-size: 16px !important; } /* กัน iPhone ซูมเองตอนพิมพ์ */
         }
@@ -368,7 +368,7 @@
                 </div>
             </div>
             <div class="menu-list">
-                <button type="button" onclick="fromMenu(openBackupModal)"><i class="ph-bold ph-cloud-arrow-down"></i><span>สำรองหรือนำข้อมูลกลับมา<small id="menu-backup-note"></small></span></button>
+                <button type="button" onclick="fromMenu(openBackupModal)"><i class="ph-bold ph-cloud-arrow-down"></i><span>สำรอง ส่งต่อ หรือนำเข้าข้อมูล<small id="menu-backup-note"></small></span></button>
                 <button type="button" onclick="fromMenu(openReminderModal)"><i class="ph-bold ph-bell-ringing"></i><span>เตือนวันจ่ายในปฏิทิน</span></button>
                 <button type="button" onclick="fromMenu(openMonthlyReportModal)"><i class="ph-bold ph-calendar-check"></i><span>สรุปรายเดือน</span></button>
                 <button type="button" onclick="fromMenu(openYearEndReportModal)"><i class="ph-bold ph-printer"></i><span>สรุปทั้งปี<small>พิมพ์หรือบันทึกเป็น PDF</small></span></button>
@@ -785,40 +785,42 @@
 
     <!-- MODAL 5: Backup & Cloud Share Modal -->
     <div id="backup-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
-        <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl space-y-4">
-            <div class="flex items-center justify-between border-b border-slate-100 pb-3">
-                <div class="flex items-center gap-2">
-                    <span class="text-indigo-600 text-xl"><i class="ph-bold ph-floppy-disk-back"></i></span>
-                    <h3 class="text-base font-bold text-slate-900">สำรองและกู้คืนข้อมูล</h3>
+        <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl space-y-4 max-h-[90vh] overflow-y-auto" role="dialog" aria-modal="true" aria-label="สำรองและนำเข้าข้อมูล">
+            <div class="sheet-head"><h3>สำรองและนำเข้าข้อมูล</h3><button type="button" onclick="closeBackupModal()" aria-label="ปิด"><i class="ph-bold ph-x"></i></button></div>
+            <div class="space-y-2">
+                <label for="export-who" class="lbl">เอาข้อมูลออกเป็นไฟล์</label>
+                <select id="export-who" class="field"></select>
+                <div class="grid grid-cols-2 gap-2">
+                    <button type="button" onclick="exportJSONBackup(exportWho())" class="btn-main"><i class="ph-bold ph-download-simple"></i>ดาวน์โหลด</button>
+                    <button type="button" onclick="shareBackupFile(exportWho())" class="btn-soft"><i class="ph-bold ph-share-network"></i>ส่งต่อ</button>
                 </div>
-                <button type="button" onclick="closeBackupModal()" class="text-slate-400 hover:text-slate-600 p-1">
-                    <i class="ph-bold ph-x text-lg"></i>
-                </button>
+                <p class="text-xs text-slate-600">ข้อมูลอยู่ในเครื่องนี้ที่เดียว ควรเก็บไฟล์ไว้ที่อื่นด้วย ไฟล์ไม่มีรหัสผ่าน ส่งให้เฉพาะคนที่ไว้ใจ</p>
             </div>
-
-            <p class="text-xs text-slate-500">
-                ข้อมูลอยู่ในเบราว์เซอร์เครื่องนี้ที่เดียว ควรเก็บไฟล์สำรองไว้ที่อื่นด้วย เช่น <strong>iCloud Drive</strong> หรือ <strong>Google Drive</strong> ได้ตลอดเวลา
-            </p>
-
-            <div class="space-y-2.5">
-                <!-- Export to File -->
-                <button type="button" onclick="exportJSONBackup()" class="w-full py-2.5 px-4 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-xs font-bold transition flex items-center justify-center gap-2 shadow-xs active:scale-95">
-                    <i class="ph-bold ph-download-simple"></i>
-                    <span>ดาวน์โหลดไฟล์สำรองข้อมูล (.json)</span>
-                </button>
-
-                <!-- Share to iCloud / Share Sheet -->
-                <button type="button" onclick="shareBackupFile()" class="w-full py-2.5 px-4 bg-slate-100 hover:bg-slate-200 text-slate-800 rounded-xl text-xs font-bold transition flex items-center justify-center gap-2 active:scale-95">
-                    <i class="ph-bold ph-share-network"></i>
-                    <span>แชร์ไฟล์เข้า iCloud Drive / Google Drive</span>
-                </button>
-
-                <!-- Restore File -->
-                <div class="pt-2 border-t border-slate-100">
-                    <label class="block text-xs font-bold text-slate-700 mb-1">กู้คืนข้อมูลจากไฟล์สำรอง</label>
-                    <input type="file" id="backup-file-input" accept=".json" onchange="importJSONBackup(event)" class="w-full text-xs text-slate-500 file:mr-2 file:py-1.5 file:px-3 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-slate-100 file:text-slate-700 hover:file:bg-slate-200 cursor-pointer">
-                </div>
+            <div class="space-y-2 pt-3 border-t border-slate-100">
+                <div class="lbl">นำข้อมูลเข้าเครื่องนี้</div>
+                <input type="file" id="backup-file-input" accept=".json,.csv,.xlsx,application/json,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" onchange="importJSONBackup(event)" class="hidden">
+                <button type="button" onclick="document.getElementById('backup-file-input').click()" class="btn-soft w-full"><i class="ph-bold ph-folder-open"></i>เลือกไฟล์สำรอง Excel หรือ CSV</button>
+                <p class="text-xs text-slate-600">แอปให้ดูก่อนเสมอ ไม่ทับข้อมูลเดิมถ้าคุณไม่ได้เลือก</p>
+                <details class="more flat">
+                    <summary><span>ใช้ Excel ต้องมีช่องอะไรบ้าง</span></summary>
+                    <div class="space-y-2 text-xs text-slate-600">
+                        <p>1 แถวต่อหนี้ 1 ก้อน คนเดียวกันใส่ชื่อเหมือนกัน แอปจะรวมให้เอง</p>
+                        <p><strong>ต้องมี:</strong> ชื่อคน, หนี้เหลือ, ดอกเบี้ย, ค่างวด<br><strong>มีก็ดี:</strong> ชื่อหนี้, จ่ายล่าสุด, ครบกำหนดทุกวันที่, วันเริ่มสัญญา, สินเชื่อบ้าน</p>
+                        <button type="button" onclick="downloadImportTemplate()" class="chip">โหลดไฟล์ตัวอย่างไปกรอก</button>
+                    </div>
+                </details>
             </div>
+        </div>
+    </div>
+
+    <!-- MODAL: Import preview -->
+    <div id="import-modal" class="fixed inset-0 bg-slate-900/60 z-50 hidden items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-md w-full p-5 pb-0 shadow-2xl max-h-[90vh] overflow-y-auto" role="dialog" aria-modal="true" aria-label="ตรวจก่อนนำเข้า">
+            <div class="sheet-head"><h3>ตรวจก่อนนำเข้า</h3><button type="button" onclick="closeAllModals()" aria-label="ปิด"><i class="ph-bold ph-x"></i></button></div>
+            <p id="import-summary" class="text-xs text-slate-600 mt-1"></p>
+            <div id="import-list" class="space-y-2 mt-3"></div>
+            <div id="import-issues" class="mt-3"></div>
+            <div class="sticky bottom-0 bg-white -mx-5 px-5 pt-3 sheet-foot"><button type="button" id="import-btn" onclick="applyImport()" class="btn-main w-full"></button></div>
         </div>
     </div>
 
@@ -3361,11 +3363,10 @@
 
         /* Backup & Restore Functions */
         window.openBackupModal = function() {
-            const modal = document.getElementById('backup-modal');
-            if (modal) {
-                modal.classList.remove('hidden');
-                modal.classList.add('flex');
-            }
+            const entries = Object.entries(window.profilesStore);
+            document.getElementById('export-who').innerHTML = `<option value="">ทุกคนในเครื่องนี้ (${entries.length} คน)</option>`
+                + entries.map(([id, p]) => `<option value="${escapeHtml(id)}">เฉพาะ ${escapeHtml(p.name)}</option>`).join('');
+            openSheet('backup-modal');
         };
 
         window.closeBackupModal = function() {
@@ -3377,9 +3378,19 @@
         };
 
         // สำรองจากข้อมูลบนหน้าจอ เพื่อให้สำรองได้แม้บันทึกลงเครื่องไม่สำเร็จ
-        function currentManifestJSON() {
-            return JSON.stringify({ activeProfileId: window.activeProfileId, profiles: window.profilesStore });
+        function currentManifestJSON(profileId = '') {
+            const only = window.profilesStore[profileId];
+            return JSON.stringify(only
+                ? { activeProfileId: profileId, profiles: { [profileId]: only } }
+                : { activeProfileId: window.activeProfileId, profiles: window.profilesStore });
         }
+        // ชื่อไฟล์บอกว่าเป็นของใคร โดยตัดอักขระที่ใช้ในชื่อไฟล์ไม่ได้
+        function backupFileName(profileId = '') {
+            const name = window.profilesStore[profileId]?.name || '';
+            const safe = name.replace(/[^\p{L}\p{M}\p{N}]+/gu, '_').replace(/^_+|_+$/g, '').slice(0, 40);
+            return `loan_tracker_${profileId ? safe || 'profile' : 'backup'}_${localISO()}.json`;
+        }
+        window.exportWho = () => document.getElementById('export-who').value;
 
         const LAST_BACKUP_KEY = 'loan_tracker_last_backup';
         function markBackupDone() {
@@ -3693,7 +3704,7 @@ if (days > 35) {
             // แตะนอกหน้าต่างเพื่อปิด ยกเว้นหน้ากรอกข้อมูลยาว
             document.addEventListener('click', e => {
                 const id = e.target.id || '';
-                if (id.endsWith('-modal') && !['contract-modal', 'new-user-modal'].includes(id)) closeAllModals();
+                if (id.endsWith('-modal') && !['contract-modal', 'new-user-modal', 'import-modal'].includes(id)) closeAllModals();
             });
             startGestures();
         }
@@ -4513,61 +4524,309 @@ if (days > 35) {
             });
         };
 
-        window.exportJSONBackup = function() {
+        window.exportJSONBackup = function(profileId = '') {
             saveProfilesManifest();
-            const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(currentManifestJSON());
-            const dl = document.createElement('a');
-            dl.setAttribute("href", dataStr);
-            dl.setAttribute("download", `debt_tracker_backup_${localISO()}.json`);
-            dl.click();
-            markBackupDone();
-            showToast("ดาวน์โหลดไฟล์สำรองข้อมูลเรียบร้อย");
+            downloadCSVFile(currentManifestJSON(profileId), backupFileName(profileId), 'application/json');
+            if (!profileId) markBackupDone();
+            showToast(profileId ? `โหลดไฟล์ของ "${window.profilesStore[profileId].name}" แล้ว` : 'โหลดไฟล์สำรองแล้ว');
         };
 
-        window.shareBackupFile = function() {
+        window.shareBackupFile = function(profileId = '') {
             saveProfilesManifest();
-            const jsonText = currentManifestJSON();
             try {
-                const file = new File([jsonText], `loan_tracker_backup_${localISO()}.json`, { type: 'application/json' });
-
+                const file = new File([currentManifestJSON(profileId)], backupFileName(profileId), { type: 'application/json' });
                 if (navigator.canShare && navigator.canShare({ files: [file] })) {
-                    navigator.share({
-                        files: [file],
-                        title: 'สำรองข้อมูลหนี้บ้าน',
-                        text: 'ไฟล์สำรองข้อมูลแผนการจัดการหนี้บ้าน'
-                    }).then(markBackupDone).catch(e => console.warn("Share sheet dismissed:", e));
+                    navigator.share({ files: [file], title: 'ข้อมูลจัดการหนี้' })
+                        .then(() => { if (!profileId) markBackupDone(); })
+                        .catch(e => console.warn("Share sheet dismissed:", e));
                 } else {
-                    exportJSONBackup();
+                    exportJSONBackup(profileId);
                 }
             } catch (err) {
-                exportJSONBackup();
+                exportJSONBackup(profileId);
             }
         };
 
-        window.importJSONBackup = function(event) {
+        window.importJSONBackup = async function(event) {
             const file = event.target.files[0];
-            if (!file) return;
-
-            const reader = new FileReader();
-            reader.onload = function(e) {
-                try {
-                    const parsed = JSON.parse(e.target.result);
-                    const imported = parsed && parsed.profiles ? sanitizeProfiles(parsed.profiles) : {};
-                    if (Object.keys(imported).length > 0) {
-                        window.profilesStore = imported;
-                        applyProfile(imported[parsed.activeProfileId] ? parsed.activeProfileId : Object.keys(imported)[0], false);
-                        const saved = saveProfilesManifest();
-                        closeBackupModal();
-                        if (saved) showToast("กู้คืนข้อมูลสำเร็จเรียบร้อย");
-                    } else {
-                        showToast("รูปแบบไฟล์สำรองไม่ถูกต้อง", "error");
-                    }
-                } catch (err) {
-                    showToast("ไม่สามารถอ่านไฟล์สำรองได้", "error");
-                }
-            };
-            reader.readAsText(file);
             event.target.value = '';
+            if (!file) return;
+            try {
+                if (file.size > 10 * 1024 * 1024) throw new Error('ไฟล์ใหญ่เกิน 10 MB');
+                const bytes = new Uint8Array(await readFileBuffer(file));
+                let people, issues = [];
+                if (bytes[0] === 0x50 && bytes[1] === 0x4B) {
+                    ({ people, issues } = peopleFromRows(await readXlsxRows(bytes)));
+                } else if (bytes[0] === 0xD0 && bytes[1] === 0xCF) {
+                    throw new Error('ไฟล์ .xls รุ่นเก่ายังอ่านไม่ได้ เปิดใน Excel แล้วบันทึกเป็น .xlsx ก่อน');
+                } else {
+                    const text = decodeText(bytes);
+                    if (/^\s*[{[]/.test(text)) {
+                        const parsed = JSON.parse(text);
+                        const profiles = parsed && parsed.profiles && typeof parsed.profiles === 'object' ? sanitizeProfiles(parsed.profiles) : {};
+                        people = Object.values(profiles);
+                    } else {
+                        ({ people, issues } = peopleFromRows(parseCSV(text)));
+                    }
+                }
+                if (!people.length && !issues.length) throw new Error('ไม่เจอข้อมูลหนี้ในไฟล์นี้');
+                showImportPreview(people, issues);
+            } catch (err) {
+                console.error('Import:', err);
+                showToast(err instanceof SyntaxError || !/[ก-๙]/.test(err.message) ? 'อ่านไฟล์นี้ไม่ได้ ไฟล์อาจเสียหรือไม่ใช่ไฟล์ที่รองรับ' : err.message, 'error');
+            }
+        };
+
+        const readFileBuffer = file => new Promise((resolve, reject) => {
+            const reader = new FileReader();
+            reader.onload = () => resolve(reader.result);
+            reader.onerror = () => reject(new Error('เปิดไฟล์ไม่ได้'));
+            reader.readAsArrayBuffer(file);
+        });
+
+        // Excel ภาษาไทยมักบันทึก CSV เป็น windows-874 แทน UTF-8
+        function decodeText(bytes) {
+            try {
+                return new TextDecoder('utf-8', { fatal: true }).decode(bytes);
+            } catch (e) {
+                return new TextDecoder('windows-874').decode(bytes);
+            }
+        }
+
+        function parseCSV(text) {
+            text = text.replace(/^\uFEFF/, '');
+            const first = text.split(/\r?\n/, 1)[0];
+            const sep = [',', ';', '\t'].map(c => [first.split(c).length, c]).sort((a, b) => b[0] - a[0])[0][1];
+            const rows = [];
+            let row = [], cell = '', quoted = false;
+            for (let i = 0; i < text.length; i++) {
+                const c = text[i];
+                if (quoted) {
+                    if (c !== '"') cell += c;
+                    else if (text[i + 1] === '"') { cell += '"'; i++; }
+                    else quoted = false;
+                } else if (c === '"') quoted = true;
+                else if (c === sep) { row.push(cell); cell = ''; }
+                else if (c === '\n') { row.push(cell); rows.push(row); row = []; cell = ''; }
+                else if (c !== '\r') cell += c;
+            }
+            if (cell || row.length) { row.push(cell); rows.push(row); }
+            return rows;
+        }
+
+        // อ่านชีตแรกของ .xlsx (ไฟล์ zip ของ XML) โดยไม่ต้องใช้ไลบรารี
+        async function readXlsxRows(bytes) {
+            const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+            let end = bytes.length - 22;
+            while (end >= 0 && view.getUint32(end, true) !== 0x06054b50) end--;
+            if (end < 0) throw new Error('ไฟล์ Excel นี้เสีย');
+            const files = new Map();
+            let at = view.getUint32(end + 16, true);
+            for (let n = view.getUint16(end + 10, true); n > 0; n--) {
+                if (view.getUint32(at, true) !== 0x02014b50) throw new Error('ไฟล์ Excel นี้เสีย');
+                const nameLength = view.getUint16(at + 28, true);
+                files.set(new TextDecoder().decode(bytes.subarray(at + 46, at + 46 + nameLength)), {
+                    method: view.getUint16(at + 10, true), size: view.getUint32(at + 20, true), offset: view.getUint32(at + 42, true)
+                });
+                at += 46 + nameLength + view.getUint16(at + 30, true) + view.getUint16(at + 32, true);
+            }
+            const xml = async name => {
+                const f = files.get(name);
+                if (!f) return null;
+                const start = f.offset + 30 + view.getUint16(f.offset + 26, true) + view.getUint16(f.offset + 28, true);
+                let data = bytes.subarray(start, start + f.size);
+                if (f.method === 8) {
+                    const reader = new Blob([data]).stream().pipeThrough(new DecompressionStream('deflate-raw')).getReader();
+                    const parts = [];
+                    let total = 0;
+                    for (;;) {
+                        const { done, value } = await reader.read();
+                        if (done) break;
+                        total += value.length;
+                        if (total > 40 * 1024 * 1024) { reader.cancel(); throw new Error('ไฟล์ Excel นี้ใหญ่เกินไป'); }
+                        parts.push(value);
+                    }
+                    data = new Uint8Array(await new Blob(parts).arrayBuffer());
+                }
+                return new DOMParser().parseFromString(new TextDecoder().decode(data), 'application/xml');
+            };
+            const all = (node, tag) => Array.from(node.getElementsByTagNameNS('*', tag));
+            const book = await xml('xl/workbook.xml');
+            const rels = await xml('xl/_rels/workbook.xml.rels');
+            if (!book || !rels) throw new Error('ไฟล์นี้ไม่ใช่ Excel (.xlsx)');
+            const relId = Array.from(all(book, 'sheet')[0]?.attributes || []).find(a => a.localName === 'id' && a.name !== 'id')?.value;
+            const target = all(rels, 'Relationship').find(x => x.getAttribute('Id') === relId)?.getAttribute('Target') || 'worksheets/sheet1.xml';
+            const sheet = await xml(target.startsWith('/') ? target.slice(1) : 'xl/' + target);
+            if (!sheet) throw new Error('ไม่เจอชีตในไฟล์ Excel นี้');
+            const textOf = node => all(node, 't').filter(t => t.parentNode.localName !== 'rPh').map(t => t.textContent).join('');
+            const shared = await xml('xl/sharedStrings.xml');
+            const strings = shared ? all(shared, 'si').map(textOf) : [];
+            return all(sheet, 'row').slice(0, 5000).map(row => {
+                const out = [];
+                all(row, 'c').forEach((c, i) => {
+                    const letters = (c.getAttribute('r') || '').replace(/\d/g, '');
+                    const col = letters ? [...letters].reduce((n, ch) => n * 26 + ch.charCodeAt(0) - 64, 0) - 1 : i;
+                    if (col > 200) return;
+                    const type = c.getAttribute('t');
+                    const v = all(c, 'v')[0]?.textContent ?? '';
+                    out[col] = type === 's' ? strings[Number(v)] ?? '' : type === 'inlineStr' ? textOf(c) : type === 'e' ? '' : v;
+                });
+                return Array.from(out, x => x ?? '');
+            });
+        }
+
+        const IMPORT_COLUMNS = {
+            person: ['ชื่อคน', 'ชื่อลูกหนี้', 'ชื่อผู้กู้', 'ผู้กู้', 'เจ้าของ', 'ชื่อนามสกุล', 'ชื่อสกุล', 'ชื่อ', 'person', 'owner', 'fullname', 'name'],
+            loan: ['ชื่อหนี้', 'ชื่อสัญญา', 'สัญญา', 'หนี้', 'ประเภทหนี้', 'รายการหนี้', 'loan', 'loanname'],
+            principal: ['หนี้เหลือ', 'เหลือหนี้', 'ยอดหนี้', 'ยอดคงเหลือ', 'หนี้คงเหลือ', 'เงินต้นคงเหลือ', 'เงินต้น', 'คงเหลือ', 'principal', 'balance'],
+            rate: ['ดอกเบี้ย', 'อัตราดอกเบี้ย', 'ดอกเบี้ยต่อปี', 'rate', 'interestrate', 'interest'],
+            minPay: ['ค่างวด', 'ผ่อนต่อเดือน', 'ค่างวดต่อเดือน', 'ค่างวดเดือนละ', 'ผ่อนเดือนละ', 'ค่างวดขั้นต่ำ', 'ขั้นต่ำ', 'payment', 'installment', 'minpay'],
+            lastPaidDate: ['จ่ายล่าสุด', 'วันที่จ่ายล่าสุด', 'ชำระล่าสุด', 'lastpaid', 'lastpaiddate'],
+            dueDay: ['ครบกำหนดทุกวันที่', 'วันครบกำหนด', 'ครบกำหนด', 'จ่ายทุกวันที่', 'dueday'],
+            startDate: ['วันเริ่มสัญญา', 'วันที่เริ่มสัญญา', 'เริ่มสัญญา', 'startdate'],
+            isHome: ['สินเชื่อบ้าน', 'หนี้บ้าน', 'home', 'ishome']
+        };
+
+        function importDate(v) {
+            const t = String(v).trim();
+            if (/^\d{5}(\.\d+)?$/.test(t)) return new Date(Date.UTC(1899, 11, 30) + Math.floor(Number(t)) * 86400000).toISOString().split('T')[0];
+            const iso = t.match(/^(\d{4})[-\/](\d{1,2})[-\/](\d{1,2})/);
+            const dmy = t.match(/^(\d{1,2})[-\/.](\d{1,2})[-\/.](\d{4}|\d{2})$/);
+            if (!iso && !dmy) return '';
+            let [y, m, d] = iso ? iso.slice(1).map(Number) : [dmy[3], dmy[2], dmy[1]].map(Number);
+            if (y < 100) y += y > 50 ? 2500 : 2000;
+            if (y > 2400) y -= 543;
+            const dt = new Date(Date.UTC(y, m - 1, d));
+            return dt.getUTCMonth() === m - 1 && dt.getUTCDate() === d ? dt.toISOString().split('T')[0] : '';
+        }
+
+        function peopleFromRows(rows) {
+            const key = t => String(t).toLowerCase().replace(/\(.*?\)|[\s\-_.*:%]/g, '');
+            let head = -1, cols = {};
+            for (let i = 0; i < Math.min(rows.length, 15) && head < 0; i++) {
+                const found = {};
+                rows[i].forEach((cell, c) => {
+                    const field = Object.keys(IMPORT_COLUMNS).find(f => IMPORT_COLUMNS[f].includes(key(cell)));
+                    if (field && found[field] === undefined) found[field] = c;
+                });
+                if (found.principal !== undefined && Object.keys(found).length >= 3) { head = i; cols = found; }
+            }
+            const missing = [['person', 'ชื่อคน'], ['principal', 'หนี้เหลือ'], ['rate', 'ดอกเบี้ย'], ['minPay', 'ค่างวด']].filter(([f]) => cols[f] === undefined).map(x => x[1]);
+            if (missing.length) throw new Error(`ไม่เจอหัวช่อง: ${missing.join(', ')} ลองโหลดไฟล์ตัวอย่างไปกรอก`);
+
+            const issues = [];
+            const people = new Map();
+            const number = v => {
+                const t = String(v).replace(/[๐-๙]/g, c => String(c.charCodeAt(0) - 0x0E50)).replace(/[,\s฿%]|บาท/g, '');
+                return /^\d+(\.\d+)?(e[+-]?\d+)?$/i.test(t) ? Number(t) : NaN;
+            };
+            const today = localISO();
+            rows.slice(head + 1).forEach((row, i) => {
+                const get = f => cols[f] === undefined ? '' : String(row[cols[f]] ?? '').trim();
+                if (!row.some(c => String(c ?? '').trim())) return;
+                const line = head + i + 2;
+                const name = get('person').replace(/\s+/g, ' ').slice(0, 80);
+                const principal = number(get('principal')), minPay = number(get('minPay'));
+                let rate = number(get('rate'));
+                // ช่องแบบ % ใน Excel เก็บ 3.25% เป็น 0.0325
+                if (rate > 0 && rate < 0.5 && !get('rate').includes('%')) rate = Math.round(rate * 1e6) / 1e4;
+                const bad = [!name && 'ไม่มีชื่อคน', !(principal > 0) && 'หนี้เหลือไม่ใช่ตัวเลขมากกว่า 0', !(rate >= 0 && rate <= 100) && 'ดอกเบี้ยไม่ถูกต้อง', !(minPay >= 0) && 'ค่างวดไม่ใช่ตัวเลข'].filter(Boolean);
+                if (bad.length) return issues.push(`แถว ${line}: ข้าม เพราะ${bad.join(', ')}`);
+                const dateOf = (f, label) => {
+                    if (!get(f)) return '';
+                    const d = importDate(get(f));
+                    if (d && d <= today) return d;
+                    issues.push(`แถว ${line}: ไม่ใช้${label} เพราะ${d ? 'เป็นวันในอนาคต' : 'อ่านวันที่ไม่ได้'}`);
+                    return '';
+                };
+                if (!people.has(name)) people.set(name, []);
+                const loans = people.get(name);
+                const loan = {
+                    id: loans.length + 1, name: get('loan').slice(0, 80) || `หนี้ก้อนที่ ${loans.length + 1}`, principal, initialPrincipal: principal, rate, minPay,
+                    lastPaidDate: dateOf('lastPaidDate', 'วันจ่ายล่าสุด') || localISO(30), startDate: dateOf('startDate', 'วันเริ่มสัญญา')
+                };
+                const due = number(get('dueDay'));
+                if (get('dueDay') && !(Number.isInteger(due) && due >= 1 && due <= 31)) issues.push(`แถว ${line}: ไม่ใช้วันครบกำหนด ต้องเป็นเลข 1–31`);
+                else if (get('dueDay')) loan.dueDay = due;
+                const home = get('isHome').toLowerCase();
+                if (home) loan.isHome = /^(ใช่|1|yes|y|true|x|✓|บ้าน)$/.test(home);
+                loan.icon = isHomeLoan(loan) ? 'ph-house' : 'ph-wallet';
+                loans.push(loan);
+            });
+            const raw = {};
+            [...people].forEach(([name, loans], i) => { raw[`row_${i}`] = { name, loans, historyLogs: [] }; });
+            return { people: Object.values(sanitizeProfiles(raw)), issues };
+        }
+
+        /* ตรวจก่อนนำเข้า: เลือกคน และเลือกว่าจะเพิ่มใหม่หรือแทนที่คนชื่อเดียวกัน */
+        let pendingImport = [];
+        function showImportPreview(people, issues) {
+            pendingImport = people;
+            const existing = Object.entries(window.profilesStore);
+            document.getElementById('import-summary').innerText = people.length ? `เจอ ${people.length} คน เลือกคนที่จะนำเข้าเครื่องนี้` : 'ไม่มีแถวที่นำเข้าได้';
+            document.getElementById('import-list').innerHTML = people.map((p, i) => {
+                const total = p.loans.reduce((sum, l) => sum + l.principal, 0);
+                const same = existing.filter(([, x]) => x.name === p.name && (x.loans?.length || x.historyLogs?.length));
+                return `<div class="card !p-3">
+                    <label class="flex items-start gap-3 cursor-pointer">
+                        <input type="checkbox" checked data-import="${i}" onchange="updateImportButton()" class="w-5 h-5 mt-0.5 accent-indigo-600 flex-shrink-0">
+                        <span class="min-w-0 flex-1"><span class="block text-sm font-bold text-slate-900">${escapeHtml(p.name)}</span>
+                        <span class="block text-xs text-slate-600">${p.loans.length} ก้อน รวม ${formatMoney(total)}${p.historyLogs.length ? ` · ประวัติ ${p.historyLogs.length} รายการ` : ''}</span></span>
+                    </label>
+                    ${same.length ? `<label class="lbl mt-2" for="import-mode-${i}">มีชื่อนี้ในเครื่องแล้ว</label><select id="import-mode-${i}" class="field"><option value="">เพิ่มเป็นอีกคน ไม่แตะของเดิม</option>${same.map(([id]) => `<option value="${escapeHtml(id)}">ใช้ข้อมูลใหม่แทนของเดิม</option>`).join('')}</select>` : ''}
+                    <details class="more flat"><summary><span>ดูรายการหนี้</span></summary><div class="space-y-1">${p.loans.map(l => resultRow(`${escapeHtml(l.name)} · ${l.rate}% · ${baht(l.minPay)}/เดือน`, formatMoney(l.principal))).join('')}</div></details>
+                </div>`;
+            }).join('');
+            document.getElementById('import-issues').innerHTML = issues.length ? `<details class="more" ${people.length ? '' : 'open'}><summary><i class="ph-bold ph-warning !text-amber-600"></i><span>มี ${issues.length} จุดที่ควรดู</span></summary><div class="space-y-1 text-xs text-slate-700">${issues.slice(0, 50).map(x => `<p>${escapeHtml(x)}</p>`).join('')}${issues.length > 50 ? `<p>และอีก ${issues.length - 50} จุด</p>` : ''}</div></details>` : '';
+            closeAllModals();
+            updateImportButton();
+            openSheet('import-modal');
+        }
+        window.updateImportButton = function() {
+            const n = document.querySelectorAll('[data-import]:checked').length;
+            const btn = document.getElementById('import-btn');
+            btn.innerText = n ? `นำเข้า ${n} คน` : 'เลือกอย่างน้อย 1 คน';
+            btn.disabled = !n;
+            btn.style.opacity = n ? '' : '.5';
+        };
+        window.applyImport = function() {
+            const chosen = [...document.querySelectorAll('[data-import]:checked')].map(el => Number(el.dataset.import));
+            if (!chosen.length) return;
+            saveProfilesManifest();
+            const before = JSON.stringify({ active: window.activeProfileId, store: window.profilesStore });
+            const store = window.profilesStore;
+            // โปรไฟล์ว่างที่แอปสร้างให้ตอนเปิดครั้งแรก ไม่ต้องเก็บไว้
+            Object.keys(store).forEach(id => { if (!store[id].loans?.length && !store[id].historyLogs?.length) delete store[id]; });
+            let firstId = '';
+            chosen.forEach((index, n) => {
+                const person = pendingImport[index];
+                const target = document.getElementById(`import-mode-${index}`)?.value || '';
+                const replace = target && store[target];
+                const id = replace ? target : `profile_${Date.now()}_${n}`;
+                let name = person.name;
+                const taken = x => Object.entries(store).some(([k, p]) => k !== id && p.name === x);
+                for (let c = 2; taken(name); c++) name = `${person.name} (${c})`;
+                store[id] = { ...person, id, name };
+                firstId = firstId || id;
+            });
+            applyProfile(firstId, false);
+            const saved = saveProfilesManifest();
+            closeAllModals();
+            pendingImport = [];
+            showTab('home');
+            if (saved) showToast(`นำเข้าแล้ว ${chosen.length} คน เปลี่ยนคนได้ที่เมนู`, 'success', { label: 'ย้อนกลับ', run: () => {
+                const old = JSON.parse(before);
+                window.profilesStore = sanitizeProfiles(old.store);
+                applyProfile(old.active, false);
+                if (saveProfilesManifest()) showToast('กลับเป็นข้อมูลเดิมแล้ว');
+            } });
+        };
+        window.downloadImportTemplate = function() {
+            const rows = [['ชื่อคน', 'ชื่อหนี้', 'หนี้เหลือ', 'ดอกเบี้ย (% ต่อปี)', 'ค่างวด', 'จ่ายล่าสุด', 'ครบกำหนดทุกวันที่', 'วันเริ่มสัญญา', 'สินเชื่อบ้าน'],
+                ['สมชาย ตัวอย่าง', 'บ้าน', '1500000', '3.25', '9000', '05/12/2569', '5', '10/01/2567', 'ใช่'],
+                ['สมชาย ตัวอย่าง', 'รถ', '320000', '5.5', '8500', '', '15', '', ''],
+                ['สมหญิง ตัวอย่าง', 'บัตรเครดิต', '45000', '16', '3000', '', '25', '', '']];
+            downloadCSVFile('\uFEFF' + rows.map(x => x.map(csvEscape).join(',')).join('\r\n'), 'loan_import_template.csv');
         };
 
         window.openEditScheduleMonthModal = function(idx) {
@@ -4714,7 +4973,7 @@ if (days > 35) {
             const modalIds = [
                 'new-user-modal', 'monthly-report-modal', 'year-end-report-modal',
                 'opportunity-modal', 'backup-modal', 'edit-loan-modal',
-                'rename-profile-modal', 'edit-schedule-month-modal', 'contract-modal', 'planner-modal', 'reminder-modal', 'menu-modal', 'pay-modal', 'confirm-modal'
+                'rename-profile-modal', 'edit-schedule-month-modal', 'contract-modal', 'planner-modal', 'reminder-modal', 'menu-modal', 'pay-modal', 'import-modal', 'confirm-modal'
             ];
             modalIds.forEach(id => {
                 const el = document.getElementById(id);
