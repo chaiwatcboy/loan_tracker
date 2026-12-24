@@ -210,11 +210,13 @@
                 <div id="smart-insights" class="hidden space-y-4 no-print">
                     <div>
                         <h2 class="section-title">อยากรู้อะไร กดเลย</h2>
-                        <div class="grid grid-cols-2 md:grid-cols-4 gap-2 mt-2">
+                        <div class="grid grid-cols-2 md:grid-cols-3 gap-2 mt-2">
                             <button type="button" onclick="openPlannerModal('faster')" class="ask"><i class="ph-bold ph-rocket-launch"></i>อยากหมดหนี้เร็วขึ้น</button>
                             <button type="button" onclick="openPlannerModal('lump')" class="ask"><i class="ph-bold ph-coins"></i>มีเงินก้อน โปะไหนดี</button>
                             <button type="button" onclick="openPlannerModal('refi')" class="ask"><i class="ph-bold ph-swap"></i>รีไฟแนนซ์คุ้มไหม</button>
                             <button type="button" onclick="openOpportunityModal()" class="ask"><i class="ph-bold ph-scales"></i>โปะหรือฝากเงินดี</button>
+                            <button type="button" onclick="openCash()" class="ask"><i class="ph-bold ph-wallet"></i>เดือนนี้โปะไหวเท่าไร</button>
+                            <button type="button" onclick="openStress()" class="ask"><i class="ph-bold ph-umbrella"></i>ถ้าเจอเรื่องไม่คาดคิด</button>
                         </div>
                     </div>
                     <div id="insights-box">
@@ -247,6 +249,8 @@
                 <div id="budget-summary" class="rounded-xl bg-slate-50 p-3" aria-live="polite"></div>
             </div>
             <div id="plan-status"></div>
+            <div id="pace-box"></div>
+            <div id="roadmap-box"></div>
 
             <div class="card">
                 <h2 class="text-sm font-bold text-slate-900">หนี้จะลดลงแบบนี้</h2>
@@ -424,6 +428,7 @@
                         <span class="text-slate-600">เป็นดอกเบี้ย <strong id="calculated-interest-display" class="block text-slate-900">฿0.00</strong></span>
                         <span class="text-slate-600 text-right">หนี้ลดลง <strong id="net-principal-paid-preview" class="block text-base text-emerald-700">฿0.00</strong></span>
                     </div>
+                    <p id="interest-check" class="hidden mt-2 text-amber-700 font-semibold"></p>
                     <div id="split-block-prepay" class="hidden flex items-center justify-between gap-3">
                         <span class="text-slate-600">ยอดโปะตัดหนี้เต็มจำนวน<br>ดอกที่ค้างอยู่คิดรวมในงวดถัดไป</span>
                         <span class="text-slate-600 text-right">หนี้ลดลง <strong id="prepay-net-principal-preview" class="block text-base text-emerald-700">฿0.00</strong></span>
@@ -882,6 +887,29 @@
         </div>
     </div>
 
+    <!-- MODAL: Cash flow -->
+    <div id="cash-modal" class="fixed inset-0 bg-slate-900/60 z-50 hidden items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-md w-full p-5 shadow-2xl space-y-4 max-h-[90vh] overflow-y-auto" role="dialog" aria-modal="true" aria-label="เดือนนี้โปะไหวเท่าไร">
+            <div class="sheet-head"><h3>เดือนนี้โปะไหวเท่าไร</h3><button type="button" onclick="closeAllModals()" aria-label="ปิด"><i class="ph-bold ph-x"></i></button></div>
+            <p class="text-xs text-slate-600">ใส่คร่าว ๆ ครั้งเดียวพอ แอปจำไว้ในเครื่องนี้ และรวมอยู่ในไฟล์สำรอง</p>
+            <div class="grid grid-cols-2 gap-3">
+                <div><label for="cash-income" class="lbl">รายรับต่อเดือน</label><input type="number" inputmode="decimal" min="0" step="0.01" id="cash-income" oninput="renderCash()" onchange="saveCash()" placeholder="0" class="field"></div>
+                <div><label for="cash-expense" class="lbl">รายจ่ายประจำ ไม่รวมหนี้</label><input type="number" inputmode="decimal" min="0" step="0.01" id="cash-expense" oninput="renderCash()" onchange="saveCash()" placeholder="0" class="field"></div>
+                <div><label for="cash-savings" class="lbl">เงินสำรองที่มีตอนนี้</label><input type="number" inputmode="decimal" min="0" step="0.01" id="cash-savings" oninput="renderCash()" onchange="saveCash()" placeholder="0" class="field"></div>
+            </div>
+            <div id="cash-result" class="space-y-2" aria-live="polite"></div>
+        </div>
+    </div>
+
+    <!-- MODAL: Stress test -->
+    <div id="stress-modal" class="fixed inset-0 bg-slate-900/60 z-50 hidden items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-md w-full p-5 shadow-2xl space-y-4 max-h-[90vh] overflow-y-auto" role="dialog" aria-modal="true" aria-label="ถ้าเจอเรื่องไม่คาดคิด">
+            <div class="sheet-head"><h3>ถ้าเจอเรื่องไม่คาดคิด</h3><button type="button" onclick="closeAllModals()" aria-label="ปิด"><i class="ph-bold ph-x"></i></button></div>
+            <div id="stress-choices" class="space-y-3"></div>
+            <div id="stress-result" class="space-y-2" aria-live="polite"></div>
+        </div>
+    </div>
+
     <!-- MODAL: Lump sum & Refinance Planner -->
     <div id="planner-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
         <div class="bg-white rounded-3xl max-w-lg w-full p-5 sm:p-6 shadow-2xl space-y-4 max-h-[90vh] overflow-y-auto">
@@ -1193,6 +1221,9 @@
                     if (h.prev && typeof h.prev === 'object') {
                         item.prev = { principal: pos(h.prev.principal), lastPaidDate: date(h.prev.lastPaidDate), accruedInterest: pos(h.prev.accruedInterest) };
                     } else delete item.prev;
+                    if (h.interestCheck && typeof h.interestCheck === 'object') {
+                        item.interestCheck = { expected: pos(h.interestCheck.expected), stated: pos(h.interestCheck.stated), rate: pos(h.interestCheck.rate) };
+                    } else delete item.interestCheck;
                     return item;
                 });
                 const scheduleOverrides = {};
@@ -1206,6 +1237,9 @@
                     strategy: p.strategy === 'snowball' ? 'snowball' : 'avalanche',
                     retentionRate: pos(p.retentionRate, 3.20) || 3.20,
                     plan: sanitizePlan(p.plan),
+                    cash: p.cash && typeof p.cash === 'object' ? { income: pos(p.cash.income), expense: pos(p.cash.expense), savings: pos(p.cash.savings) } : null,
+                    updatedAt: /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d+)?Z$/.test(p.updatedAt) ? p.updatedAt : '',
+                    savedKey: text(p.savedKey),
                     overridesAnchor: /^\d{4}-\d{2}$/.test(p.overridesAnchor) ? p.overridesAnchor : ''
                 };
             });
@@ -1298,6 +1332,7 @@
         let currentEditingScheduleMonthIdx = null;
         let newUserLoansDraft = [];
         let confirmActionCallback = null;
+        let expectedInterest = 0; // ดอกเบี้ยที่แอปคำนวณได้ของฟอร์มปัจจุบัน
         let interestEditedByUser = false; // true = ผู้ใช้พิมพ์ดอกเบี้ยตามสลิปเอง ห้ามคำนวณทับ
         let storageWriteBlocked = false;  // true = ข้อมูลเดิมอ่านไม่ได้และยังสำรองไม่สำเร็จ ห้ามเขียนทับ
 
@@ -1440,6 +1475,27 @@
             }
         }
 
+        // ลายนิ้วมือของข้อมูลหลัก ใช้บอกว่าไฟล์สำรองกับข้อมูลในเครื่องต่างกันไหม
+        function contentKey(p) {
+            const loans = (p.loans || []).map(l => [l.id, l.name, l.principal, l.rateSteps?.length ? l.rateSteps.map(x => [x.year, x.rate]) : l.rate, l.minPay, l.lastPaidDate || '', l.accruedInterest || 0, l.startDate || '', l.dueDay || 0, isHomeLoan(l)]);
+            const logs = (p.historyLogs || []).map(h => [h.id, h.date, h.loanId, h.payment, h.interest, h.principalPaid, h.balanceIncrease || 0, h.note || '']);
+            const text = JSON.stringify([loans, logs]);
+            let a = 5381, b = 52711;
+            for (let i = 0; i < text.length; i++) {
+                const c = text.charCodeAt(i);
+                a = Math.imul(a, 33) ^ c;
+                b = Math.imul(b, 31) + c | 0;
+            }
+            return `${text.length}-${(a >>> 0).toString(36)}-${(b >>> 0).toString(36)}`;
+        }
+        // จดเวลาเฉพาะตอนข้อมูลเปลี่ยนจริง ไม่ใช่ทุกครั้งที่กดสำรอง (ข้อมูลเก่าที่ไม่เคยจดเวลา ปล่อยว่างไว้จนกว่าจะแก้)
+        function stampProfile(p) {
+            if (!p) return;
+            const key = contentKey(p);
+            if (p.savedKey && p.savedKey !== key) p.updatedAt = new Date().toISOString();
+            p.savedKey = key;
+        }
+
         // คืนค่า true เมื่อบันทึกลงเครื่องสำเร็จเท่านั้น
         function saveProfilesManifest() {
             try {
@@ -1456,6 +1512,7 @@
                     if (!isNaN(curAgeVal)) window.profilesStore[window.activeProfileId].currentAge = curAgeVal;
                     if (!isNaN(tarAgeVal)) window.profilesStore[window.activeProfileId].targetAge = tarAgeVal;
                 }
+                stampProfile(window.profilesStore[window.activeProfileId]);
                 const manifest = {
                     activeProfileId: window.activeProfileId,
                     profiles: window.profilesStore
@@ -1836,6 +1893,7 @@
             const num = parseFloat(val) || 0;
             const preview = document.getElementById('pay-interest-preview');
             if (preview) preview.innerText = `≈ ${formatMoney(num)}`;
+            renderInterestCheck(num);
             
             const payTotal = parseFloat(document.getElementById('pay-amount')?.value) || 0;
             const netPrincipal = Math.max(0, payTotal - num);
@@ -1870,6 +1928,7 @@
             const calculatedInterest = accrued + (loan.lastPaidDate && daysBetween(loan.lastPaidDate, payDateVal) > 0
                 ? interestBetween(loan, loan.lastPaidDate, payDateVal)
                 : (loan.principal * (rateAt(loan, payDateVal) / 100) * days) / 365);
+            expectedInterest = calculatedInterest;
             const displayEl = document.getElementById('calculated-interest-display');
             if (displayEl) displayEl.innerText = `${formatMoney(calculatedInterest)} (${days} วัน${accrued > 0 ? ` รวมดอกค้าง ${formatMoney(accrued)}` : ''})`;
 
@@ -1981,6 +2040,11 @@
                 note: noteText,
                 prev: prev
             };
+            if (!isPrepay && interestEditedByUser && expectedInterest > 0) {
+                // อัตราที่น่าจะเป็น เทียบได้เฉพาะงวดที่ไม่มีดอกค้างจากก่อนหน้า
+                const stated = interestPaid + unpaidInterest;
+                logItem.interestCheck = { expected: expectedInterest, stated, rate: prev.accruedInterest > 0 ? 0 : rateAt(loan, payDate) * stated / expectedInterest };
+            }
 
             window.historyLogs.push(logItem);
             const saved = saveProfilesManifest();
@@ -2092,11 +2156,12 @@
         };
 
         function simulatePayoffScenario(monthlyBudget, strat = currentStrategy, customRate = customRetentionRate, opts = {}) {
+            // opts.budgetAt = ยอดผ่อนของแต่ละงวด (ใช้จำลองการหยุดโปะชั่วคราว)
             // opts.loans = จำลองกับชุดสัญญาสมมติ, opts.ignoreOverrides = ไม่ใช้งวดที่แก้เองในตาราง
             const sourceLoans = opts.loans || window.loans;
             const overrides = opts.ignoreOverrides ? {} : (window.scheduleOverrides || {});
             if (!sourceLoans || sourceLoans.length === 0) {
-                return { months: 0, finished: true, totalInterest: 0, payoffDateStr: '-', monthlySchedule: [] };
+                return { months: 0, finished: true, totalInterest: 0, payoffDateStr: '-', monthlySchedule: [], closings: [] };
             }
 
             const simLoans = sourceLoans.map(l => ({
@@ -2112,6 +2177,8 @@
             const owed = l => l.principal + l.arrears;
             const totalOwed = () => simLoans.reduce((sum, l) => sum + owed(l), 0);
 
+            const open = new Set(simLoans.filter(l => l.principal > 0));
+            const closings = []; // งวดที่แต่ละก้อนปิด
             const schedule = [];
             let totalInterestAll = 0;
             let monthCount = 0;
@@ -2175,7 +2242,7 @@
                     activeOnes.forEach(l => payPrincipal(l, Infinity));
                 } else {
                     const minReqAll = activeOnes.reduce((sum, l) => sum + Math.min(l.minPay, owed(l)), 0);
-                    available = manualOverride ? manualOverride.pay : Math.max(minReqAll, monthlyBudget);
+                    available = manualOverride ? manualOverride.pay : Math.max(minReqAll, opts.budgetAt ? opts.budgetAt(monthCount) : monthlyBudget);
                     activeOnes.forEach(l => {
                         const usedForInterest = payArrears(l, l.minPay);
                         payPrincipal(l, l.minPay - usedForInterest);
@@ -2185,6 +2252,11 @@
                 }
 
                 totalInterestAll += interestPaid;
+                open.forEach(l => {
+                    if (owed(l) > 0.005) return;
+                    open.delete(l);
+                    closings.push({ id: l.id, name: l.name, minPay: l.minPay, month: monthCount, dateStr });
+                });
                 const arrearsAll = simLoans.reduce((sum, l) => sum + l.arrears, 0);
                 if (arrearsAll > 0.01) {
                     noteText = `${noteText ? noteText + ' • ' : ''}ดอกค้าง ${formatMoney(arrearsAll)}`;
@@ -2221,7 +2293,8 @@
                 finished: finished,
                 totalInterest: totalInterestAll,
                 payoffDateStr: payoffDateStr,
-                monthlySchedule: schedule
+                monthlySchedule: schedule,
+                closings: closings
             };
         }
 
@@ -3013,6 +3086,8 @@
                     window.loans = [];
                     window.historyLogs = [];
                     window.scheduleOverrides = {};
+                    window.profilesStore[window.activeProfileId].plan = null;
+                    window.profilesStore[window.activeProfileId].cash = null;
                     const saved = saveProfilesManifest();
                     applyProfile(window.activeProfileId, false);
                     if (saved) showToast("ล้างข้อมูลเป็นหน้าว่างเรียบร้อยแล้ว");
@@ -3422,8 +3497,13 @@
                     add(0, 'ph-warning', `${l.name}: ค่างวดไม่พอดอกเบี้ย`, `ดอกเบี้ยเดือนละประมาณ ${formatMoney(monthly)} แต่ค่างวดขั้นต่ำ ${formatMoney(l.minPay)} ถ้าจ่ายเท่านี้หนี้จะไม่ลด`, 'ตรวจสัญญา', `openContractModal(${l.id})`);
                 }
                 const days = l.lastPaidDate ? daysBetween(l.lastPaidDate, now) : 0;
-if (days > 35) {
+                if (days > 35) {
                     add(1, 'ph-calendar-x', `${l.name}: ไม่มีรายการมา ${days} วัน`, `ดอกเบี้ยสะสมประมาณ ${formatMoney((l.accruedInterest || 0) + interestBetween(l, l.lastPaidDate, now))} ถ้าจ่ายแล้วอย่าลืมบันทึก`, 'บันทึกการจ่าย', `quickSelectPay(${l.id}, 'normal')`);
+                }
+                const check = window.historyLogs.filter(h => h.loanId === l.id && isInstallment(h)).pop()?.interestCheck;
+                if (check && interestOff(check)) {
+                    const more = check.stated > check.expected;
+                    add(1, 'ph-magnifying-glass', `${l.name}: ดอกเบี้ยไม่ตรงกับที่ควรเป็น`, `งวดล่าสุดธนาคารคิด ${formatMoney(check.stated)} แต่ควรเป็นราว ${formatMoney(check.expected)}${check.rate > 0 ? ` เท่ากับประมาณ ${check.rate.toFixed(2)}% ต่อปี` : ''} อาจเพราะธนาคารปรับอัตรา หรือวันจ่ายล่าสุดในแอปไม่ตรง${more ? ' ลองถามธนาคาร' : ''}`, 'ตรวจดอกเบี้ย', `openContractModal(${l.id})`);
                 }
                 const next = rateSchedule(l).find(x => x.from > now && x.rate !== l.rate);
                 if (next && daysBetween(now, next.from) <= 120) {
@@ -3443,8 +3523,19 @@ if (days > 35) {
                 add(3, 'ph-bell-ringing', 'ตั้งเตือนวันจ่าย', 'ใส่วันครบกำหนดแล้วเพิ่มลงปฏิทินมือถือ จะเตือนทุกเดือนแม้ไม่เปิดแอป', 'ตั้งเตือน', 'openReminderModal()');
             }
 
+            const cash = cashAdvice();
+            if (!cash) {
+                add(2, 'ph-wallet', 'โปะไหวเดือนละเท่าไร', 'ใส่รายรับกับรายจ่ายคร่าว ๆ แอปจะบอกยอดโปะที่ยังเหลือเงินสำรอง', 'ลองคำนวณ', 'openCash()');
+            } else if (cash.left < 0) {
+                add(0, 'ph-warning', `เงินไม่พอจ่ายค่างวด เดือนละ ${baht(-cash.left)}`, 'รายรับหักรายจ่ายแล้วเหลือน้อยกว่าค่างวดรวม ควรคุยกับธนาคารก่อนถึงวันครบกำหนด', 'ดูรายละเอียด', 'openCash()');
+            } else if (budget > cash.minimum + cash.left + 0.5) {
+                add(1, 'ph-warning', 'ยอดผ่อนในแผนเกินเงินที่มี', `แผนใช้เดือนละ ${baht(budget)} แต่หลังหักรายจ่ายเหลือ ${baht(cash.minimum + cash.left)}`, 'ดูยอดที่ไหว', 'openCash()');
+            }
+
             const more = simulatePayoffScenario(budget + 1000);
-            if (sim.finished && more.finished) {
+            if (cash && sim.finished && budget + 1000 > cash.minimum + cash.prepay) {
+                // รู้แล้วว่าเงินไม่พอ จึงไม่ชวนโปะเพิ่ม
+            } else if (sim.finished && more.finished) {
                 const months = sim.months - more.months;
                 const saved = sim.totalInterest - more.totalInterest;
                 if (months > 0 && saved > 0) {
@@ -3469,6 +3560,8 @@ if (days > 35) {
             const listEl = document.getElementById('smart-insights-list');
             if (!box || !listEl) return;
             renderPlanStatus(budget);
+            renderPace(budget);
+            renderRoadmap(sim, budget);
             const items = buildInsights(sim, budget);
             renderHome(sim, budget);
             document.getElementById('insights-box').classList.toggle('hidden', items.length === 0);
@@ -3796,6 +3889,7 @@ if (days > 35) {
         };
 
         function updatePayForm() {
+            renderInterestCheck(parseFloat(document.getElementById('pay-interest').value) || 0);
             const loan = payLoan();
             const amount = parseFloat(document.getElementById('pay-amount').value) || 0;
             const prepay = currentPaymentMode === 'prepay';
@@ -3863,9 +3957,11 @@ if (days > 35) {
             const waiting = unpaidThisMonth();
             if (!waiting.length) {
                 const loan = priorityLoan();
+                const cash = cashAdvice();
+                const extra = cash ? Math.max(0, cash.prepay - prepaidThisMonth()) : 0;
                 box.innerHTML = `<div class="card flex items-center gap-3">
                     <span class="w-10 h-10 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center text-xl flex-shrink-0"><i class="ph-bold ph-check"></i></span>
-                    <div class="flex-1 min-w-0"><div class="text-sm font-bold text-slate-900">เดือนนี้จ่ายครบแล้ว</div><p class="text-xs text-slate-600">ถ้ามีเงินเหลือ โปะ ${escapeHtml(loan.name)} ก่อน</p></div>
+                    <div class="flex-1 min-w-0"><div class="text-sm font-bold text-slate-900">เดือนนี้จ่ายครบแล้ว</div><p class="text-xs text-slate-600">${extra > 0 ? `เดือนนี้ยังโปะได้อีกราว ${baht(extra)} ลง ${escapeHtml(loan.name)} ก่อน` : cash ? 'เดือนนี้เก็บเงินสำรองไว้ก่อน ไม่ต้องโปะเพิ่ม' : `ถ้ามีเงินเหลือ โปะ ${escapeHtml(loan.name)} ก่อน`}</p></div>
                     <button type="button" onclick="quickSelectPay(${loan.id}, 'prepay')" class="btn-soft">โปะเพิ่ม</button>
                 </div>`;
                 return;
@@ -3981,6 +4077,208 @@ if (days > 35) {
                     ${undoable.has(h) ? `<button type="button" onclick="confirmUndoLog(${window.historyLogs.indexOf(h)})" class="w-10 h-11 -mr-1 text-slate-400 hover:text-rose-600 text-lg" aria-label="ลบรายการนี้"><i class="ph-bold ph-trash"></i></button>` : ''}
                 </div>`;
             }).join('') + (logs.length > historyLimit ? `<button type="button" onclick="showMoreHistory()" class="btn-soft w-full">ดูรายการก่อนหน้า</button>` : '');
+        }
+
+        /* --- จับผิดดอกเบี้ย --- */
+        // ต่างกันไม่กี่บาทหรือ 1 วันถือว่าปกติ
+        const interestOff = c => c.expected > 0 && Math.abs(c.stated - c.expected) > Math.max(10, c.expected * 0.05);
+        function renderInterestCheck(stated) {
+            const el = document.getElementById('interest-check');
+            const show = currentPaymentMode === 'normal' && interestEditedByUser && interestOff({ stated, expected: expectedInterest });
+            el.classList.toggle('hidden', !show);
+            if (show) el.innerText = `ดอกเบี้ย${stated > expectedInterest ? 'สูง' : 'ต่ำ'}กว่าที่ควรเป็น ${baht(Math.round(Math.abs(stated - expectedInterest)))} ตรวจวันที่จ่ายกับอัตราดอกเบี้ย`;
+        }
+
+        /* --- เงินเดือนนี้โปะไหวเท่าไร --- */
+        const activeProfile = () => window.profilesStore[window.activeProfileId];
+        const minimumTotal = () => window.loans.reduce((sum, l) => sum + (l.principal > 0 ? (l.minPay || 0) : 0), 0);
+        // หลักคิด: สำรองไม่ถึง 1 เดือนเก็บก่อน, 1-3 เดือนแบ่งครึ่ง, เกิน 3 เดือนโปะได้เต็ม
+        function cashAdvice(cash = activeProfile()?.cash) {
+            if (!cash || !(cash.income > 0)) return null;
+            const minimum = minimumTotal();
+            const left = cash.income - cash.expense - minimum;
+            const need = cash.expense + minimum;
+            const cover = need > 0 ? cash.savings / need : Infinity;
+            const share = cover < 1 ? 0 : cover < 3 ? 0.5 : 1;
+            const debt = window.loans.reduce((sum, l) => sum + l.principal, 0);
+            const prepay = Math.min(debt, Math.floor(Math.max(0, left) * share / 100) * 100);
+            return { minimum, left, need, cover, prepay, save: Math.max(0, left) - prepay };
+        }
+        function prepaidThisMonth() {
+            const month = localISO().slice(0, 7);
+            return window.historyLogs.filter(h => h.isPrepay && h.date.slice(0, 7) === month).reduce((sum, h) => sum + h.payment, 0);
+        }
+        function readCash() {
+            const v = id => Math.max(0, parseFloat(document.getElementById(id).value) || 0);
+            return { income: v('cash-income'), expense: v('cash-expense'), savings: v('cash-savings') };
+        }
+        window.openCash = function() {
+            const cash = activeProfile().cash;
+            ['income', 'expense', 'savings'].forEach(k => { document.getElementById(`cash-${k}`).value = cash ? cash[k] : ''; });
+            closeAllModals();
+            renderCash();
+            openSheet('cash-modal');
+        };
+        window.saveCash = function() {
+            const cash = readCash();
+            activeProfile().cash = cash.income || cash.expense || cash.savings ? cash : null;
+            saveProfilesManifest();
+            renderAmortizationSchedule();
+        };
+        window.renderCash = function() {
+            const box = document.getElementById('cash-result');
+            const cash = readCash();
+            const a = cashAdvice(cash);
+            if (!a) { box.innerHTML = plannerNote('ใส่รายรับต่อเดือนก่อน แล้วคำตอบจะขึ้นตรงนี้'); return; }
+            const months = a.cover === Infinity ? '' : a.cover >= 1 ? `พอใช้ ${Math.floor(a.cover * 10) / 10} เดือน` : 'ไม่ถึง 1 เดือน';
+            const rows = resultRow('รายรับหักรายจ่ายและค่างวด', a.left < 0 ? `ขาด ${baht(-a.left)}` : `เหลือ ${baht(a.left)}`, a.left < 0 ? 'text-rose-700' : 'text-slate-900')
+                + resultRow('ค่างวดขั้นต่ำรวม', baht(a.minimum)) + (months ? resultRow('เงินสำรอง', months, a.cover < 1 ? 'text-amber-700' : 'text-slate-900') : '');
+            if (a.left < 0) {
+                box.innerHTML = `<div class="rounded-xl border border-rose-300 bg-rose-50 p-3 space-y-1.5"><div class="text-sm font-bold text-slate-900">เงินยังไม่พอจ่ายค่างวด</div>${rows}</div>`
+                    + plannerNote('อย่าเพิ่งโปะ ลองลดรายจ่าย หรือคุยกับธนาคารเรื่องลดค่างวดก่อนถึงวันครบกำหนด จะมีทางเลือกมากกว่าตอนค้างแล้ว');
+                return;
+            }
+            const why = a.cover < 1 ? 'เงินสำรองยังไม่ถึง 1 เดือน เก็บส่วนที่เหลือไว้ก่อน' : a.cover < 3 ? 'เงินสำรองยังไม่ถึง 3 เดือน จึงแบ่งครึ่ง โปะครึ่งหนึ่ง เก็บครึ่งหนึ่ง' : 'เงินสำรองเกิน 3 เดือนแล้ว โปะส่วนที่เหลือได้';
+            const good = a.prepay > 0;
+            box.innerHTML = `<div class="rounded-xl border p-3 space-y-1.5 ${good ? 'border-emerald-300 bg-emerald-50' : 'border-amber-300 bg-amber-50'}">
+                    <div class="text-xs text-slate-600">โปะเพิ่มได้เดือนละ</div><div class="text-2xl font-black text-slate-900">${baht(a.prepay)}</div>
+                    <p class="text-xs text-slate-700">${why}</p>${rows}${resultRow('เก็บเป็นเงินสำรอง', baht(a.save))}
+                </div>`
+                + (good && a.minimum > 0 ? `<button type="button" onclick="saveCash(); setQuickBudget(${a.minimum + a.prepay})" class="btn-main w-full">ดูแผนผ่อนเดือนละ ${baht(a.minimum + a.prepay)}</button>` : '')
+                + plannerNote('เป็นหลักคิดทั่วไป ถ้ามีค่าใช้จ่ายก้อนใหญ่รออยู่ ให้เก็บมากกว่านี้');
+        };
+
+        /* --- ทดสอบแผนกับเรื่องไม่คาดคิด --- */
+        const STRESS_OPTIONS = {
+            rate: ['ดอกเบี้ยขึ้น', [[0, 'เท่าเดิม'], [1, '+1%'], [2, '+2%'], [3, '+3%']]],
+            drop: ['รายได้ลด', [[0, 'เท่าเดิม'], [20, '20%'], [50, '50%'], [100, 'ไม่มีรายได้']]],
+            once: ['ต้องใช้เงินก้อน', [[0, 'ไม่มี'], [30000, '฿30,000'], [50000, '฿50,000'], [100000, '฿100,000']]]
+        };
+        let stress = { rate: 1, drop: 20, once: 30000 };
+        window.openStress = function() {
+            if (!window.loans.some(l => l.principal > 0)) return showToast('ยังไม่มีหนี้ให้ทดสอบ', 'error');
+            closeAllModals();
+            renderStress();
+            openSheet('stress-modal');
+        };
+        window.setStress = function(key, value) {
+            stress[key] = value;
+            renderStress();
+        };
+        function stressTest(x, budget, cash) {
+            const minimum = minimumTotal();
+            const loans = window.loans.map(l => ({ ...l, rate: l.rate + x.rate, rateSteps: (l.rateSteps || []).map(s => ({ ...s, rate: s.rate + x.rate })) }));
+            const run = (pay, opts = {}) => simulatePayoffScenario(pay, currentStrategy, customRetentionRate + x.rate, { loans, ignoreOverrides: true, ...opts });
+            const out = {
+                minimum,
+                base: simulatePayoffScenario(budget, currentStrategy, customRetentionRate, { ignoreOverrides: true }),
+                shocked: run(budget),
+                paused: budget > minimum + 1 ? run(budget, { budgetAt: m => m <= 6 ? minimum : budget }) : null,
+                tight: loans.filter(l => l.principal > 0 && l.minPay < l.principal * l.rate / 1200).map(l => l.name),
+                cash: null
+            };
+            if (cash && cash.income > 0) {
+                const spare = cash.income * (1 - x.drop / 100) - cash.expense; // เงินที่เหลือไว้จ่ายหนี้
+                const savings = cash.savings - x.once;
+                const gap = minimum - spare;
+                out.cash = {
+                    spare, savings, gap,
+                    level: savings < 0 || (gap > 0 && savings < gap * 3) ? 'bad' : gap > 0 || spare < budget ? 'warn' : 'good',
+                    runway: gap > 0 ? Math.floor(Math.max(0, savings) / gap) : null
+                };
+            }
+            return out;
+        }
+        function renderStress() {
+            document.getElementById('stress-choices').innerHTML = Object.entries(STRESS_OPTIONS).map(([key, [label, options]]) => `<div><div class="lbl">${label}</div><div class="flex flex-wrap gap-2">${options.map(([v, text]) => `<button type="button" onclick="setStress('${key}', ${v})" aria-pressed="${stress[key] === v}" class="chip ${stress[key] === v ? 'on' : ''}">${text}</button>`).join('')}</div></div>`).join('');
+            const budget = selectedBudget();
+            const t = stressTest(stress, budget, activeProfile().cash);
+            const tones = { good: 'border-emerald-300 bg-emerald-50', warn: 'border-amber-300 bg-amber-50', bad: 'border-rose-300 bg-rose-50' };
+            const card = (tone, title, body) => `<div class="rounded-xl border p-3 space-y-1.5 ${tones[tone]}"><div class="text-sm font-bold text-slate-900">${title}</div>${body}</div>`;
+            const say = text => `<p class="text-xs text-slate-700">${text}</p>`;
+            let html = '';
+            const c = t.cash;
+            if (!c) {
+                html += `<div class="card !p-3">${say('ใส่รายรับ รายจ่าย และเงินสำรองก่อน แอปถึงจะบอกได้ว่าไหวไหม')}<button type="button" onclick="openCash()" class="chip on mt-2">ใส่ตัวเลข</button></div>`;
+            } else {
+                const money = (c.savings < 0 ? say(`เงินสำรองไม่พอจ่ายเงินก้อนนี้ ขาด <strong>${baht(-c.savings)}</strong> ควรเก็บเงินสำรองเพิ่มก่อนโปะ`) : '')
+                    + (c.gap > 0 ? say(`เงินไม่พอจ่ายค่างวดเดือนละ <strong>${baht(c.gap)}</strong> ${c.runway > 0 ? `เงินสำรองช่วยได้อีกราว <strong>${yearsMonths(c.runway)}</strong>` : 'และเงินสำรองช่วยได้ไม่ถึง 1 เดือน'} ให้หยุดโปะและคุยกับธนาคารตั้งแต่เดือนแรก`)
+                    : c.spare < budget ? say(`ยังจ่ายค่างวดไหว แต่ต้องลดยอดผ่อนจาก ${baht(budget)} เหลือไม่เกิน <strong>${baht(Math.floor(c.spare))}</strong> ต่อเดือน`)
+                    : say(`ยังผ่อนเดือนละ ${baht(budget)} ได้ และเหลืออีก <strong>${baht(c.spare - budget)}</strong>`));
+                html += card(c.level, { good: 'ยังไหว', warn: 'พอไหว แต่ต้องปรับ', bad: 'เสี่ยง ควรเตรียมตัว' }[c.level], money);
+            }
+            if (stress.rate > 0) {
+                const months = t.shocked.months - t.base.months, cost = t.shocked.totalInterest - t.base.totalInterest;
+                html += card(t.shocked.finished && !t.tight.length ? 'warn' : 'bad', `ถ้าดอกเบี้ยทุกก้อนขึ้น ${stress.rate}%`,
+                    (!t.base.finished ? say('แผนเดิมยังหมดหนี้ไม่ได้ใน 40 ปีอยู่แล้ว ควรเพิ่มยอดผ่อนก่อน')
+                        : !t.shocked.finished ? say(`ผ่อน ${baht(budget)} จะหมดหนี้ไม่ได้ใน 40 ปี`)
+                        : resultRow('หมดหนี้ช้าลง', months > 0 ? yearsMonths(months) : 'ไม่ถึง 1 เดือน') + resultRow('ดอกเบี้ยเพิ่ม', baht(Math.round(cost)), 'text-amber-700'))
+                    + (t.tight.length ? say(`ค่างวดไม่พอดอกเบี้ย: ${t.tight.map(escapeHtml).join(', ')}`) : ''));
+            }
+            if (t.paused && t.paused.finished && t.shocked.finished) {
+                const months = t.paused.months - t.shocked.months;
+                html += `<div class="card !p-3 space-y-1.5"><div class="text-sm font-bold text-slate-900">ถ้าหยุดโปะ 6 เดือน จ่ายแค่ขั้นต่ำ</div>${resultRow('หมดหนี้ช้าลง', months > 0 ? yearsMonths(months) : 'ไม่ถึง 1 เดือน')}${resultRow('ดอกเบี้ยเพิ่ม', baht(Math.max(0, Math.round(t.paused.totalInterest - t.shocked.totalInterest))))}</div>`;
+            }
+            document.getElementById('stress-result').innerHTML = html + plannerNote('คิดจากยอดผ่อนที่เลือกในหน้าแผน หนี้ที่ดอกเบี้ยคงที่ เช่น รถส่วนใหญ่ จะไม่ขึ้นตามนี้');
+        }
+
+        /* --- คาดการณ์จากที่จ่ายจริง --- */
+        // ใช้ค่ากลางของเดือนที่จบแล้ว ไม่เกิน 6 เดือน เพื่อไม่ให้โปะก้อนใหญ่ครั้งเดียวทำให้เพี้ยน
+        function actualPace() {
+            const totals = {};
+            window.historyLogs.forEach(h => {
+                if (!/^\d{4}-\d{2}-\d{2}$/.test(h.date) || !(h.payment > 0) || !(h.isPrepay || isInstallment(h))) return;
+                const m = monthIndex(h.date);
+                totals[m] = (totals[m] || 0) + h.payment;
+            });
+            const keys = Object.keys(totals).map(Number);
+            const thisMonth = monthIndex(localISO());
+            const first = keys.length ? Math.min(...keys) : thisMonth;
+            const from = Math.max(first, thisMonth - 6);
+            const months = [];
+            for (let m = from; m < thisMonth; m++) months.push(totals[m] || 0);
+            if (months.length < 3) return { ready: false, need: 3 - months.length };
+            const sorted = [...months].sort((a, b) => a - b), mid = sorted.length >> 1;
+            return { ready: true, count: months.length, missed: months.filter(v => !v).length, amount: sorted.length % 2 ? sorted[mid] : (sorted[mid - 1] + sorted[mid]) / 2 };
+        }
+        function renderPace(budget) {
+            const box = document.getElementById('pace-box');
+            if (!window.loans.some(l => l.principal > 0)) { box.innerHTML = ''; return; }
+            const pace = actualPace();
+            const wrap = (title, body) => `<div class="card space-y-1.5"><h2 class="text-sm font-bold text-slate-900">${title}</h2>${body}</div>`;
+            const say = (text, tone = 'text-slate-600') => `<p class="text-xs ${tone}">${text}</p>`;
+            if (!pace.ready) {
+                box.innerHTML = window.historyLogs.length ? wrap('ถ้าจ่ายแบบที่ผ่านมา', say(`บันทึกให้ครบอีก ${pace.need} เดือน แอปจะบอกว่าจะหมดหนี้เมื่อไรจากที่คุณจ่ายจริง`)) : '';
+                return;
+            }
+            const rows = resultRow(`จ่ายจริงเดือนละราว (${pace.count} เดือนล่าสุด)`, baht(Math.round(pace.amount)))
+                + (pace.missed ? resultRow('เดือนที่ไม่มีรายการ', `${pace.missed} เดือน`, 'text-amber-700') : '');
+            const minimum = minimumTotal();
+            if (pace.amount < minimum * 0.98) {
+                box.innerHTML = wrap('ถ้าจ่ายแบบที่ผ่านมา', rows + say(`ต่ำกว่าค่างวดรวม ${baht(minimum)} ถ้าลืมบันทึก ให้บันทึกย้อนหลังก่อน ตัวเลขจะได้ตรง`, 'text-amber-700 font-semibold'));
+                return;
+            }
+            const plan = activeProfile().plan;
+            const now = projectPlan(pace.amount, currentStrategy);
+            if (!now.sim.finished) { box.innerHTML = wrap('ถ้าจ่ายแบบที่ผ่านมา', rows + say('จะหมดหนี้ไม่ได้ใน 40 ปี', 'text-rose-700 font-semibold')); return; }
+            const target = plan ? { finished: true, end: plan.firstPay + plan.length } : (() => { const x = projectPlan(budget, currentStrategy); return { finished: x.sim.finished, end: x.firstPay + x.length }; })();
+            const diff = target.finished ? Math.round(target.end - now.firstPay - now.length) : null;
+            const name = plan ? 'แผน' : 'ยอดผ่อนที่เลือก';
+            box.innerHTML = wrap('ถ้าจ่ายแบบที่ผ่านมา', rows + resultRow('หมดหนี้', escapeHtml(now.sim.payoffDateStr))
+                + (diff === null ? '' : say(diff > 0 ? `เร็วกว่า${name} ${yearsMonths(diff)}` : diff < 0 ? `ช้ากว่า${name} ${yearsMonths(-diff)}` : `ใกล้เคียง${name}`, `font-semibold ${diff < 0 ? 'text-amber-700' : 'text-emerald-700'}`)));
+        }
+
+        /* --- เส้นทางปลดหนี้ --- */
+        function renderRoadmap(sim, budget) {
+            const box = document.getElementById('roadmap-box');
+            if (!sim.closings.length) { box.innerHTML = ''; return; }
+            let freed = 0;
+            box.innerHTML = `<div class="card"><h2 class="text-sm font-bold text-slate-900">ก้อนไหนหมดเมื่อไร</h2><ol class="mt-3 space-y-3">${sim.closings.map((c, i) => {
+                freed += c.minPay;
+                const last = sim.finished && i === sim.closings.length - 1;
+                const note = last ? `หมดหนี้ทั้งหมด มีเงินว่างเดือนละ ${baht(budget)}` : `ค่างวดที่ว่างแล้ว ${baht(freed)} ต่อเดือน เอาไปโปะก้อนที่เหลือ`;
+                return `<li class="flex gap-3"><span class="w-7 h-7 rounded-full flex items-center justify-center text-xs font-bold flex-shrink-0 ${last ? 'bg-emerald-600 text-white' : 'bg-indigo-50 text-indigo-700'}">${last ? '<i class="ph-bold ph-flag"></i>' : i + 1}</span><div class="min-w-0 flex-1"><div class="flex justify-between gap-2 text-[13px] font-bold text-slate-900"><span>${escapeHtml(c.name)}</span><span class="whitespace-nowrap">${escapeHtml(c.dateStr)}</span></div><p class="text-xs text-slate-600">อีก ${yearsMonths(c.month)} · ${note}</p></div></li>`;
+            }).join('')}</ol>${sim.finished ? '' : '<p class="text-xs font-semibold text-rose-700 mt-3">ก้อนที่เหลือยังหมดไม่ได้ใน 40 ปี ลองเพิ่มยอดผ่อน</p>'}</div>`;
         }
 
         /* --- แผนเทียบกับของจริง --- */
@@ -4554,7 +4852,7 @@ if (days > 35) {
             try {
                 if (file.size > 10 * 1024 * 1024) throw new Error('ไฟล์ใหญ่เกิน 10 MB');
                 const bytes = new Uint8Array(await readFileBuffer(file));
-                let people, issues = [];
+                let people, issues = [], isBackup = false;
                 if (bytes[0] === 0x50 && bytes[1] === 0x4B) {
                     ({ people, issues } = peopleFromRows(await readXlsxRows(bytes)));
                 } else if (bytes[0] === 0xD0 && bytes[1] === 0xCF) {
@@ -4565,12 +4863,13 @@ if (days > 35) {
                         const parsed = JSON.parse(text);
                         const profiles = parsed && parsed.profiles && typeof parsed.profiles === 'object' ? sanitizeProfiles(parsed.profiles) : {};
                         people = Object.values(profiles);
+                        isBackup = true;
                     } else {
                         ({ people, issues } = peopleFromRows(parseCSV(text)));
                     }
                 }
                 if (!people.length && !issues.length) throw new Error('ไม่เจอข้อมูลหนี้ในไฟล์นี้');
-                showImportPreview(people, issues);
+                showImportPreview(people, issues, isBackup);
             } catch (err) {
                 console.error('Import:', err);
                 showToast(err instanceof SyntaxError || !/[ก-๙]/.test(err.message) ? 'อ่านไฟล์นี้ไม่ได้ ไฟล์อาจเสียหรือไม่ใช่ไฟล์ที่รองรับ' : err.message, 'error');
@@ -4760,19 +5059,37 @@ if (days > 35) {
 
         /* ตรวจก่อนนำเข้า: เลือกคน และเลือกว่าจะเพิ่มใหม่หรือแทนที่คนชื่อเดียวกัน */
         let pendingImport = [];
-        function showImportPreview(people, issues) {
+        // เทียบไฟล์สำรองกับข้อมูลในเครื่อง เพื่อไม่ให้หยิบไฟล์เก่ามาทับของใหม่
+        function compareBackup(file, local) {
+            if (contentKey(file) === contentKey(local)) return { same: true, tone: 'text-emerald-700', text: 'ยอดหนี้และประวัติเหมือนในเครื่องแล้ว ไม่ต้องนำเข้า' };
+            const ids = p => new Set(p.historyLogs.map(h => h.id));
+            const inFile = ids(file), inLocal = ids(local);
+            const lost = [...inLocal].filter(id => !inFile.has(id)).length;
+            const gained = [...inFile].filter(id => !inLocal.has(id)).length;
+            const when = iso => new Date(iso).toLocaleString('th-TH', { day: 'numeric', month: 'short', year: '2-digit', hour: '2-digit', minute: '2-digit' });
+            const known = file.updatedAt && local.updatedAt;
+            const newer = known ? file.updatedAt > local.updatedAt : lost !== gained && !(lost && gained) ? gained > lost : null;
+            const head = newer === null ? 'บอกไม่ได้ว่าไฟล์นี้ใหม่หรือเก่ากว่า ตรวจยอดก่อนเลือก' : newer ? 'ไฟล์นี้ใหม่กว่าข้อมูลในเครื่อง' : 'ไฟล์นี้เก่ากว่าข้อมูลในเครื่อง';
+            const times = known ? ` (ไฟล์ ${when(file.updatedAt)} / ในเครื่อง ${when(local.updatedAt)})` : '';
+            const warn = lost ? ` ถ้าแทนที่ รายการที่มีแค่ในเครื่อง ${lost} รายการจะหาย` : '';
+            return { same: false, tone: newer && !lost ? 'text-emerald-700' : 'text-amber-700', text: head + times + warn };
+        }
+
+        function showImportPreview(people, issues, isBackup = false) {
             pendingImport = people;
             const existing = Object.entries(window.profilesStore);
             document.getElementById('import-summary').innerText = people.length ? `เจอ ${people.length} คน เลือกคนที่จะนำเข้าเครื่องนี้` : 'ไม่มีแถวที่นำเข้าได้';
             document.getElementById('import-list').innerHTML = people.map((p, i) => {
                 const total = p.loans.reduce((sum, l) => sum + l.principal, 0);
                 const same = existing.filter(([, x]) => x.name === p.name && (x.loans?.length || x.historyLogs?.length));
+                const compared = isBackup ? same.map(([, x]) => compareBackup(p, x)) : [];
                 return `<div class="card !p-3">
                     <label class="flex items-start gap-3 cursor-pointer">
-                        <input type="checkbox" checked data-import="${i}" onchange="updateImportButton()" class="w-5 h-5 mt-0.5 accent-indigo-600 flex-shrink-0">
+                        <input type="checkbox" ${compared.some(c => c.same) ? '' : 'checked'} data-import="${i}" onchange="updateImportButton()" class="w-5 h-5 mt-0.5 accent-indigo-600 flex-shrink-0">
                         <span class="min-w-0 flex-1"><span class="block text-sm font-bold text-slate-900">${escapeHtml(p.name)}</span>
                         <span class="block text-xs text-slate-600">${p.loans.length} ก้อน รวม ${formatMoney(total)}${p.historyLogs.length ? ` · ประวัติ ${p.historyLogs.length} รายการ` : ''}</span></span>
                     </label>
+                    ${compared.map(c => `<p class="text-xs font-semibold mt-2 ${c.tone}">${c.text}</p>`).join('')}
                     ${same.length ? `<label class="lbl mt-2" for="import-mode-${i}">มีชื่อนี้ในเครื่องแล้ว</label><select id="import-mode-${i}" class="field"><option value="">เพิ่มเป็นอีกคน ไม่แตะของเดิม</option>${same.map(([id]) => `<option value="${escapeHtml(id)}">ใช้ข้อมูลใหม่แทนของเดิม</option>`).join('')}</select>` : ''}
                     <details class="more flat"><summary><span>ดูรายการหนี้</span></summary><div class="space-y-1">${p.loans.map(l => resultRow(`${escapeHtml(l.name)} · ${l.rate}% · ${baht(l.minPay)}/เดือน`, formatMoney(l.principal))).join('')}</div></details>
                 </div>`;
@@ -4973,7 +5290,7 @@ if (days > 35) {
             const modalIds = [
                 'new-user-modal', 'monthly-report-modal', 'year-end-report-modal',
                 'opportunity-modal', 'backup-modal', 'edit-loan-modal',
-                'rename-profile-modal', 'edit-schedule-month-modal', 'contract-modal', 'planner-modal', 'reminder-modal', 'menu-modal', 'pay-modal', 'import-modal', 'confirm-modal'
+                'rename-profile-modal', 'edit-schedule-month-modal', 'contract-modal', 'planner-modal', 'cash-modal', 'stress-modal', 'reminder-modal', 'menu-modal', 'pay-modal', 'import-modal', 'confirm-modal'
             ];
             modalIds.forEach(id => {
                 const el = document.getElementById(id);
