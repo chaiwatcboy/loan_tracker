@@ -5,7 +5,6 @@
 ## ไฟล์
 
 - `index.html` ตัวแอปทั้งหมด
-- `offers.html` หน้าเทียบข้อเสนอสินเชื่อ (สไตล์อยู่ในไฟล์เอง ข้อมูลเก็บแยกที่ `loan_tracker_offers_v1`)
 - `app.css` สไตล์ที่สร้างจาก Tailwind (ห้ามแก้มือ)
 - `sw.js`, `manifest.webmanifest`, `icons/` ใช้ติดตั้งเป็นแอปและใช้ออฟไลน์
 - `vendor/` ไลบรารีที่ฝังไว้: Chart.js, Phosphor Icons, ฟอนต์ Prompt, Tesseract.js (อ่านสลิปในเครื่อง)
