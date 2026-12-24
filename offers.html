@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>เทียบข้อเสนอสินเชื่อ</title>
+<!-- ข้อมูลการเงินต้องไม่ออกนอกเครื่อง: อนุญาตให้โหลดและส่งข้อมูลได้เฉพาะเว็บนี้ -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#2563eb">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="stylesheet" href="vendor/fonts/prompt.css">
+<link rel="stylesheet" href="vendor/icons/icons.css">
+<style>
+  :root {
+    --bg: #f8fafc; --surface: #fff; --text: #0f172a; --muted: #56637a; --border: #e2e8f0; --field: #8390a5;
+    --primary: #2563eb; --primary-hover: #1d4ed8; --primary-soft: #eff6ff;
+    --danger: #b91c1c; --danger-soft: #fef2f2; --success: #047857; --success-soft: #ecfdf5;
+    --warn: #92400e; --warn-soft: #fffbeb;
+    --radius-sm: 8px; --radius-md: 12px;
+  }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  body { margin: 0; background: var(--bg); color: var(--text); font-family: 'Prompt', system-ui, sans-serif; line-height: 1.55; font-variant-numeric: tabular-nums; }
+  .app { max-width: 1100px; margin: 0 auto; padding: calc(16px + env(safe-area-inset-top)) 16px calc(96px + env(safe-area-inset-bottom)); }
+  h1, h2, h3, p { margin: 0; }
+  h1 { font-size: 22px; font-weight: 800; line-height: 1.35; }
+  h2 { font-size: 18px; font-weight: 700; }
+  .muted { color: var(--muted); font-size: 14px; }
+  header { display: flex; flex-wrap: wrap; gap: 12px; justify-content: space-between; align-items: center; padding-bottom: 16px; margin-bottom: 20px; border-bottom: 1px solid var(--border); }
+  .back { color: var(--primary); font-size: 14px; font-weight: 600; text-decoration: none; display: inline-flex; align-items: center; gap: 6px; min-height: 44px; }
+  .row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+  button, .btn { font: inherit; font-size: 15px; font-weight: 600; cursor: pointer; border-radius: var(--radius-sm); padding: 10px 16px; border: 1px solid transparent; min-height: 44px; display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
+  .primary { background: var(--primary); color: #fff; }
+  .primary:hover { background: var(--primary-hover); }
+  .secondary { background: var(--surface); border-color: var(--border); color: var(--text); }
+  .secondary:hover { border-color: var(--field); }
+  .quiet { background: transparent; color: var(--primary); padding: 10px 8px; }
+  .quiet.del { color: var(--danger); }
+  :focus-visible { outline: 3px solid #93c5fd; outline-offset: 2px; }
+  .card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-md); padding: 20px; margin-bottom: 16px; }
+  .metrics { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; margin-bottom: 16px; }
+  .metrics .card { margin: 0; padding: 16px; }
+  .metric-value { font-size: 24px; font-weight: 800; }
+  .good { color: var(--success); } .bad { color: var(--danger); }
+  .hint { font-size: 13px; font-weight: 500; }
+  .note { padding: 12px 14px; border-radius: var(--radius-sm); font-size: 14px; margin-bottom: 12px; background: var(--warn-soft); color: var(--warn); display: flex; gap: 10px; }
+  .note i { font-size: 20px; }
+  .offers { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 310px), 1fr)); gap: 16px; }
+  .offers .card { margin: 0; display: flex; flex-direction: column; gap: 12px; }
+  .offers .best { border: 2px solid var(--success); }
+  .tag { font-size: 12px; font-weight: 600; padding: 2px 10px; border-radius: 99px; background: var(--primary-soft); color: var(--primary-hover); }
+  .tag.win { background: var(--success-soft); color: var(--success); }
+  .tag.over { background: var(--danger-soft); color: var(--danger); }
+  .name { overflow-wrap: anywhere; }
+  .pay { font-size: 26px; font-weight: 800; line-height: 1.3; }
+  dl { margin: 0; display: grid; gap: 6px; font-size: 14px; }
+  dl div { display: flex; justify-content: space-between; gap: 12px; }
+  dt { color: var(--muted); } dd { margin: 0; font-weight: 600; text-align: right; }
+  .strong { border-top: 1px solid var(--border); padding-top: 6px; }
+  .actions { display: flex; justify-content: space-between; margin-top: auto; }
+  .empty { text-align: center; padding: 40px 20px; border: 2px dashed var(--border); border-radius: var(--radius-md); background: var(--surface); }
+  .empty > i { font-size: 40px; color: var(--primary); }
+  .empty p { max-width: 420px; margin: 8px auto 20px; }
+  label { display: block; font-size: 14px; font-weight: 600; margin-bottom: 4px; }
+  input, select { width: 100%; font: inherit; font-size: 16px; padding: 9px 12px; min-height: 44px; border: 1px solid var(--field); border-radius: var(--radius-sm); background: var(--surface); color: var(--text); }
+  input[aria-invalid=true] { border-color: var(--danger); }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 14px; }
+  .err { color: var(--danger); font-size: 13px; }
+  dialog { border: 0; border-radius: 16px; padding: 0; width: min(620px, calc(100vw - 24px)); max-height: 92dvh; color: var(--text); }
+  dialog::backdrop { background: rgba(15, 23, 42, .6); }
+  dialog form { padding: 20px; display: grid; gap: 16px; }
+  .preview { background: var(--primary-soft); border-radius: var(--radius-sm); padding: 12px 14px; font-size: 14px; }
+  summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; color: var(--primary); font-weight: 600; font-size: 14px; }
+  summary::before { content: '+'; width: 20px; font-size: 18px; } details[open] > summary::before { content: '−'; }
+  .foot { display: flex; justify-content: flex-end; gap: 10px; }
+  .toast { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(20px + env(safe-area-inset-bottom)); background: var(--text); color: #fff; border-radius: var(--radius-sm); padding: 6px 16px; font-size: 14px; display: flex; align-items: center; gap: 12px; width: max-content; max-width: calc(100vw - 24px); min-height: 48px; }
+  .toast button { background: transparent; color: #93c5fd; padding: 6px; }
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <div>
+      <a class="back" href="./"><i class="ph-bold ph-arrow-left"></i>กลับไปหนี้ของฉัน</a>
+      <h1>เทียบข้อเสนอสินเชื่อ</h1>
+      <p class="muted">ดูว่าข้อเสนอไหนเสียดอกเบี้ยและค่าธรรมเนียมรวมน้อยที่สุด</p>
+    </div>
+    <button class="primary" id="add"><i class="ph-bold ph-plus"></i>เพิ่มข้อเสนอ</button>
+  </header>
+
+  <main>
+    <div id="empty" class="empty" hidden>
+      <i class="ph-bold ph-scales"></i>
+      <h2>ยังไม่มีข้อเสนอให้เทียบ</h2>
+      <p class="muted">กรอกตัวเลขจากใบเสนอของธนาคาร สหกรณ์ หรือไฟแนนซ์ อย่างน้อย 2 ข้อเสนอ</p>
+      <div class="row" style="justify-content:center">
+        <button class="primary" id="add-first">เพิ่มข้อเสนอแรก</button>
+        <button class="secondary" id="sample">ลองด้วยตัวอย่าง</button>
+      </div>
+    </div>
+
+    <div id="results" hidden>
+      <section class="metrics" id="metrics" aria-label="สรุป"></section>
+      <div class="card">
+        <label for="budget">ผ่อนไหวไม่เกินเดือนละ (บาท)</label>
+        <input id="budget" inputmode="decimal" autocomplete="off" placeholder="เช่น 12,000" style="max-width:260px">
+        <p class="muted">ใส่แล้วจะเตือนข้อเสนอที่เกินงบ</p>
+      </div>
+      <div id="notes"></div>
+      <section class="offers" id="offers" aria-label="ข้อเสนอ เรียงจากต้นทุนต่ำสุด"></section>
+    </div>
+
+    <div class="card" style="margin-top:20px">
+      <h2>สำรองข้อเสนอ</h2>
+      <p class="muted" style="margin:4px 0 12px">ข้อเสนอเก็บในเครื่องนี้เท่านั้น และไม่รวมอยู่ในไฟล์สำรองของหน้าหนี้ของฉัน</p>
+      <div class="row">
+        <button class="secondary" id="export"><i class="ph-bold ph-download-simple"></i>บันทึกไฟล์สำรอง</button>
+        <button class="secondary" id="import"><i class="ph-bold ph-upload-simple"></i>นำเข้าจากไฟล์</button>
+        <input type="file" id="file" accept=".json,application/json" hidden aria-label="ไฟล์สำรอง">
+      </div>
+    </div>
+    <p class="muted">ผลเป็นค่าประมาณ ยอดจริงขึ้นกับวันตัดงวด การปัดเศษ และเงื่อนไขในสัญญา ควรเทียบกับตารางผ่อนของผู้ให้กู้ก่อนเซ็น</p>
+  </main>
+</div>
+
+<dialog id="dlg" aria-labelledby="dlg-title">
+  <form id="form" novalidate>
+    <h2 id="dlg-title">เพิ่มข้อเสนอ</h2>
+    <div class="grid">
+      <div><label for="f-name">ชื่อข้อเสนอ</label><input id="f-name" maxlength="60" autocomplete="off" placeholder="เช่น สหกรณ์ฯ"></div>
+      <div><label for="f-type">ประเภทสินเชื่อ</label>
+        <select id="f-type"><option value="car">เช่าซื้อรถ / ไฟแนนซ์</option><option value="coop">สหกรณ์ออมทรัพย์</option><option value="personal">สินเชื่อส่วนบุคคล</option><option value="home">สินเชื่อบ้าน</option></select></div>
+      <div><label for="f-loan">วงเงินกู้ (บาท)</label><input id="f-loan" data-n inputmode="decimal" autocomplete="off"></div>
+      <div><label for="f-months">ผ่อนกี่เดือน</label><input id="f-months" data-n inputmode="numeric" autocomplete="off"></div>
+      <div><label for="f-rate">ดอกเบี้ยต่อปี (%)</label><input id="f-rate" data-n inputmode="decimal" autocomplete="off"></div>
+      <div><label for="f-method">วิธีคิดดอกเบี้ย</label>
+        <select id="f-method"><option value="flat">คงที่ (Flat) คิดจากยอดกู้เต็ม</option><option value="reducing">ลดต้นลดดอก</option></select></div>
+      <div><label for="f-down">เงินดาวน์ (บาท)</label><input id="f-down" data-n inputmode="decimal" autocomplete="off" placeholder="0"></div>
+      <div><label for="f-fee">ค่าธรรมเนียมวันแรก (บาท)</label><input id="f-fee" data-n inputmode="decimal" autocomplete="off" placeholder="ไม่มีให้ใส่ 0"></div>
+    </div>
+    <details id="adv">
+      <summary>ตั้งค่าเพิ่มเติม: ดอกเบี้ยช่วงแรก การโปะ ค่าใช้จ่ายรายเดือน</summary>
+      <div class="grid">
+        <div data-red><label for="f-promoRate">ดอกเบี้ยช่วงแรก (% ต่อปี)</label><input id="f-promoRate" data-n inputmode="decimal" autocomplete="off"></div>
+        <div data-red><label for="f-promoMonths">ช่วงแรกนานกี่เดือน</label><input id="f-promoMonths" data-n inputmode="numeric" autocomplete="off"></div>
+        <div data-red><label for="f-extra">ตั้งใจโปะเพิ่มเดือนละ (บาท)</label><input id="f-extra" data-n inputmode="decimal" autocomplete="off"></div>
+        <div><label for="f-other">ค่าใช้จ่ายอื่นต่อเดือน เช่น ประกัน (บาท)</label><input id="f-other" data-n inputmode="decimal" autocomplete="off"></div>
+      </div>
+      <p class="muted" id="flat-note" style="margin-top:10px">ดอกเบี้ยคงที่คิดไว้ครบทั้งสัญญาแล้ว จึงไม่คำนวณดอกเบี้ยช่วงแรกและการโปะ</p>
+    </details>
+    <div class="preview" id="preview" aria-live="polite"></div>
+    <p class="err" id="form-err" role="alert" hidden></p>
+    <div class="foot"><button type="button" class="secondary" id="cancel">ยกเลิก</button><button type="submit" class="primary">บันทึกข้อเสนอ</button></div>
+  </form>
+</dialog>
+
+<div class="toast" id="toast" role="status" hidden><span id="toast-text"></span><button id="undo" hidden>เลิกทำ</button></div>
+
+<script>
+// ---------- คำนวณ ----------
+const annuity = (p, i, n) => i === 0 ? p / n : p * i / (1 - Math.pow(1 + i, -n));
+
+function calcOffer(o) {
+  const fee = o.fee ?? 0, pays = [];
+  let interest = 0;
+  if (o.method === 'flat') {
+    interest = o.loan * o.rate / 100 * o.months / 12;
+    for (let k = 0; k < o.months; k++) pays.push((o.loan + interest) / o.months);
+  } else {
+    const promo = o.promoMonths > 0 ? Math.min(o.promoMonths, o.months) : 0;
+    let bal = o.loan, pay = 0;
+    for (let k = 0; k < o.months && bal > 0.005; k++) {
+      const i = (k < promo ? o.promoRate : o.rate) / 1200;
+      if (k === 0 || k === promo) pay = annuity(bal, i, o.months - k);
+      const int = bal * i, paid = Math.min(bal + int, pay + o.extra);
+      interest += int; bal += int - paid; pays.push(paid);
+    }
+  }
+  const flows = pays.map(p => p + o.other), other = o.other * pays.length;
+  const cost = interest + fee + other;
+  return { months: pays.length, interest, fee, other, cost, monthly: Math.max(...flows), upfront: o.down + fee,
+    total: o.down + o.loan + cost, apr: effectiveRate(o.loan - fee, flows) };
+}
+
+// อัตราที่ทำให้มูลค่าปัจจุบันของทุกงวดเท่ากับเงินที่ได้รับจริง (หักค่าธรรมเนียมแล้ว)
+function effectiveRate(received, flows) {
+  if (received <= 0) return null;
+  const pv = i => flows.reduceRight((v, f) => (v + f) / (1 + i), 0);
+  let lo = 0, hi = 1;
+  if (pv(hi) > received) return null;
+  for (let k = 0; k < 80; k++) { const mid = (lo + hi) / 2; if (pv(mid) > received) lo = mid; else hi = mid; }
+  return lo * 1200;
+}
+
+// ---------- ข้อมูล ----------
+const KEY = 'loan_tracker_offers_v1', $ = id => document.getElementById(id);
+const TYPES = { car: 'เช่าซื้อรถ', coop: 'สหกรณ์', personal: 'ส่วนบุคคล', home: 'บ้าน' };
+const NUMS = ['loan', 'months', 'rate', 'down', 'fee', 'promoRate', 'promoMonths', 'extra', 'other'];
+const LABEL = { loan: 'วงเงินกู้', months: 'จำนวนเดือน', rate: 'ดอกเบี้ย', down: 'เงินดาวน์', fee: 'ค่าธรรมเนียม', promoRate: 'ดอกเบี้ยช่วงแรก', promoMonths: 'จำนวนเดือนช่วงแรก', extra: 'ยอดโปะ', other: 'ค่าใช้จ่ายรายเดือน' };
+const baht = n => '฿' + Math.round(n).toLocaleString('en-US');
+const esc = s => String(s).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
+const parse = s => { const t = String(s ?? '').replace(/[,\s฿%]/g, ''); return t === '' ? null : /^\d*\.?\d+$|^\d+\.$/.test(t) ? Number(t) : NaN; };
+const newId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+
+// คืน { offer } เมื่อใช้ได้ หรือ { field, error }
+function check(raw) {
+  const o = { id: String(raw.id || newId()), name: String(raw.name || '').trim().slice(0, 60), type: TYPES[raw.type] ? raw.type : 'personal', method: raw.method === 'flat' ? 'flat' : 'reducing' };
+  for (const k of NUMS) {
+    o[k] = parse(raw[k]);
+    if (Number.isNaN(o[k])) return { field: k, error: `${LABEL[k]}ต้องเป็นตัวเลข 0 ขึ้นไป` };
+  }
+  if (!o.name) return { field: 'name', error: 'ตั้งชื่อข้อเสนอก่อน' };
+  if (!(o.loan > 0 && o.loan <= 1e9)) return { field: 'loan', error: 'กรอกวงเงินกู้มากกว่า 0 บาท' };
+  if (!(Number.isInteger(o.months) && o.months >= 1 && o.months <= 480)) return { field: 'months', error: 'จำนวนเดือนต้องเป็นจำนวนเต็ม 1 ถึง 480' };
+  if (o.rate === null || o.rate > 100) return { field: 'rate', error: 'กรอกดอกเบี้ย 0 ถึง 100%' };
+  for (const k of ['down', 'fee', 'extra', 'other']) if (o[k] > 1e9) return { field: k, error: `${LABEL[k]}สูงเกินไป` };
+  if (o.method === 'flat') o.promoRate = o.promoMonths = o.extra = null;
+  if ((o.promoRate === null) !== (o.promoMonths === null)) return { field: o.promoRate === null ? 'promoRate' : 'promoMonths', error: 'กรอกดอกเบี้ยช่วงแรกและจำนวนเดือนให้ครบทั้งคู่' };
+  if (o.promoMonths !== null && !(Number.isInteger(o.promoMonths) && o.promoMonths >= 1 && o.promoMonths <= o.months)) return { field: 'promoMonths', error: 'ช่วงแรกต้องไม่ยาวกว่าสัญญา' };
+  if (o.promoRate > 100) return { field: 'promoRate', error: 'กรอกดอกเบี้ย 0 ถึง 100%' };
+  o.down ??= 0; o.extra ??= 0; o.other ??= 0; // fee ว่าง = ยังไม่ทราบ จึงคงเป็น null เพื่อเตือน
+  return { offer: o };
+}
+
+function readData(d) {
+  const offers = (Array.isArray(d?.offers) ? d.offers : []).map(r => check(r && typeof r === 'object' ? r : {}).offer).filter(Boolean);
+  const b = parse(d?.budget);
+  return { offers, budget: b > 0 ? b : null };
+}
+let state = { offers: [], budget: null }, blocked = false;
+try {
+  const raw = localStorage.getItem(KEY);
+  if (raw) state = readData(JSON.parse(raw));
+} catch (e) {
+  console.warn(e);
+  // อ่านไม่ได้: เก็บของเดิมแยกไว้ก่อน ไม่เขียนทับทิ้ง
+  try { const raw = localStorage.getItem(KEY); if (raw) localStorage.setItem(KEY + '_unreadable', raw); } catch (_) { blocked = true; }
+}
+function save() {
+  try { localStorage.setItem(KEY, JSON.stringify(state)); return true; }
+  catch (e) { console.warn(e); blocked = true; return false; }
+}
+function commit(next, msg) {
+  const before = state;
+  state = next;
+  const ok = save();
+  render();
+  toast(ok ? msg : 'บันทึกลงเครื่องไม่ได้ ข้อมูลจะหายเมื่อปิดหน้านี้', () => { state = before; save(); render(); toast('ย้อนกลับแล้ว'); });
+}
+
+// ---------- แสดงผล ----------
+let timer;
+function toast(msg, undo) {
+  clearTimeout(timer);
+  $('toast-text').textContent = msg;
+  $('undo').hidden = !undo;
+  $('undo').onclick = undo || null;
+  $('toast').hidden = false;
+  timer = setTimeout(() => { $('toast').hidden = true; }, undo ? 7000 : 4000);
+}
+const metric = (label, value, hint, cls = 'muted') => `<div class="card"><div class="muted">${label}</div><div class="metric-value">${value}</div><div class="hint ${cls}">${hint}</div></div>`;
+const line = (a, b, cls = '') => `<div class="${cls}"><dt>${a}</dt><dd>${b}</dd></div>`;
+const note = t => `<div class="note"><i class="ph-bold ph-warning"></i><span>${t}</span></div>`;
+
+function render() {
+  const list = state.offers.map(o => ({ o, r: calcOffer(o) })).sort((a, b) => a.r.cost - b.r.cost);
+  const many = list.length > 1;
+  $('empty').hidden = list.length > 0;
+  $('results').hidden = !list.length;
+  $('export').disabled = !list.length;
+  if (document.activeElement !== $('budget')) $('budget').value = state.budget ? state.budget.toLocaleString('en-US') : '';
+  if (!list.length) return;
+
+  const { o, r } = list[0], over = state.budget && r.monthly > state.budget + 0.5;
+  const gap = many ? list[1].r.cost - r.cost : 0;
+  $('metrics').innerHTML =
+    metric(many ? 'ต้นทุนกู้ต่ำสุด' : 'ต้นทุนกู้', baht(r.cost), many ? (gap >= 1 ? `${esc(o.name)} ถูกกว่าอันดับ 2 อยู่ ${baht(gap)}` : 'เท่ากับอันดับ 2') : 'เพิ่มอีกข้อเสนอเพื่อเทียบ', many ? 'good' : 'muted')
+    + metric('จ่ายสูงสุดต่อเดือน', baht(r.monthly), state.budget ? (over ? `เกินงบ ${baht(r.monthly - state.budget)}` : 'อยู่ในงบที่ตั้งไว้') : 'ยังไม่ได้ตั้งงบ', state.budget ? (over ? 'bad' : 'good') : 'muted')
+    + metric('เงินสดจ่ายวันแรก', baht(r.upfront), 'เงินดาวน์และค่าธรรมเนียม');
+
+  const notes = [], noFee = list.filter(x => x.o.fee === null).map(x => esc(x.o.name));
+  if (blocked) notes.push('เบราว์เซอร์นี้ไม่ยอมให้บันทึกข้อมูล กรุณาบันทึกไฟล์สำรองก่อนปิดหน้า');
+  if (noFee.length) notes.push(`ยังไม่ได้ใส่ค่าธรรมเนียมวันแรกของ ${noFee.join(', ')} ตอนนี้คิดเป็น 0 บาท ต้นทุนจริงอาจสูงกว่านี้`);
+  if (many && new Set(list.map(x => Math.round(x.o.loan + x.o.down))).size > 1) notes.push('วงเงินกู้รวมเงินดาวน์ของแต่ละข้อเสนอไม่เท่ากัน ให้ดูดอกเบี้ยแท้จริงประกอบ เพราะกู้น้อยกว่าย่อมเสียดอกเบี้ยน้อยกว่า');
+  if (many && new Set(list.map(x => x.r.months)).size > 1) notes.push('ระยะเวลาผ่อนไม่เท่ากัน ผ่อนสั้นมักเสียดอกเบี้ยรวมน้อยกว่า แต่จ่ายต่อเดือนมากกว่า');
+  $('notes').innerHTML = notes.map(note).join('');
+
+  $('offers').innerHTML = list.map(({ o, r }, n) => {
+    const over = state.budget && r.monthly > state.budget + 0.5;
+    return `<article class="card ${many && n === 0 ? 'best' : ''}">
+      <div><div class="row" style="gap:6px;margin-bottom:6px"><span class="tag">${TYPES[o.type]}</span>${many && n === 0 ? '<span class="tag win">ต้นทุนต่ำสุด</span>' : ''}${over ? '<span class="tag over">เกินงบ</span>' : ''}</div><h3 class="name">${esc(o.name)}</h3></div>
+      <div><div class="muted">จ่ายสูงสุดต่อเดือน</div><div class="pay">${baht(r.monthly)}</div><div class="muted">${r.months} เดือน${r.months < o.months ? ` เร็วขึ้น ${o.months - r.months} เดือนเพราะโปะ` : ''}</div></div>
+      <dl>${line('วงเงินกู้', baht(o.loan))}
+        ${line('ดอกเบี้ยตามสัญญา', `${o.promoMonths ? `${o.promoRate}% → ` : ''}${o.rate}% ${o.method === 'flat' ? 'คงที่' : 'ลดต้นลดดอก'}`)}
+        ${line('ดอกเบี้ยแท้จริงต่อปี', r.apr === null ? 'คำนวณไม่ได้' : r.apr.toFixed(2) + '%')}
+        ${line('ดอกเบี้ยรวม', baht(r.interest))}
+        ${line('ค่าธรรมเนียมและอื่น ๆ', o.fee === null && !r.other ? 'ยังไม่ระบุ' : baht(r.fee + r.other))}
+        ${line('ต้นทุนกู้รวม', baht(r.cost), 'strong')}
+        ${line('จ่ายทั้งหมดรวมเงินดาวน์', baht(r.total))}</dl>
+      <div class="actions"><button class="quiet" data-act="edit" data-id="${esc(o.id)}" aria-label="แก้ไข ${esc(o.name)}">แก้ไข</button><button class="quiet" data-act="copy" data-id="${esc(o.id)}" aria-label="ทำสำเนา ${esc(o.name)}">ทำสำเนา</button><button class="quiet del" data-act="del" data-id="${esc(o.id)}" aria-label="ลบ ${esc(o.name)}">ลบ</button></div>
+    </article>`;
+  }).join('');
+}
+
+// ---------- ฟอร์ม ----------
+let editing = null;
+const fields = ['name', 'type', 'method', ...NUMS];
+const readForm = () => Object.fromEntries([...fields.map(k => [k, $('f-' + k).value]), ['id', editing]]);
+function openForm(o) {
+  editing = o?.id || null;
+  $('dlg-title').textContent = editing ? 'แก้ไขข้อเสนอ' : 'เพิ่มข้อเสนอ';
+  const v = o || { type: 'car', method: 'flat' };
+  for (const k of fields) {
+    const zeroBlank = ['down', 'extra', 'other'].includes(k) && v[k] === 0;
+    $('f-' + k).value = v[k] == null || zeroBlank ? '' : NUMS.includes(k) ? v[k].toLocaleString('en-US', { maximumFractionDigits: 6 }) : v[k];
+    $('f-' + k).removeAttribute('aria-invalid');
+  }
+  $('adv').open = !!(o && (o.promoMonths || o.extra || o.other));
+  $('form-err').hidden = true;
+  preview();
+  $('dlg').showModal();
+}
+function preview() {
+  const flat = $('f-method').value === 'flat';
+  document.querySelectorAll('[data-red]').forEach(e => { e.hidden = flat; });
+  $('flat-note').hidden = !flat;
+  const { offer } = check({ ...readForm(), name: 'x' });
+  if (!offer) { $('preview').textContent = 'กรอกวงเงิน จำนวนเดือน และดอกเบี้ย แล้วจะเห็นค่างวดที่นี่'; return; }
+  const r = calcOffer(offer);
+  $('preview').innerHTML = `จ่ายเดือนละ <strong>${baht(r.monthly)}</strong> · ต้นทุนกู้รวม <strong>${baht(r.cost)}</strong>${r.apr === null ? '' : ` · ดอกเบี้ยแท้จริง <strong>${r.apr.toFixed(2)}%</strong> ต่อปี`}`;
+}
+$('form').addEventListener('input', preview);
+// เช่าซื้อรถมักเสนอแบบคงที่ ประเภทอื่นมักเป็นลดต้นลดดอก ผู้ใช้เปลี่ยนเองได้
+$('f-type').addEventListener('change', () => { $('f-method').value = $('f-type').value === 'car' ? 'flat' : 'reducing'; preview(); });
+document.querySelectorAll('[data-n]').forEach(i => i.addEventListener('blur', () => { const n = parse(i.value); if (n !== null && !Number.isNaN(n)) i.value = n.toLocaleString('en-US', { maximumFractionDigits: 6 }); }));
+$('form').addEventListener('submit', e => {
+  e.preventDefault();
+  fields.forEach(k => $('f-' + k).removeAttribute('aria-invalid'));
+  const { offer, field, error } = check(readForm());
+  $('form-err').hidden = !error;
+  if (error) {
+    $('form-err').textContent = error;
+    if (['promoRate', 'promoMonths', 'extra', 'other'].includes(field)) $('adv').open = true;
+    $('f-' + field).setAttribute('aria-invalid', 'true');
+    $('f-' + field).focus();
+    return;
+  }
+  const offers = editing ? state.offers.map(x => x.id === editing ? offer : x) : [...state.offers, offer];
+  $('dlg').close();
+  commit({ ...state, offers }, 'บันทึกบนเครื่องแล้ว');
+});
+$('cancel').onclick = () => $('dlg').close();
+$('add').onclick = $('add-first').onclick = () => openForm();
+$('offers').addEventListener('click', e => {
+  const b = e.target.closest('[data-act]');
+  const o = b && state.offers.find(x => x.id === b.dataset.id);
+  if (!o) return;
+  if (b.dataset.act === 'edit') openForm(o);
+  if (b.dataset.act === 'copy') commit({ ...state, offers: [...state.offers, { ...o, id: newId(), name: (o.name.slice(0, 50) + ' (สำเนา)') }] }, 'ทำสำเนาแล้ว');
+  if (b.dataset.act === 'del') commit({ ...state, offers: state.offers.filter(x => x !== o) }, 'ลบข้อเสนอแล้ว');
+});
+$('budget').addEventListener('input', () => { const b = parse($('budget').value); state = { ...state, budget: b > 0 ? b : null }; save(); render(); });
+$('budget').addEventListener('blur', render);
+$('sample').onclick = () => commit(readData({ budget: 12000, offers: [
+  { name: 'ตัวอย่าง: ไฟแนนซ์รถ', type: 'car', method: 'flat', loan: 600000, months: 60, rate: 3, down: 150000 },
+  { name: 'ตัวอย่าง: สหกรณ์', type: 'coop', method: 'reducing', loan: 600000, months: 60, rate: 5, down: 150000, fee: 1000 }
+] }), 'ใส่ตัวอย่างแล้ว ตัวเลขสมมติทั้งหมด');
+
+// ---------- สำรอง / นำเข้า ----------
+$('export').onclick = () => {
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([JSON.stringify({ app: 'loan_tracker_offers', version: 1, ...state }, null, 2)], { type: 'application/json' }));
+  const d = new Date();
+  a.download = `loan-offers-${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}.json`;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 10000);
+};
+$('import').onclick = () => $('file').click();
+$('file').onchange = async () => {
+  const f = $('file').files[0];
+  $('file').value = '';
+  if (!f) return;
+  try {
+    const d = JSON.parse(await f.text());
+    if (d.app !== 'loan_tracker_offers') throw new Error('wrong file');
+    const got = readData(d), skipped = d.offers.length - got.offers.length;
+    if (!got.offers.length) throw new Error('no offers');
+    // เพิ่มต่อท้าย ไม่ทับของเดิม
+    const have = new Set(state.offers.map(o => o.id)), fresh = got.offers.filter(o => !have.has(o.id) && have.add(o.id));
+    commit({ offers: [...state.offers, ...fresh], budget: state.budget ?? got.budget }, `นำเข้า ${fresh.length} ข้อเสนอ${got.offers.length > fresh.length ? ` ซ้ำ ${got.offers.length - fresh.length}` : ''}${skipped ? ` อ่านไม่ได้ ${skipped}` : ''}`);
+  } catch (e) { console.warn(e); toast('ไฟล์นี้ไม่ใช่ไฟล์สำรองข้อเสนอ ข้อมูลเดิมยังอยู่ครบ'); }
+};
+
+render();
+</script>
+</body>
+</html>

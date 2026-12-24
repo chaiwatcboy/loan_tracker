@@ -1,9 +1,9 @@
 // ใช้แอปออฟไลน์ได้: หน้าแอปโหลดจากเน็ตก่อนเสมอ ถ้าไม่มีเน็ตจึงใช้สำเนาในเครื่อง
 // ถ้าเปลี่ยนไฟล์ใน vendor/ ให้เพิ่มเลขเวอร์ชันของ VENDOR
 const PREFIX = 'loan-tracker-';
-const SHELL = PREFIX + 'shell-v1';
+const SHELL = PREFIX + 'shell-v2';
 const VENDOR = PREFIX + 'vendor-v1';
-const SHELL_FILES = ['./', 'app.css', 'manifest.webmanifest', 'icons/icon-180.png', 'icons/icon-192.png'];
+const SHELL_FILES = ['./', 'offers.html', 'app.css', 'manifest.webmanifest', 'icons/icon-180.png', 'icons/icon-192.png'];
 const VENDOR_FILES = [
   'vendor/chart.umd.min.js',
   'vendor/icons/icons.css',
@@ -54,7 +54,9 @@ async function cacheFirst(request) {
 async function networkFirst(request) {
   const cache = await caches.open(SHELL);
   const isPage = request.mode === 'navigate';
-  const key = isPage ? './' : request;
+  // หน้าเทียบข้อเสนอต้องมีแคชแยก ไม่งั้นจะไปทับหน้าแอปหลัก
+  const isOffers = new URL(request.url).pathname.endsWith('/offers.html');
+  const key = isPage ? (isOffers ? 'offers.html' : './') : request;
   const network = fetch(request).then(async response => {
     if (response.ok && !response.redirected) await cache.put(key, response.clone());
     return response;
