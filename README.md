@@ -7,7 +7,7 @@
 - `index.html` ตัวแอปทั้งหมด
 - `app.css` สไตล์ที่สร้างจาก Tailwind (ห้ามแก้มือ)
 - `sw.js`, `manifest.webmanifest`, `icons/` ใช้ติดตั้งเป็นแอปและใช้ออฟไลน์
-- `vendor/` ไลบรารีที่ฝังไว้: Chart.js, Phosphor Icons, ฟอนต์ IBM Plex Sans Thai Looped, Tesseract.js (อ่านสลิปในเครื่อง)
+- `vendor/` ไลบรารีที่ฝังไว้: Chart.js, Phosphor Icons, ฟอนต์ Sarabun, Tesseract.js (อ่านสลิปในเครื่อง)
 
 ## เมื่อแก้ index.html
 
