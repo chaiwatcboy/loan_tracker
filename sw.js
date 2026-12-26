@@ -1,27 +1,23 @@
 // ใช้แอปออฟไลน์ได้: หน้าแอปโหลดจากเน็ตก่อนเสมอ ถ้าไม่มีเน็ตจึงใช้สำเนาในเครื่อง
 // ถ้าเปลี่ยนไฟล์ใน vendor/ ให้เพิ่มเลขเวอร์ชันของ VENDOR
 const PREFIX = 'loan-tracker-';
-const SHELL = PREFIX + 'shell-v1';
-const VENDOR = PREFIX + 'vendor-v1';
+const SHELL = PREFIX + 'shell-v2';
+const VENDOR = PREFIX + 'vendor-v2';
 const SHELL_FILES = ['./', 'app.css', 'manifest.webmanifest', 'icons/icon-180.png', 'icons/icon-192.png'];
 const VENDOR_FILES = [
   'vendor/chart.umd.min.js',
   'vendor/icons/icons.css',
   'vendor/icons/Phosphor-Bold.woff2',
   'vendor/icons/Phosphor-Fill.woff2',
-  'vendor/fonts/prompt.css',
-  'vendor/fonts/prompt-thai-400.woff2',
-  'vendor/fonts/prompt-latin-400.woff2',
-  'vendor/fonts/prompt-thai-500.woff2',
-  'vendor/fonts/prompt-latin-500.woff2',
-  'vendor/fonts/prompt-thai-600.woff2',
-  'vendor/fonts/prompt-latin-600.woff2',
-  'vendor/fonts/prompt-thai-700.woff2',
-  'vendor/fonts/prompt-latin-700.woff2',
-  'vendor/fonts/prompt-thai-800.woff2',
-  'vendor/fonts/prompt-latin-800.woff2',
-  'vendor/fonts/prompt-thai-900.woff2',
-  'vendor/fonts/prompt-latin-900.woff2',
+  'vendor/fonts/app-font.css',
+  'vendor/fonts/ibm-plex-sans-thai-looped-thai-400.woff2',
+  'vendor/fonts/ibm-plex-sans-thai-looped-latin-400.woff2',
+  'vendor/fonts/ibm-plex-sans-thai-looped-thai-500.woff2',
+  'vendor/fonts/ibm-plex-sans-thai-looped-latin-500.woff2',
+  'vendor/fonts/ibm-plex-sans-thai-looped-thai-600.woff2',
+  'vendor/fonts/ibm-plex-sans-thai-looped-latin-600.woff2',
+  'vendor/fonts/ibm-plex-sans-thai-looped-thai-700.woff2',
+  'vendor/fonts/ibm-plex-sans-thai-looped-latin-700.woff2',
 ];
 // ตัวอ่านสลิป (vendor/ocr) ใหญ่ จึงเก็บเมื่อใช้ครั้งแรก
 

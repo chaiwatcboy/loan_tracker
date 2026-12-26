@@ -19,13 +19,13 @@
     <link rel="apple-touch-icon" href="icons/icon-180.png">
 
     <!-- ไลบรารีเก็บไว้ในโปรเจกต์ เพื่อให้ใช้ออฟไลน์ได้ -->
-    <link rel="stylesheet" href="vendor/fonts/prompt.css">
+    <link rel="stylesheet" href="vendor/fonts/app-font.css">
     <link rel="stylesheet" href="vendor/icons/icons.css">
     <script src="vendor/chart.umd.min.js"></script>
 
     <style>
         * {
-            font-family: 'Prompt', -apple-system, BlinkMacSystemFont, sans-serif;
+            font-family: 'IBM Plex Sans Thai Looped', -apple-system, BlinkMacSystemFont, sans-serif;
             -webkit-tap-highlight-color: transparent;
         }
 
@@ -82,64 +82,84 @@
         }
 
         /* --- ชิ้นส่วนหน้าจอ: indigo = กดได้, เขียว = ดี, เหลือง = ควรดู, แดง = ผิดพลาดหรือลบ --- */
-        .page-title { font-size: 20px; font-weight: 800; color: #0f172a; }
-        .section-title { font-size: 13px; font-weight: 700; color: #475569; }
+        /* ขนาดตัวหนังสือ: ทุกขนาดคูณ --fs ซึ่งผู้ใช้เลือกได้ในเมนู ตัวเล็กสุดบนจอคือ 13px */
+        :root { --fs: 1; }
+        :root[data-text="large"] { --fs: 1.12; }
+        :root[data-text="xlarge"] { --fs: 1.25; }
+        @media screen {
+            body { line-height: 1.6; }
+            body :is(.text-\[10px\], .text-\[11px\]) { font-size: calc(13px * var(--fs)); line-height: 1.5; }
+            body .text-xs { font-size: calc(14px * var(--fs)); line-height: 1.55; }
+            body .text-\[13px\] { font-size: calc(15px * var(--fs)); line-height: 1.5; }
+            body .text-sm { font-size: calc(16px * var(--fs)); line-height: 1.5; }
+            body .text-base { font-size: calc(17px * var(--fs)); line-height: 1.5; }
+            body .font-black, body .font-extrabold { font-weight: 700; }
+            body .text-slate-400, body .text-slate-500 { color: #475569; }
+            body .truncate { line-height: 1.7; } /* เผื่อที่ให้วรรณยุกต์ ไม่โดนตัด */
+            body .leading-tight { line-height: 1.4; }
+            header > .h-14 { height: auto; min-height: 56px; padding-top: 4px; padding-bottom: 4px; }
+            .ask, .btn-main, .btn-soft, .card p { text-wrap: balance; }
+            body .card p { text-wrap: pretty; }
+            #loans-container strong, #total-balance-display, td { font-variant-numeric: tabular-nums; }
+        }
+        .page-title { font-size: calc(22px * var(--fs)); font-weight: 700; color: #0f172a; }
+        .section-title { font-size: calc(15px * var(--fs)); font-weight: 600; color: #475569; }
         .card { background: #fff; border: 1px solid #e2e8f0; border-radius: 20px; padding: 16px; }
-        .lbl { display: block; font-size: 12px; font-weight: 600; color: #475569; margin-bottom: 4px; }
-        .field { width: 100%; min-height: 46px; background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 12px; padding: 8px 12px; font-size: 14px; font-weight: 600; color: #0f172a; }
-        .field.big { min-height: 58px; font-size: 24px !important; font-weight: 800; }
+        .lbl { display: block; font-size: calc(14px * var(--fs)); font-weight: 600; color: #475569; margin-bottom: 4px; }
+        .field { width: 100%; min-height: 46px; background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 12px; padding: 8px 12px; font-size: calc(16px * var(--fs)); font-weight: 600; color: #0f172a; }
+        .field.big { min-height: 58px; font-size: calc(26px * var(--fs)) !important; font-weight: 700; }
         .field.pl-10 { padding-left: 40px; }
-        .btn-main, .btn-soft { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 46px; padding: 8px 16px; border-radius: 14px; font-size: 14px; font-weight: 700; transition: background .15s, transform .1s; }
+        .btn-main, .btn-soft { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 46px; padding: 8px 16px; border-radius: 14px; font-size: calc(16px * var(--fs)); font-weight: 600; transition: background .15s, transform .1s; }
         .btn-main { background: #4f46e5; color: #fff; }
         .btn-main:hover { background: #4338ca; }
-        .btn-soft { background: #eef2ff; color: #4338ca; font-size: 13px; }
+        .btn-soft { background: #eef2ff; color: #4338ca; font-size: calc(15px * var(--fs)); }
         .btn-soft:hover { background: #e0e7ff; }
         .btn-main:active, .btn-soft:active, .chip:active, .ask:active { transform: scale(.97); }
-        .btn-main.w-full { min-height: 52px; font-size: 15px; }
-        .chip { min-height: 38px; padding: 6px 14px; border-radius: 999px; border: 1px solid #cbd5e1; background: #fff; font-size: 12px; font-weight: 700; color: #334155; white-space: nowrap; }
+        .btn-main.w-full { min-height: 52px; font-size: calc(17px * var(--fs)); }
+        .chip { min-height: 38px; padding: 6px 14px; border-radius: 999px; border: 1px solid #cbd5e1; background: #fff; font-size: calc(14px * var(--fs)); font-weight: 600; color: #334155; white-space: nowrap; }
         .chip:hover { background: #f1f5f9; }
         .chip.on { background: #eef2ff; border-color: #6366f1; color: #4338ca; }
-        .ask { display: flex; align-items: center; gap: 10px; min-height: 56px; padding: 10px 12px; text-align: left; background: #fff; border: 1px solid #e2e8f0; border-radius: 16px; font-size: 13px; font-weight: 700; color: #1e293b; line-height: 1.3; }
+        .ask { display: flex; align-items: center; gap: 10px; min-height: 56px; padding: 10px 12px; text-align: left; background: #fff; border: 1px solid #e2e8f0; border-radius: 16px; font-size: calc(15px * var(--fs)); font-weight: 600; color: #1e293b; line-height: 1.3; }
         .ask i { font-size: 20px; color: #4f46e5; flex-shrink: 0; }
         .ask:hover { border-color: #a5b4fc; }
-        .seg { min-height: 40px; border-radius: 10px; font-size: 13px; font-weight: 700; color: #64748b; }
+        .seg { min-height: 40px; border-radius: 10px; font-size: calc(15px * var(--fs)); font-weight: 600; color: #475569; }
         .seg.on { background: #fff; color: #4338ca; box-shadow: 0 1px 2px rgb(0 0 0 / .1); }
         details.more { background: #fff; border: 1px solid #e2e8f0; border-radius: 16px; }
-        details.more > summary { display: flex; align-items: center; gap: 10px; min-height: 52px; padding: 8px 16px; font-size: 13px; font-weight: 700; color: #1e293b; cursor: pointer; list-style: none; }
+        details.more > summary { display: flex; align-items: center; gap: 10px; min-height: 52px; padding: 8px 16px; font-size: calc(15px * var(--fs)); font-weight: 600; color: #1e293b; cursor: pointer; list-style: none; }
         details.more > summary::-webkit-details-marker { display: none; }
         details.more > summary > i { color: #4f46e5; font-size: 18px; }
-        details.more > summary > em { margin-left: auto; font-style: normal; font-weight: 600; font-size: 12px; color: #64748b; }
-        details.more > summary::after { content: "+"; margin-left: auto; font-size: 20px; font-weight: 500; color: #64748b; }
+        details.more > summary > em { margin-left: auto; font-style: normal; font-weight: 600; font-size: calc(14px * var(--fs)); color: #475569; }
+        details.more > summary::after { content: "+"; margin-left: auto; font-size: 20px; font-weight: 500; color: #475569; }
         details.more > summary > em + *, details.more > summary:has(em)::after { margin-left: 4px; }
         details.more[open] > summary::after { content: "–"; }
         details.more > div { padding: 4px 16px 16px; }
         details.more.flat { border: 0; background: transparent; }
-        details.more.flat > summary { min-height: 44px; padding: 4px 0; font-size: 12px; color: #4338ca; }
+        details.more.flat > summary { min-height: 44px; padding: 4px 0; font-size: calc(14px * var(--fs)); color: #4338ca; }
         details.more.flat > div { padding: 4px 0 8px; }
         .sheet-head { display: flex; align-items: center; justify-content: space-between; }
-        .sheet-head h3 { font-size: 17px; font-weight: 800; color: #0f172a; }
-        .sheet-head button { width: 44px; height: 44px; margin: -8px -10px -8px 0; color: #64748b; font-size: 18px; }
+        .sheet-head h3 { font-size: calc(19px * var(--fs)); font-weight: 700; color: #0f172a; }
+        .sheet-head button { width: 44px; height: 44px; margin: -8px -10px -8px 0; color: #475569; font-size: 18px; }
         .sheet-foot { padding-bottom: calc(16px + env(safe-area-inset-bottom)); }
         .menu-list { border: 1px solid #e2e8f0; border-radius: 16px; overflow: hidden; }
-        .menu-list button { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 52px; padding: 8px 14px; text-align: left; font-size: 13px; font-weight: 700; color: #1e293b; }
+        .menu-list button { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 52px; padding: 8px 14px; text-align: left; font-size: calc(15px * var(--fs)); font-weight: 600; color: #1e293b; }
         .menu-list button.hidden { display: none; }
         .menu-list button + button { border-top: 1px solid #f1f5f9; }
         .menu-list button:hover { background: #f8fafc; }
         .menu-list i { font-size: 20px; color: #4f46e5; }
-        .menu-list small { display: block; font-size: 11px; font-weight: 500; color: #64748b; }
+        .menu-list small { display: block; font-size: calc(13px * var(--fs)); font-weight: 500; color: #475569; }
         .menu-list .danger, .menu-list .danger i { color: #be123c; }
-        .nav-top { min-height: 40px; padding: 6px 14px; border-radius: 10px; font-size: 13px; font-weight: 700; color: #475569; }
+        .nav-top { min-height: 40px; padding: 6px 14px; border-radius: 10px; font-size: calc(15px * var(--fs)); font-weight: 600; color: #475569; }
         .nav-top:hover { background: #f1f5f9; }
         .nav-top.on { background: #eef2ff; color: #4338ca; }
         #bottom-nav { position: fixed; inset: auto 0 0 0; z-index: 30; background: #fff; border-top: 1px solid #e2e8f0; padding-bottom: env(safe-area-inset-bottom); }
-        #bottom-nav button { flex: 1; min-height: 60px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; font-size: 11px; font-weight: 600; color: #64748b; }
+        #bottom-nav button { flex: 1; min-height: 60px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; font-size: calc(13px * min(var(--fs), 1.1)); font-weight: 600; color: #475569; }
         #bottom-nav button i { font-size: 22px; }
         #bottom-nav button.on { color: #4338ca; }
         #bottom-nav .pay { color: #4338ca; font-weight: 700; justify-content: flex-end; padding-bottom: 7px; }
         #bottom-nav .pay span { width: 54px; height: 54px; margin-top: -28px; border-radius: 999px; background: #4f46e5; color: #fff; display: flex; align-items: center; justify-content: center; border: 4px solid #fff; box-shadow: 0 4px 12px rgb(79 70 229 / .35); }
         main td button { min-height: 38px; min-width: 44px; }
         body:has([id$="-modal"].flex) #toast-box { top: 16px; bottom: auto; } /* ไม่บังปุ่มในหน้าต่าง */
-        kbd { padding: 1px 6px; border: 1px solid #cbd5e1; border-radius: 6px; background: #f8fafc; font-size: 11px; font-weight: 700; }
+        kbd { padding: 1px 6px; border: 1px solid #cbd5e1; border-radius: 6px; background: #f8fafc; font-size: calc(13px * var(--fs)); font-weight: 700; }
         :focus-visible { outline: 3px solid #818cf8; outline-offset: 2px; }
         body:has([id$="-modal"].flex) { overflow: hidden; }
         @media (max-width: 767px) {
@@ -154,7 +174,8 @@
             [id$="-modal"] > div { max-width: none !important; max-height: 92vh !important; overflow-y: auto; border-radius: 24px 24px 0 0 !important; padding-bottom: calc(20px + env(safe-area-inset-bottom)); }
             #pay-modal > div, #import-modal > div { padding-bottom: 0; }
             [id$="-modal"] > div::before { content: ""; display: block; width: 40px; height: 4px; margin: -8px auto 12px; border-radius: 9px; background: #cbd5e1; }
-            input:not([type="checkbox"]):not([type="range"]), select { font-size: 16px !important; } /* กัน iPhone ซูมเองตอนพิมพ์ */
+            input:not([type="checkbox"]):not([type="range"]), select { font-size: calc(16px * var(--fs)) !important; }
+            input.field.big:not([type="checkbox"]):not([type="range"]) { font-size: calc(26px * var(--fs)) !important; } /* กัน iPhone ซูมเองตอนพิมพ์ */
         }
         @media (prefers-reduced-motion: no-preference) {
             [id$="-modal"].flex > div { animation: sheet .18s ease-out; }
@@ -162,6 +183,15 @@
         }
         @media print { body:has(.print-container) main { display: none !important; } }
     </style>
+    <script>
+        // ใช้ขนาดที่เลือกไว้ก่อนวาดหน้าจอ เพื่อไม่ให้ตัวหนังสือกระโดด
+        function applyTextSize(size) {
+            const value = ['large', 'xlarge'].includes(size) ? size : 'normal';
+            document.documentElement.dataset.text = value;
+            return value;
+        }
+        try { applyTextSize(localStorage.getItem('loan_tracker_text_size')); } catch (e) { applyTextSize('normal'); }
+    </script>
     <!-- สร้างจาก Tailwind: ดูวิธีอัปเดตใน README.md -->
     <link rel="stylesheet" href="app.css">
 </head>
@@ -378,6 +408,14 @@
                 <button type="button" onclick="fromMenu(openYearEndReportModal)"><i class="ph-bold ph-printer"></i><span>สรุปทั้งปี<small>พิมพ์หรือบันทึกเป็น PDF</small></span></button>
                 <button type="button" id="install-btn" onclick="fromMenu(installApp)" class="hidden"><i class="ph-bold ph-device-mobile"></i><span>ติดตั้งเป็นแอป<small>เปิดจากหน้าจอโฮม ใช้ได้แม้ไม่มีเน็ต</small></span></button>
                 <button type="button" onclick="fromMenu(confirmResetToBlank)" class="danger"><i class="ph-bold ph-trash"></i><span>ล้างข้อมูลโปรไฟล์นี้</span></button>
+            </div>
+            <div>
+                <div class="lbl">ขนาดตัวหนังสือ</div>
+                <div class="grid grid-cols-3 bg-slate-100 p-1 rounded-xl">
+                    <button type="button" data-size="normal" onclick="setTextSize('normal')" class="seg">ปกติ</button>
+                    <button type="button" data-size="large" onclick="setTextSize('large')" class="seg">ใหญ่</button>
+                    <button type="button" data-size="xlarge" onclick="setTextSize('xlarge')" class="seg">ใหญ่มาก</button>
+                </div>
             </div>
             <p class="hidden md:block text-xs text-slate-500">คีย์ลัด: <kbd>N</kbd> บันทึกจ่าย · <kbd>1</kbd>–<kbd>4</kbd> เปลี่ยนหน้า · <kbd>M</kbd> เมนู · <kbd>Esc</kbd> ปิดหน้าต่าง</p>
             <p class="md:hidden text-xs text-slate-500">ปัดซ้ายหรือขวาเพื่อเปลี่ยนหน้า ปัดหน้าต่างลงเพื่อปิด</p>
@@ -2640,7 +2678,7 @@
                     maintainAspectRatio: false,
                     interaction: { mode: 'index', intersect: false },
                     plugins: {
-                        legend: { position: 'top', labels: { font: { family: 'Prompt', size: 11 }, boxWidth: 12 } },
+                        legend: { position: 'top', labels: { font: { family: 'IBM Plex Sans Thai Looped', size: 13 }, boxWidth: 12 } },
                         tooltip: {
                             callbacks: {
                                 label: ctx => `${ctx.dataset.label}: ${formatMoney(ctx.parsed.y)}`
@@ -2648,8 +2686,8 @@
                         }
                     },
                     scales: {
-                        x: { ticks: { maxTicksLimit: 8, font: { family: 'Prompt', size: 10 } }, grid: { display: false } },
-                        y: { ticks: { callback: v => formatMoney(v), font: { family: 'Prompt', size: 10 } }, grid: { color: '#f1f5f9' } }
+                        x: { ticks: { maxTicksLimit: 5, maxRotation: 0, font: { family: 'IBM Plex Sans Thai Looped', size: 12 } }, grid: { display: false } },
+                        y: { ticks: { callback: v => v >= 1e6 ? `${v / 1e6} ล้าน` : v >= 1000 ? `${v / 1000} พัน` : v, font: { family: 'IBM Plex Sans Thai Looped', size: 12 } }, grid: { color: '#f1f5f9' } }
                     }
                 }
             });
@@ -3773,7 +3811,20 @@
             modal.classList.add('flex');
             modal.firstElementChild.scrollTop = 0;
         }
+        window.setTextSize = function(size) {
+            const value = applyTextSize(size);
+            try { localStorage.setItem('loan_tracker_text_size', value); } catch (e) { console.warn(e); }
+            markTextSize();
+        };
+        function markTextSize() {
+            const value = document.documentElement.dataset.text;
+            document.querySelectorAll('[data-size]').forEach(el => {
+                el.classList.toggle('on', el.dataset.size === value);
+                el.setAttribute('aria-pressed', String(el.dataset.size === value));
+            });
+        }
         window.openMenu = function() {
+            markTextSize();
             const backup = lastBackupDate();
             document.getElementById('menu-backup-note').innerText = backup ? `สำรองล่าสุด ${thaiDate(backup)}` : 'ยังไม่เคยสำรองในเครื่องนี้';
             openSheet('menu-modal');
