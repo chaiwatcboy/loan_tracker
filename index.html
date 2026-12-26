@@ -236,6 +236,7 @@
                 </div>
 
                 <div id="next-step"></div>
+                <div id="interest-now"></div>
 
                 <div id="smart-insights" class="hidden space-y-4 no-print">
                     <div>
@@ -1770,6 +1771,7 @@
                             <div class="space-y-2">
                                 ${resultRow('ตัดหนี้ไปแล้ว', formatMoney(paidAmount))}
                                 ${resultRow('ดอกเบี้ยเดินวันละ', formatMoney(dailyInterest))}
+                                ${loan.lastPaidDate && !closed ? resultRow('ดอกเบี้ยรอบนี้ถึงวันนี้', formatMoney(interestSoFar(loan))) : ''}
                                 ${loan.lastPaidDate ? resultRow('คิดดอกเบี้ยถึงวันที่', thaiDate(loan.lastPaidDate)) : ''}
                                 <div class="flex flex-wrap gap-2 pt-1">
                                     <button type="button" onclick="openContractModal(${loan.id})" class="chip">แก้ชื่อ ดอกเบี้ย ค่างวด</button>
@@ -3598,6 +3600,7 @@
             const listEl = document.getElementById('smart-insights-list');
             if (!box || !listEl) return;
             renderPlanStatus(budget);
+            renderInterestNow();
             renderPace(budget);
             renderRoadmap(sim, budget);
             const items = buildInsights(sim, budget);
@@ -4128,6 +4131,34 @@
                     ${undoable.has(h) ? `<button type="button" onclick="confirmUndoLog(${window.historyLogs.indexOf(h)})" class="w-10 h-11 -mr-1 text-slate-400 hover:text-rose-600 text-lg" aria-label="ลบรายการนี้"><i class="ph-bold ph-trash"></i></button>` : ''}
                 </div>`;
             }).join('') + (logs.length > historyLimit ? `<button type="button" onclick="showMoreHistory()" class="btn-soft w-full">ดูรายการก่อนหน้า</button>` : '');
+        }
+
+        /* --- ดอกเบี้ยที่เดินมาแล้วในรอบนี้ --- */
+        // ตั้งแต่จ่ายครั้งล่าสุดถึงวันที่กำหนด รวมดอกที่ค้างจากก่อนโปะกลางงวด
+        function interestSoFar(loan, toISO = localISO()) {
+            const days = loan.lastPaidDate ? daysBetween(loan.lastPaidDate, toISO) : 0;
+            return (loan.accruedInterest || 0) + (days > 0 ? interestBetween(loan, loan.lastPaidDate, toISO) : 0);
+        }
+        let interestNowOpen = false;
+        function renderInterestNow() {
+            const box = document.getElementById('interest-now');
+            const active = window.loans.filter(l => l.principal > 0 && l.lastPaidDate);
+            if (!active.length) { box.innerHTML = ''; return; }
+            const now = localISO();
+            const total = active.reduce((sum, l) => sum + interestSoFar(l), 0);
+            const daily = active.reduce((sum, l) => sum + l.principal * rateAt(l, now) / 36500, 0);
+            box.innerHTML = `<details class="more" ${interestNowOpen ? 'open' : ''} ontoggle="interestNowOpen = this.open">
+                <summary><i class="ph-bold ph-hourglass-medium"></i><span class="flex-1 min-w-0">ดอกเบี้ยรอบนี้ถึงวันนี้<span class="block text-xs font-medium text-slate-600">เพิ่มวันละราว ${formatMoney(daily)}</span></span><strong class="text-base text-slate-900 whitespace-nowrap">${formatMoney(total)}</strong></summary>
+                <div class="space-y-3">
+                    ${active.map(l => {
+                        const days = Math.max(0, daysBetween(l.lastPaidDate, now));
+                        const due = l.dueDay ? nextDueDate(l) : '';
+                        return `<div class="pt-3 border-t border-slate-100"><div class="flex justify-between gap-3 text-[13px] font-bold text-slate-900"><span class="min-w-0">${escapeHtml(l.name)}</span><span class="whitespace-nowrap">${formatMoney(interestSoFar(l))}</span></div>
+                            <p class="text-xs text-slate-600">${days} วัน นับจาก ${thaiDate(l.lastPaidDate)}${l.accruedInterest > 0 ? ` รวมดอกค้าง ${formatMoney(l.accruedInterest)}` : ''}${due ? `<br>ถ้าจ่ายวันครบกำหนด ${thaiDate(due)} จะเป็นราว ${formatMoney(interestSoFar(l, due))}` : ''}</p></div>`;
+                    }).join('')}
+                    ${plannerNote('เป็นค่าประมาณ คิดรายวันจากยอดหนี้และอัตราในแอป ธนาคารอาจปัดเศษหรือนับวันต่างกันเล็กน้อย')}
+                </div>
+            </details>`;
         }
 
         /* --- จับผิดดอกเบี้ย --- */
